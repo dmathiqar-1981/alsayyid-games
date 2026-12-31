@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ديوانية السيد العنبكي — بناء الفرق واللعب</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #162238;
+      --panel-2: #1d2d4a;
+      --border: #2c4166;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #d99a63;
+      --accent-2: #0f766e;
+      --ok: #15803d;
+      --no: #b91c1c;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.15rem;
+    }
+
+    .status-pill {
+      font-size: 0.82rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(42, 157, 150, 0.22);
+      border: 1px solid rgba(42, 157, 150, 0.55);
+      color: #99f6e4;
+    }
+
+    .status-pill.offline {
+      background: rgba(227, 179, 76, 0.2);
+      border-color: rgba(227, 179, 76, 0.55);
+      color: #fde68a;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 0.95rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 9px 12px;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    button:hover:not(:disabled) { transform: translateY(-1px); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-accent { background: var(--accent); color: #1b120b; border-color: transparent; }
+    .btn-teal { background: var(--accent-2); border-color: transparent; }
+    .btn-ok { background: var(--ok); border-color: transparent; }
+    .btn-no { background: var(--no); border-color: transparent; }
+
+    .teams-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .team-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .team-box.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .members-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-height: 36px;
+    }
+
+    .chip {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .chip.captain {
+      background: rgba(217, 154, 99, 0.24);
+      border-color: var(--accent);
+      color: #fde68a;
+      font-weight: 700;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      gap: 10px;
+    }
+
+    .stat {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat .label { color: var(--muted); font-size: 0.85rem; }
+    .stat .val { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
+
+    .question-text {
+      font-size: 1.45rem;
+      line-height: 1.6;
+      margin: 10px 0 14px;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .opt-btn.ok { background: var(--ok); border-color: transparent; }
+    .opt-btn.no { background: var(--no); border-color: transparent; }
+
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    .hidden { display: none !important; }
+
+    body.present-mode .setup-only,
+    body.present-mode .room-bar { display: none !important; }
+    body.present-mode .question-text { font-size: 2rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- الشريط العلوي -->
+    <header class="card topbar">
+      <div class="brand">
+        <span>ديوانية السيد العنبكي</span>
+        <span id="modeBadge" class="status-pill">بناء الفرق</span>
+      </div>
+      <div class="controls">
+        <button id="btnSound" type="button">الصوت: مقفل</button>
+        <button id="btnReloadBank" type="button">تحديث الأسئلة</button>
+        <button id="btnPresent" type="button">وضع العرض</button>
+        <button id="btnBackSetup" type="button" class="hidden">إعداد الفرق</button>
+        <button id="btnResetAll" type="button" class="btn-no">إعادة ضبط</button>
+      </div>
+    </header>
+
+    <!-- شريط الغرفة (منفصل عن الوضع المحلي) -->
+    <section class="card controls room-bar">
+      <input id="roomCode" type="text" placeholder="رمز الغرفة (اختياري للمزامنة)" style="flex:1; min-width:220px;" />
+      <button id="btnLinkRoom" type="button" class="btn-teal">ربط الغرفة</button>
+      <span id="roomStatus" class="muted">غير مربوط — اللعب محلي</span>
+    </section>
+
+    <!-- 1) شاشة بناء الفرق أولاً -->
+    <section id="setupScreen" class="card setup-only">
+      <div class="topbar">
+        <div>
+          <h2 style="margin:0;">بناء الفرق قبل بدء اللعب</h2>
+          <div class="muted">حدّد أسماء الفرق والكابتن لكل فريق، ثم استخدم «اخلط الأسماء» لترتيب الأعضاء عشوائياً مع استثناء الكابتن.</div>
+        </div>
+        <div class="controls">
+          <button id="btnAddTeam" type="button" class="btn-teal">+ إضافة فريق</button>
+          <button id="btnShuffleMembers" type="button" class="btn-accent">اخلط الأسماء</button>
+          <button id="btnQuickSolo" type="button">دخول فردي سريع</button>
+          <button id="btnStartTeams" type="button" class="btn-ok">بدء اللعب بالفرق</button>
+        </div>
+      </div>
+
+      <div id="teamsBuilderGrid" class="teams-grid"></div>
+    </section>
+
+    <!-- 2) شاشة اللعب -->
+    <section id="gameScreen" class="hidden">
+      <div class="card" style="margin-bottom:12px;">
+        <div class="topbar">
+          <div class="controls">
+            <select id="catFilter"><option value="">كل الفئات</option></select>
+            <select id="lvlFilter"><option value="">كل المستويات</option></select>
+            <button id="btnToggleTimer" type="button" class="btn-teal">بدء المؤقت</button>
+            <button id="btnNextTeam" type="button">تبديل الدور</button>
+          </div>
+          <div id="activeTurnLabel" class="status-pill">الدور الحالي: —</div>
+        </div>
+        <div id="scoreboardGrid" class="teams-grid"></div>
+      </div>
+
+      <div class="stats" style="margin-bottom:12px;">
+        <div class="stat"><div class="label">النقاط</div><div id="scoreVal" class="val">0</div></div>
+        <div class="stat"><div class="label">المتبقية (بلا تكرار)</div><div id="remVal" class="val">0</div></div>
+        <div class="stat"><div class="label">إجمالي البنك</div><div id="totalVal" class="val">0</div></div>
+        <div class="stat"><div class="label">الوقت المتبقي</div><div id="timerVal" class="val">22</div></div>
+      </div>
+
+      <div class="card">
+        <div class="controls">
+          <span id="qCat" class="chip">عام</span>
+          <span id="qLvl" class="chip">متوسط</span>
+          <span id="qMemberTurn" class="muted"></span>
+        </div>
+        <div id="qText" class="question-text">جاري تحميل الأسئلة...</div>
+        <div id="qOptions" class="options"></div>
+        <div id="qAnswerBox" class="muted hidden" style="margin-bottom:10px;"></div>
+        <div class="controls">
+          <button id="btnShowOptions" type="button" class="btn-accent">إظهار الخيارات</button>
+          <button id="btnShowAnswer" type="button">إظهار الجواب</button>
+          <button id="btnNextQuestion" type="button" class="btn-teal">السؤال التالي</button>
+        </div>
+        <div id="bankStatus" class="muted" style="margin-top:10px;"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "diwaniya_solo_state_v1";
+    const DEFAULT_TEAMS = [
+      { id: "t1", name: "فريق الأولين", captain: "أبو حيدر", members: ["علي", "مصطفى", "حسن", "كرار"], score: 0 },
+      { id: "t2", name: "فريق الديوانية", captain: "أبو كوثر", members: ["سالم", "علوش", "منار", "حيدر"], score: 0 }
+    ];
+
+    const state = {
+      mode: "setup", // setup | teams | solo
+      teams: structuredClone(DEFAULT_TEAMS),
+      activeTeamIdx: 0,
+      soloScore: 0,
+      bank: [],
+      usedIds: [],
+      currentQ: null,
+      timerSec: 22,
+      timerRunning: false,
+      soundOn: false,
+      roomCode: ""
+    };
+
+    let timerInterval = null;
+    let audioCtx = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          mode: state.mode,
+          teams: state.teams,
+          activeTeamIdx: state.activeTeamIdx,
+          soloScore: state.soloScore,
+          usedIds: state.usedIds,
+          roomCode: state.roomCode
+        }));
+      } catch (_) {}
+    }
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.teams) && parsed.teams.length) state.teams = parsed.teams;
+        if (typeof parsed.activeTeamIdx === "number") state.activeTeamIdx = parsed.activeTeamIdx;
+        if (typeof parsed.soloScore === "number") state.soloScore = parsed.soloScore;
+        if (Array.isArray(parsed.usedIds)) state.usedIds = parsed.usedIds;
+        if (typeof parsed.roomCode === "string") state.roomCode = parsed.roomCode;
+        if (parsed.mode === "teams" || parsed.mode === "solo") state.mode = parsed.mode;
+      } catch (_) {}
+    }
+
+    function beep(freq = 660, duration = 0.12) {
+      if (!state.soundOn) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.frequency.value = freq;
+        gain.gain.value = 0.08;
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    // خلط فيشر-ييتس للأعضاء فقط مع استثناء الكابتن تماماً
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function shuffleNonCaptainMembers() {
+      state.teams.forEach((team) => {
+        const cap = (team.captain || "").trim().toLowerCase();
+        const rest = team.members.filter((m) => m.trim().toLowerCase() !== cap);
+        team.members = shuffleArray(rest);
+      });
+      saveState();
+      renderSetup();
+      beep(740, 0.14);
+    }
+
+    function parseQuestionsTxt(text) {
+      const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const list = [];
+      lines.forEach((line, idx) => {
+        const parts = line.split("|").map((p) => p.trim());
+        if (parts.length >= 2) {
+          const [cat, lvl, q, optsRaw, ans] = parts.length >= 5
+            ? parts
+            : ["عام", "متوسط", parts[0], "", parts[1]];
+          const options = optsRaw ? optsRaw.split(";").map((s) => s.trim()).filter(Boolean) : [];
+          list.push({ id: `q_${idx}`, cat: cat || "عام", lvl: lvl || "متوسط", q, options, ans: ans || "" });
+        }
+      });
+      return list;
+    }
+
+    async function loadBank() {
+      try {
+        const res = await fetch("questions.txt", { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const text = await res.text();
+        const parsed = parseQuestionsTxt(text);
+        if (parsed.length) {
+          state.bank = parsed;
+          $("bankStatus").textContent = `تم تحميل ${parsed.length} سؤالاً من questions.txt.`;
+        } else {
+          throw new Error("empty");
+        }
+      } catch (_) {
+        state.bank = [
+          { id: "fb_1", cat: "فنون وأدب", lvl: "صعب", q: "من مؤلف رواية الجريمة والعقاب؟", options: ["دوستويفسكي", "تولستوي", "تشيكوف", "غوغول"], ans: "دوستويفسكي" },
+          { id: "fb_2", cat: "تاريخ", lvl: "متوسط", q: "ما عاصمة الدولة العباسية؟", options: ["بغداد", "دمشق", "القاهرة", "قرطبة"], ans: "بغداد" }
+        ];
+        $("bankStatus").textContent = "تعذر قراءة questions.txt — تم تشغيل بنك احتياطي.";
+      }
+      populateFilters();
+      pickQuestion(false);
+      updateStats();
+    }
+
+    function populateFilters() {
+      const cats = [...new Set(state.bank.map((x) => x.cat))];
+      const lvls = [...new Set(state.bank.map((x) => x.lvl))];
+      $("catFilter").innerHTML = `<option value="">كل الفئات</option>` + cats.map((c) => `<option>${c}</option>`).join("");
+      $("lvlFilter").innerHTML = `<option value="">كل المستويات</option>` + lvls.map((l) => `<option>${l}</option>`).join("");
+    }
+
+    function filteredBank() {
+      const c = $("catFilter").value;
+      const l = $("lvlFilter").value;
+      return state.bank.filter((item) => (!c || item.cat === c) && (!l || item.lvl === l));
+    }
+
+    function pickQuestion(consume = true) {
+      const pool = filteredBank();
+      let avail = pool.filter((q) => !state.usedIds.includes(q.id));
+      if (!avail.length && pool.length) {
+        state.usedIds = state.usedIds.filter((id) => !pool.some((p) => p.id === id));
+        avail = pool;
+      }
+      if (!avail.length) {
+        state.currentQ = null;
+        renderQuestion();
+        return;
+      }
+      const chosen = avail[Math.floor(Math.random() * avail.length)];
+      state.currentQ = chosen;
+      if (consume && !state.usedIds.includes(chosen.id)) {
+        state.usedIds.push(chosen.id);
+        saveState();
+      }
+      stopTimer();
+      state.timerSec = 22;
+      renderQuestion();
+      updateStats();
+    }
+
+    function renderSetup() {
+      const grid = $("teamsBuilderGrid");
+      grid.innerHTML = "";
+      state.teams.forEach((team, idx) => {
+        const box = document.createElement("div");
+        box.className = "team-box";
+        const cap = (team.captain || "").trim();
+        const chips = team.members
+          .filter((m) => m.trim().toLowerCase() !== cap.toLowerCase())
+          .map((m) => `<span class="chip">${m}</span>`)
+          .join("");
+
+        box.innerHTML = `
+          <div class="row-2">
+            <input data-tname="${idx}" value="${team.name}" placeholder="اسم الفريق" />
+            <input data-tcap="${idx}" value="${team.captain}" placeholder="الكابتن (ثابت)" />
+          </div>
+          <div class="chip captain">الكابتن (مستثنى من الخلط): ${cap || "غير محدد"}</div>
+          <div class="members-list">${chips || `<span class="muted">لا يوجد أعضاء إضافيون</span>`}</div>
+          <div class="controls">
+            <input data-addmember="${idx}" placeholder="إضافة عضو..." style="flex:1;" />
+            <button type="button" data-addbtn="${idx}">إضافة</button>
+            ${state.teams.length > 1 ? `<button type="button" class="btn-no" data-delteam="${idx}">حذف</button>` : ""}
+          </div>
+        `;
+        grid.appendChild(box);
+      });
+
+      grid.querySelectorAll("[data-tname]").forEach((inp) => {
+        inp.addEventListener("input", (e) => {
+          state.teams[Number(e.target.dataset.tname)].name = e.target.value;
+          saveState();
+        });
+      });
+
+      grid.querySelectorAll("[data-tcap]").forEach((inp) => {
+        inp.addEventListener("input", (e) => {
+          state.teams[Number(e.target.dataset.tcap)].captain = e.target.value;
+          saveState();
+          renderSetup();
+        });
+      });
+
+      grid.querySelectorAll("[data-addbtn]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.addbtn);
+          const inp = grid.querySelector(`[data-addmember="${idx}"]`);
+          const val = (inp.value || "").trim();
+          if (!val) return;
+          state.teams[idx].members.push(val);
+          inp.value = "";
+          saveState();
+          renderSetup();
+        });
+      });
+
+      grid.querySelectorAll("[data-delteam]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.delteam);
+          state.teams.splice(idx, 1);
+          state.activeTeamIdx = 0;
+          saveState();
+          renderSetup();
+        });
+      });
+    }
+
+    function renderScoreboard() {
+      const grid = $("scoreboardGrid");
+      grid.innerHTML = "";
+      if (state.mode === "solo") {
+        $("activeTurnLabel").textContent = "الوضع الحالي: لعب فردي";
+        grid.classList.add("hidden");
+        return;
+      }
+      grid.classList.remove("hidden");
+      const active = state.teams[state.activeTeamIdx] || state.teams[0];
+      $("activeTurnLabel").textContent = `الدور الحالي: ${active.name} (الكابتن: ${active.captain || "—"})`;
+
+      state.teams.forEach((t, idx) => {
+        const card = document.createElement("div");
+        card.className = `team-box ${idx === state.activeTeamIdx ? "active" : ""}`;
+        card.innerHTML = `
+          <div class="topbar">
+            <strong>${t.name}</strong>
+            <span class="chip captain">الكابتن: ${t.captain || "—"}</span>
+          </div>
+          <div class="muted">الأعضاء: ${t.members.join("، ") || "—"}</div>
+          <div class="controls">
+            <strong>النقاط: ${t.score}</strong>
+            <button type="button" class="btn-ok" data-pt="${idx}" data-d="1">+1</button>
+            <button type="button" class="btn-no" data-pt="${idx}" data-d="-1">-1</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      grid.querySelectorAll("[data-pt]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.pt);
+          const d = Number(btn.dataset.d);
+          state.teams[idx].score += d;
+          saveState();
+          renderScoreboard();
+          updateStats();
+        });
+      });
+    }
+
+    function renderQuestion() {
+      const q = state.currentQ;
+      $("qOptions").innerHTML = "";
+      $("qAnswerBox").classList.add("hidden");
+      if (!q) {
+        $("qText").textContent = "لا توجد أسئلة متبقية ضمن التصفية الحالية.";
+        return;
+      }
+      $("qCat").textContent = q.cat;
+      $("qLvl").textContent = q.lvl;
+      $("qText").textContent = q.q;
+
+      if (state.mode === "teams") {
+        const t = state.teams[state.activeTeamIdx] || state.teams[0];
+        const firstMember = t.members[0] || t.captain || "الفريق";
+        $("qMemberTurn").textContent = `المشارك المقترح: ${firstMember}`;
+      } else {
+        $("qMemberTurn").textContent = "";
+      }
+    }
+
+    function updateStats() {
+      const total = state.bank.length;
+      const rem = Math.max(0, total - state.usedIds.length);
+      const activeTeam = state.teams[state.activeTeamIdx] || { score: 0 };
+      $("scoreVal").textContent = state.mode === "solo" ? state.soloScore : activeTeam.score;
+      $("remVal").textContent = rem;
+      $("totalVal").textContent = total;
+      $("timerVal").textContent = state.timerSec;
+    }
+
+    function stopTimer() {
+      state.timerRunning = false;
+      clearInterval(timerInterval);
+      timerInterval = null;
+      $("btnToggleTimer").textContent = "بدء المؤقت";
+    }
+
+    function toggleTimer() {
+      if (state.timerRunning) {
+        stopTimer();
+        return;
+      }
+      state.timerRunning = true;
+      $("btnToggleTimer").textContent = "إيقاف المؤقت";
+      timerInterval = setInterval(() => {
+        state.timerSec -= 1;
+        $("timerVal").textContent = Math.max(0, state.timerSec);
+        if (state.timerSec <= 5 && state.timerSec > 0) beep(880, 0.08);
+        if (state.timerSec <= 0) {
+          stopTimer();
+          beep(320, 0.35);
+        }
+      }, 1000);
+    }
+
+    function switchMode(mode) {
+      state.mode = mode;
+      saveState();
+      const isSetup = mode === "setup";
+      $("setupScreen").classList.toggle("hidden", !isSetup);
+      $("gameScreen").classList.toggle("hidden", isSetup);
+      $("btnBackSetup").classList.toggle("hidden", isSetup);
+      $("modeBadge").textContent = mode === "setup" ? "بناء الفرق" : mode === "teams" ? "وضع الفرق" : "وضع فردي";
+      renderSetup();
+      renderScoreboard();
+      renderQuestion();
+      updateStats();
+    }
+
+    // ربط الأحداث
+    $("btnAddTeam").addEventListener("click", () => {
+      const n = state.teams.length + 1;
+      state.teams.push({ id: "t_" + Date.now(), name: `فريق ${n}`, captain: "", members: [], score: 0 });
+      saveState();
+      renderSetup();
+    });
+
+    $("btnShuffleMembers").addEventListener("click", shuffleNonCaptainMembers);
+    $("btnStartTeams").addEventListener("click", () => switchMode("teams"));
+    $("btnQuickSolo").addEventListener("click", () => switchMode("solo"));
+    $("btnBackSetup").addEventListener("click", () => { stopTimer(); switchMode("setup"); });
+
+    $("btnNextTeam").addEventListener("click", () => {
+      state.activeTeamIdx = (state.activeTeamIdx + 1) % state.teams.length;
+      saveState();
+      renderScoreboard();
+      renderQuestion();
+      updateStats();
+    });
+
+    $("btnToggleTimer").addEventListener("click", toggleTimer);
+
+    $("btnShowOptions").addEventListener("click", () => {
+      const q = state.currentQ;
+      if (!q || !q.options.length) {
+        $("qAnswerBox").textContent = "لا توجد خيارات مسجلة لهذا السؤال.";
+        $("qAnswerBox").classList.remove("hidden");
+        return;
+      }
+      const box = $("qOptions");
+      box.innerHTML = "";
+      q.options.forEach((opt) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "opt-btn";
+        b.textContent = opt;
+        b.addEventListener("click", () => {
+          const correct = opt === q.ans;
+          b.classList.add(correct ? "ok" : "no");
+          beep(correct ? 920 : 260, 0.18);
+          if (correct) {
+            if (state.mode === "solo") state.soloScore += 1;
+            else state.teams[state.activeTeamIdx].score += 1;
+            saveState();
+            renderScoreboard();
+            updateStats();
+          }
+        });
+        box.appendChild(b);
+      });
+    });
+
+    $("btnShowAnswer").addEventListener("click", () => {
+      if (!state.currentQ) return;
+      $("qAnswerBox").textContent = `الجواب: ${state.currentQ.ans || "غير محدد"}`;
+      $("qAnswerBox").classList.remove("hidden");
+    });
+
+    $("btnNextQuestion").addEventListener("click", () => pickQuestion(true));
+    $("catFilter").addEventListener("change", () => pickQuestion(false));
+    $("lvlFilter").addEventListener("change", () => pickQuestion(false));
+
+    $("btnSound").addEventListener("click", () => {
+      state.soundOn = !state.soundOn;
+      $("btnSound").textContent = state.soundOn ? "الصوت: مفعل" : "الصوت: مقفل";
+      if (state.soundOn) beep(700, 0.12);
+    });
+
+    $("btnReloadBank").addEventListener("click", loadBank);
+
+    $("btnPresent").addEventListener("click", () => {
+      document.body.classList.toggle("present-mode");
+    });
+
+    $("btnLinkRoom").addEventListener("click", () => {
+      state.roomCode = ($("roomCode").value || "").trim();
+      saveState();
+      $("roomStatus").textContent = state.roomCode
+        ? `مرتبط بالغرفة: ${state.roomCode} (محلي — أضف طبقة المزامنة عند الحاجة)`
+        : "غير مربوط — اللعب محلي";
+    });
+
+    $("btnResetAll").addEventListener("click", () => {
+      stopTimer();
+      localStorage.removeItem(STORAGE_KEY);
+      state.teams = structuredClone(DEFAULT_TEAMS);
+      state.activeTeamIdx = 0;
+      state.soloScore = 0;
+      state.usedIds = [];
+      state.timerSec = 22;
+      switchMode("setup");
+      pickQuestion(false);
+    });
+
+    // التهيئة
+    loadSavedState();
+    $("roomCode").value = state.roomCode;
+    if (state.roomCode) {
+      $("roomStatus").textContent = `مرتبط بالغرفة: ${state.roomCode} (محلي — أضف طبقة المزامنة عند الحاجة)`;
+    }
+    switchMode("setup"); // يبدأ دائماً ببناء الفرق أولاً حسب المطلوب
+    loadBank();
+  </script>
+</body>
+</html>
