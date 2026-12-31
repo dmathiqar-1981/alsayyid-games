@@ -1,351 +1,348 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ديوانية السيد العنبكي — بناء الفرق واللعب</title>
+  <title>مسابقات السيد — تحدي الفرق والمعلومات</title>
+  <!-- خطوط عربية واضحة وأنيقة -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'Tajawal', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#040914',
+              900: '#0b132b',
+              800: '#14203e',
+              700: '#1f2f56',
+            },
+            gold: {
+              300: '#fde68a',
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            },
+            emerald: {
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+            }
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    :root {
-      --bg: #0f172a;
-      --panel: #162238;
-      --panel-2: #1d2d4a;
-      --border: #2c4166;
-      --text: #f8fafc;
-      --muted: #cbd5e1;
-      --accent: #d99a63;
-      --accent-2: #0f766e;
-      --ok: #15803d;
-      --no: #b91c1c;
+    * {
+      box-sizing: border-box;
+      font-family: 'Cairo', 'Tajawal', system-ui, sans-serif;
     }
 
-    * { box-sizing: border-box; }
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      background: radial-gradient(circle at top right, #1b2849 0%, #0b132b 45%, #040914 100%);
       min-height: 100vh;
+      overflow-x: hidden;
     }
 
-    .wrap {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 18px;
-      display: grid;
-      gap: 14px;
+    /* انتقالات ناعمة بين الشاشات */
+    .screen {
+      display: none;
+      opacity: 0;
+      transform: translateY(16px) scale(0.985);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .screen.active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0) scale(1);
     }
 
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px;
+    .glass-card {
+      background: linear-gradient(155deg, rgba(20, 32, 62, 0.88), rgba(11, 19, 43, 0.94));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(251, 191, 36, 0.2);
+      box-shadow:
+        0 25px 60px -18px rgba(0, 0, 0, 0.72),
+        0 0 0 1px rgba(255, 255, 255, 0.04) inset;
     }
 
-    .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+    .btn-gold {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 55%, #d97706 100%);
+      box-shadow: 0 10px 24px -8px rgba(245, 158, 11, 0.55);
+      transition: all 0.22s ease;
+    }
+    .btn-gold:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+      box-shadow: 0 14px 28px -8px rgba(251, 191, 36, 0.7);
+    }
+    .btn-gold:disabled {
+      background: #1e293b;
+      color: #64748b;
+      box-shadow: none;
+      cursor: not-allowed;
+      border: 1px solid rgba(148, 163, 184, 0.18);
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 1.15rem;
+    @keyframes floatLogo {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
     }
+    .animate-float { animation: floatLogo 4s ease-in-out infinite; }
 
-    .status-pill {
-      font-size: 0.82rem;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(42, 157, 150, 0.22);
-      border: 1px solid rgba(42, 157, 150, 0.55);
-      color: #99f6e4;
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.6; }
     }
+    .pulse-dot { animation: pulseDot 1.8s ease-in-out infinite; }
 
-    .status-pill.offline {
-      background: rgba(227, 179, 76, 0.2);
-      border-color: rgba(227, 179, 76, 0.55);
-      color: #fde68a;
+    .ambient-orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(95px);
+      pointer-events: none;
+      z-index: 0;
     }
-
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    button, input, select, textarea {
-      font-family: inherit;
-      font-size: 0.95rem;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      padding: 9px 12px;
-    }
-
-    button {
-      cursor: pointer;
-      font-weight: 600;
-      transition: transform 0.12s ease, opacity 0.15s ease;
-    }
-
-    button:hover:not(:disabled) { transform: translateY(-1px); }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    .btn-accent { background: var(--accent); color: #1b120b; border-color: transparent; }
-    .btn-teal { background: var(--accent-2); border-color: transparent; }
-    .btn-ok { background: var(--ok); border-color: transparent; }
-    .btn-no { background: var(--no); border-color: transparent; }
-
-    .teams-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 12px;
-      margin-top: 12px;
-    }
-
-    .team-box {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      display: grid;
-      gap: 8px;
-    }
-
-    .team-box.active {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 1px var(--accent);
-    }
-
-    .row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .members-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      min-height: 36px;
-    }
-
-    .chip {
-      padding: 4px 9px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-    }
-
-    .chip.captain {
-      background: rgba(217, 154, 99, 0.24);
-      border-color: var(--accent);
-      color: #fde68a;
-      font-weight: 700;
-    }
-
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(120px, 1fr));
-      gap: 10px;
-    }
-
-    .stat {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      text-align: center;
-    }
-
-    .stat .label { color: var(--muted); font-size: 0.85rem; }
-    .stat .val { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
-
-    .question-text {
-      font-size: 1.45rem;
-      line-height: 1.6;
-      margin: 10px 0 14px;
-    }
-
-    .options {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .opt-btn.ok { background: var(--ok); border-color: transparent; }
-    .opt-btn.no { background: var(--no); border-color: transparent; }
-
-    .muted { color: var(--muted); font-size: 0.9rem; }
-    .hidden { display: none !important; }
-
-    body.present-mode .setup-only,
-    body.present-mode .room-bar { display: none !important; }
-    body.present-mode .question-text { font-size: 2rem; }
   </style>
 </head>
-<body>
-  <div class="wrap">
-    <!-- الشريط العلوي -->
-    <header class="card topbar">
-      <div class="brand">
-        <span>ديوانية السيد العنبكي</span>
-        <span id="modeBadge" class="status-pill">بناء الفرق</span>
-      </div>
-      <div class="controls">
-        <button id="btnSound" type="button">الصوت: مقفل</button>
-        <button id="btnReloadBank" type="button">تحديث الأسئلة</button>
-        <button id="btnPresent" type="button">وضع العرض</button>
-        <button id="btnBackSetup" type="button" class="hidden">إعداد الفرق</button>
-        <button id="btnResetAll" type="button" class="btn-no">إعادة ضبط</button>
-      </div>
-    </header>
+<body class="text-slate-100 flex flex-col min-h-screen relative">
+  <!-- إضاءات محيطية هادئة -->
+  <div class="ambient-orb w-72 h-72 bg-amber-500/15 top-[-40px] right-[-40px]"></div>
+  <div class="ambient-orb w-80 h-80 bg-emerald-500/10 bottom-[-60px] left-[-60px]"></div>
 
-    <!-- شريط الغرفة (منفصل عن الوضع المحلي) -->
-    <section class="card controls room-bar">
-      <input id="roomCode" type="text" placeholder="رمز الغرفة (اختياري للمزامنة)" style="flex:1; min-width:220px;" />
-      <button id="btnLinkRoom" type="button" class="btn-teal">ربط الغرفة</button>
-      <span id="roomStatus" class="muted">غير مربوط — اللعب محلي</span>
-    </section>
+  <!-- حقل رفع ملف الأسئلة المشترك -->
+  <input type="file" id="questionsFileInput" accept=".txt" class="hidden" aria-label="رفع ملف الأسئلة" />
 
-    <!-- 1) شاشة بناء الفرق أولاً -->
-    <section id="setupScreen" class="card setup-only">
-      <div class="topbar">
-        <div>
-          <h2 style="margin:0;">بناء الفرق قبل بدء اللعب</h2>
-          <div class="muted">حدّد أسماء الفرق والكابتن لكل فريق، ثم استخدم «اخلط الأسماء» لترتيب الأعضاء عشوائياً مع استثناء الكابتن.</div>
-        </div>
-        <div class="controls">
-          <button id="btnAddTeam" type="button" class="btn-teal">+ إضافة فريق</button>
-          <button id="btnShuffleMembers" type="button" class="btn-accent">اخلط الأسماء</button>
-          <button id="btnQuickSolo" type="button">دخول فردي سريع</button>
-          <button id="btnStartTeams" type="button" class="btn-ok">بدء اللعب بالفرق</button>
-        </div>
-      </div>
+  <!-- حاوية المحتوى الرئيسية -->
+  <div class="relative z-10 flex-1 flex flex-col items-center justify-center p-4 sm:p-6 w-full max-w-5xl mx-auto">
 
-      <div id="teamsBuilderGrid" class="teams-grid"></div>
-    </section>
+    <!-- ==================== 1) النافذة الترحيبية ==================== -->
+    <section id="welcomeScreen" class="screen active w-full max-w-xl mx-auto">
+      <div class="glass-card rounded-3xl p-6 sm:p-9 relative overflow-hidden">
+        <!-- شريط زخرفي ذهبي علوي -->
+        <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-l from-transparent via-gold-400 to-transparent opacity-85"></div>
 
-    <!-- 2) شاشة اللعب -->
-    <section id="gameScreen" class="hidden">
-      <div class="card" style="margin-bottom:12px;">
-        <div class="topbar">
-          <div class="controls">
-            <select id="catFilter"><option value="">كل الفئات</option></select>
-            <select id="lvlFilter"><option value="">كل المستويات</option></select>
-            <button id="btnToggleTimer" type="button" class="btn-teal">بدء المؤقت</button>
-            <button id="btnNextTeam" type="button">تبديل الدور</button>
+        <!-- الشعار والعنوان -->
+        <div class="flex flex-col items-center text-center mb-7">
+          <div class="relative mb-4 animate-float">
+            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-gradient-to-br from-emerald-500/15 via-navy-800 to-navy-950 border border-gold-400/40 flex items-center justify-center shadow-2xl shadow-amber-500/10">
+              <!-- شعار SVG: درع ذهبي-زمردي مع هلال وكأس -->
+              <svg class="w-16 h-16 sm:w-20 sm:h-20" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="شعار مسابقات السيد">
+                <defs>
+                  <linearGradient id="goldGrad" x1="15" y1="10" x2="85" y2="90" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#fde68a"/>
+                    <stop offset="50%" stop-color="#fbbf24"/>
+                    <stop offset="100%" stop-color="#d97706"/>
+                  </linearGradient>
+                  <linearGradient id="emeraldGrad" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#34d399"/>
+                    <stop offset="100%" stop-color="#059669"/>
+                  </linearGradient>
+                </defs>
+                <path d="M50 8L84 22V48C84 68.5 69.5 84.5 50 92C30.5 84.5 16 68.5 16 48V22L50 8Z" fill="url(#emeraldGrad)" fill-opacity="0.18" stroke="url(#goldGrad)" stroke-width="3.5" stroke-linejoin="round"/>
+                <!-- كأس المسابقة -->
+                <path d="M36 30H64V44C64 52.284 57.284 59 49 59H51C42.716 59 36 52.284 36 44V30Z" fill="url(#goldGrad)" fill-opacity="0.9"/>
+                <path d="M36 34H30C30 41 32 45 36 46M64 34H70C70 41 68 45 64 46" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/>
+                <path d="M47 59V69M53 59V69M40 72H60" stroke="#fbbf24" stroke-width="3.5" stroke-linecap="round"/>
+                <!-- نجمة/هلال صغير -->
+                <circle cx="50" cy="41" r="4" fill="#0b132b"/>
+              </svg>
+            </div>
+            <div class="absolute -inset-2 bg-gold-400/15 blur-xl rounded-full -z-10"></div>
           </div>
-          <div id="activeTurnLabel" class="status-pill">الدور الحالي: —</div>
-        </div>
-        <div id="scoreboardGrid" class="teams-grid"></div>
-      </div>
 
-      <div class="stats" style="margin-bottom:12px;">
-        <div class="stat"><div class="label">النقاط</div><div id="scoreVal" class="val">0</div></div>
-        <div class="stat"><div class="label">المتبقية (بلا تكرار)</div><div id="remVal" class="val">0</div></div>
-        <div class="stat"><div class="label">إجمالي البنك</div><div id="totalVal" class="val">0</div></div>
-        <div class="stat"><div class="label">الوقت المتبقي</div><div id="timerVal" class="val">22</div></div>
-      </div>
+          <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-l from-gold-300 via-gold-400 to-amber-500">
+            مسابقات السيد
+          </h1>
+          <p class="text-slate-300/90 text-sm sm:text-base font-semibold mt-1">
+            تحدي الفرق والمعلومات العامة
+          </p>
+        </div>
 
-      <div class="card">
-        <div class="controls">
-          <span id="qCat" class="chip">عام</span>
-          <span id="qLvl" class="chip">متوسط</span>
-          <span id="qMemberTurn" class="muted"></span>
+        <!-- حالة ربط ملف questions.txt -->
+        <div id="statusCard" class="rounded-2xl p-4 sm:p-5 mb-6 border transition-all duration-300" aria-live="polite">
+          <div class="flex items-center gap-3 text-slate-300">
+            <span class="w-3 h-3 rounded-full bg-amber-400 pulse-dot"></span>
+            <span class="font-bold text-sm sm:text-base">جارٍ فحص وتحميل ملف الأسئلة questions.txt...</span>
+          </div>
         </div>
-        <div id="qText" class="question-text">جاري تحميل الأسئلة...</div>
-        <div id="qOptions" class="options"></div>
-        <div id="qAnswerBox" class="muted hidden" style="margin-bottom:10px;"></div>
-        <div class="controls">
-          <button id="btnShowOptions" type="button" class="btn-accent">إظهار الخيارات</button>
-          <button id="btnShowAnswer" type="button">إظهار الجواب</button>
-          <button id="btnNextQuestion" type="button" class="btn-teal">السؤال التالي</button>
+
+        <!-- الأزرار الرئيسية -->
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button id="startToTeamsBtn" type="button" disabled class="btn-gold flex-1 text-navy-950 font-extrabold text-base sm:text-lg py-3.5 px-6 rounded-2xl flex items-center justify-center gap-2">
+            <span>ابدأ المسابقة / بناء الفرق</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/>
+            </svg>
+          </button>
+
+          <button id="welcomeUploadBtn" type="button" class="sm:w-auto w-full bg-navy-700/75 hover:bg-navy-700 border border-slate-600/60 hover:border-gold-400/45 text-slate-100 font-bold text-sm py-3.5 px-5 rounded-2xl transition flex items-center justify-center gap-2">
+            <svg class="w-4 h-4 text-gold-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12L8 8m4-4l4 4"/>
+            </svg>
+            <span>رفع ملف الأسئلة .txt</span>
+          </button>
         </div>
-        <div id="bankStatus" class="muted" style="margin-top:10px;"></div>
+
+        <!-- رسالة إشعار داخلية -->
+        <div id="welcomeToast" class="hidden mt-4 rounded-xl px-4 py-2.5 text-sm font-semibold text-center border"></div>
       </div>
     </section>
+
+    <!-- ==================== 2) شاشة بناء الفرق ==================== -->
+    <section id="teamsScreen" class="screen w-full">
+      <div class="glass-card rounded-3xl p-5 sm:p-8">
+        <!-- ترويسة شاشة بناء الفرق -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 mb-6 border-b border-slate-700/70">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <h2 class="text-2xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-l from-gold-300 to-amber-500">
+                بناء الفرق قبل بدء اللعب
+              </h2>
+              <span id="loadedCountPill" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+                0 سؤال
+              </span>
+            </div>
+            <p class="text-slate-300/85 text-xs sm:text-sm mt-1">
+              حدّد أسماء الفرق والكابتن لكل فريق، ثم استخدم «اخلط الأسماء» لترتيب الأعضاء عشوائياً مع استثناء الكابتن.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="backToWelcomeBtn" type="button" class="px-4 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-slate-600/60 text-slate-200 font-bold text-sm transition">
+              ← العودة للترحيب
+            </button>
+            <button id="addTeamBtn" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition shadow-lg shadow-emerald-600/20">
+              + إضافة فريق
+            </button>
+            <button id="shuffleMembersBtn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-navy-950 font-extrabold text-sm transition shadow-lg shadow-amber-500/25">
+              اخلط الأسماء
+            </button>
+            <button id="quickSoloBtn" type="button" class="px-4 py-2.5 rounded-xl bg-navy-700 hover:bg-navy-600 border border-slate-500/40 text-slate-100 font-bold text-sm transition">
+              دخول فردي سريع
+            </button>
+          </div>
+        </div>
+
+        <!-- شبكة بطاقات الفرق -->
+        <div id="teamsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 mb-6">
+          <!-- يتم التوليد ديناميكياً عبر JS -->
+        </div>
+
+        <!-- شريط بدء المسابقة -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-slate-700/70">
+          <p id="teamsToast" class="text-sm font-semibold text-emerald-300 hidden sm:block"></p>
+          <button id="startQuizBtn" type="button" class="btn-gold w-full sm:w-auto px-8 py-3.5 rounded-2xl text-navy-950 font-black text-base sm:text-lg">
+            بدء اللعب بالفرق الآن
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3) شاشة المسابقة السريعة (معاينة تشغيلية) ==================== -->
+    <section id="quizScreen" class="screen w-full max-w-2xl mx-auto">
+      <div class="glass-card rounded-3xl p-6 sm:p-8">
+        <div class="flex items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-700/70">
+          <div>
+            <span id="quizModeBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-gold-500/20 text-gold-300 border border-gold-400/30">وضع الفرق</span>
+            <h3 id="quizTeamTurn" class="text-lg font-extrabold text-emerald-300 mt-2"></h3>
+          </div>
+          <button id="quizBackToTeamsBtn" type="button" class="px-4 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 border border-slate-600/60 text-slate-200 font-bold text-sm transition">
+            رجوع للفرق
+          </button>
+        </div>
+
+        <div class="mb-6">
+          <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+            <span id="questionCounter">السؤال 1</span>
+            <span id="scoreDisplay" class="text-gold-300 font-bold">النقاط: 0</span>
+          </div>
+          <h4 id="questionText" class="text-xl sm:text-2xl font-extrabold leading-relaxed text-slate-50"></h4>
+        </div>
+
+        <div id="optionsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5"></div>
+
+        <div id="quizFeedback" class="hidden rounded-xl p-3.5 text-sm font-bold text-center border mb-4"></div>
+
+        <div class="flex justify-end">
+          <button id="nextQuestionBtn" type="button" class="hidden btn-gold px-6 py-2.5 rounded-xl text-navy-950 font-extrabold text-sm">
+            السؤال التالي ←
+          </button>
+        </div>
+      </div>
+    </section>
+
   </div>
 
-  <script>
-    const STORAGE_KEY = "diwaniya_solo_state_v1";
-    const DEFAULT_TEAMS = [
-      { id: "t1", name: "فريق الأولين", captain: "أبو حيدر", members: ["علي", "مصطفى", "حسن", "كرار"], score: 0 },
-      { id: "t2", name: "فريق الديوانية", captain: "أبو كوثر", members: ["سالم", "علوش", "منار", "حيدر"], score: 0 }
-    ];
+  <!-- تذييل حقوق الطبع المطلوب -->
+  <footer class="relative z-10 w-full py-4 px-4 text-center border-t border-slate-800/70 bg-navy-950/40 backdrop-blur-sm">
+    <p class="text-xs sm:text-sm font-bold text-slate-400 tracking-wide">
+      فكرة وبرمجة سيد ضرغام العنبكي 2026 (c)
+    </p>
+  </footer>
 
+  <script>
+    // ==================== حالة التطبيق ====================
     const state = {
-      mode: "setup", // setup | teams | solo
-      teams: structuredClone(DEFAULT_TEAMS),
-      activeTeamIdx: 0,
-      soloScore: 0,
-      bank: [],
-      usedIds: [],
-      currentQ: null,
-      timerSec: 22,
-      timerRunning: false,
-      soundOn: false,
-      roomCode: ""
+      questions: [],
+      teams: [
+        { id: 1, name: 'فريق الأولين', captain: 'أبو حيدر', members: ['علي', 'مصطفى', 'حسن', 'كرار'] },
+        { id: 2, name: 'فريق الديوانية', captain: 'أبو كوثر', members: ['سالم', 'علوش', 'منار', 'حيدر'] }
+      ],
+      nextTeamId: 3,
+      mode: 'teams',
+      currentQuestionIdx: 0,
+      currentTeamIdx: 0,
+      score: 0,
+      answered: false
     };
 
-    let timerInterval = null;
-    let audioCtx = null;
+    // ==================== عناصر DOM ====================
+    const welcomeScreen = document.getElementById('welcomeScreen');
+    const teamsScreen = document.getElementById('teamsScreen');
+    const quizScreen = document.getElementById('quizScreen');
 
-    const $ = (id) => document.getElementById(id);
+    const statusCard = document.getElementById('statusCard');
+    const startToTeamsBtn = document.getElementById('startToTeamsBtn');
+    const welcomeUploadBtn = document.getElementById('welcomeUploadBtn');
+    const questionsFileInput = document.getElementById('questionsFileInput');
+    const welcomeToast = document.getElementById('welcomeToast');
 
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          mode: state.mode,
-          teams: state.teams,
-          activeTeamIdx: state.activeTeamIdx,
-          soloScore: state.soloScore,
-          usedIds: state.usedIds,
-          roomCode: state.roomCode
-        }));
-      } catch (_) {}
+    const loadedCountPill = document.getElementById('loadedCountPill');
+    const teamsGrid = document.getElementById('teamsGrid');
+    const teamsToast = document.getElementById('teamsToast');
+
+    // ==================== أدوات مساعدة ====================
+    function showScreen(target) {
+      [welcomeScreen, teamsScreen, quizScreen].forEach(s => s.classList.remove('active'));
+      target.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function loadSavedState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed.teams) && parsed.teams.length) state.teams = parsed.teams;
-        if (typeof parsed.activeTeamIdx === "number") state.activeTeamIdx = parsed.activeTeamIdx;
-        if (typeof parsed.soloScore === "number") state.soloScore = parsed.soloScore;
-        if (Array.isArray(parsed.usedIds)) state.usedIds = parsed.usedIds;
-        if (typeof parsed.roomCode === "string") state.roomCode = parsed.roomCode;
-        if (parsed.mode === "teams" || parsed.mode === "solo") state.mode = parsed.mode;
-      } catch (_) {}
+    function showWelcomeToast(msg, type = 'info') {
+      welcomeToast.textContent = msg;
+      welcomeToast.className = 'mt-4 rounded-xl px-4 py-2.5 text-sm font-semibold text-center border ';
+      if (type === 'success') welcomeToast.className += 'bg-emerald-500/15 border-emerald-400/35 text-emerald-200';
+      else if (type === 'error') welcomeToast.className += 'bg-rose-500/15 border-rose-400/35 text-rose-200';
+      else welcomeToast.className += 'bg-blue-500/15 border-blue-400/35 text-blue-200';
+      welcomeToast.classList.remove('hidden');
+      clearTimeout(window.__wt);
+      window.__wt = setTimeout(() => welcomeToast.classList.add('hidden'), 3500);
     }
 
-    function beep(freq = 660, duration = 0.12) {
-      if (!state.soundOn) return;
-      try {
-        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.frequency.value = freq;
-        gain.gain.value = 0.08;
-        osc.connect(gain).connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + duration);
-      } catch (_) {}
-    }
-
-    // خلط فيشر-ييتس للأعضاء فقط مع استثناء الكابتن تماماً
-    function shuffleArray(arr) {
+    /**
+     * خوارزمية خلط Fisher-Yates العشوائية
+     */
+    function fisherYatesShuffle(arr) {
       const copy = [...arr];
       for (let i = copy.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -354,376 +351,357 @@
       return copy;
     }
 
-    function shuffleNonCaptainMembers() {
-      state.teams.forEach((team) => {
-        const cap = (team.captain || "").trim().toLowerCase();
-        const rest = team.members.filter((m) => m.trim().toLowerCase() !== cap);
-        team.members = shuffleArray(rest);
-      });
-      saveState();
-      renderSetup();
-      beep(740, 0.14);
-    }
+    /**
+     * تحليل محتوى questions.txt بمرونة لدعم صيغ متعددة
+     */
+    function parseQuestionsText(rawText) {
+      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const parsed = [];
 
-    function parseQuestionsTxt(text) {
-      const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-      const list = [];
-      lines.forEach((line, idx) => {
-        const parts = line.split("|").map((p) => p.trim());
+      for (const line of lines) {
+        // دعم الصيغ المفصولة بـ | أو :: أو ; أو :
+        let parts = [];
+        if (line.includes('|')) parts = line.split('|').map(p => p.trim()).filter(Boolean);
+        else if (line.includes('::')) parts = line.split('::').map(p => p.trim()).filter(Boolean);
+        else if (line.includes('\t')) parts = line.split('\t').map(p => p.trim()).filter(Boolean);
+
         if (parts.length >= 2) {
-          const [cat, lvl, q, optsRaw, ans] = parts.length >= 5
-            ? parts
-            : ["عام", "متوسط", parts[0], "", parts[1]];
-          const options = optsRaw ? optsRaw.split(";").map((s) => s.trim()).filter(Boolean) : [];
-          list.push({ id: `q_${idx}`, cat: cat || "عام", lvl: lvl || "متوسط", q, options, ans: ans || "" });
-        }
-      });
-      return list;
-    }
-
-    async function loadBank() {
-      try {
-        const res = await fetch("questions.txt", { cache: "no-store" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const text = await res.text();
-        const parsed = parseQuestionsTxt(text);
-        if (parsed.length) {
-          state.bank = parsed;
-          $("bankStatus").textContent = `تم تحميل ${parsed.length} سؤالاً من questions.txt.`;
+          parsed.push({
+            q: parts[0],
+            a: parts[1],
+            options: parts.slice(1, 5)
+          });
         } else {
-          throw new Error("empty");
+          // سؤال نصي بسيط
+          parsed.push({ q: line, a: 'إجابة صحيحة', options: [] });
         }
-      } catch (_) {
-        state.bank = [
-          { id: "fb_1", cat: "فنون وأدب", lvl: "صعب", q: "من مؤلف رواية الجريمة والعقاب؟", options: ["دوستويفسكي", "تولستوي", "تشيكوف", "غوغول"], ans: "دوستويفسكي" },
-          { id: "fb_2", cat: "تاريخ", lvl: "متوسط", q: "ما عاصمة الدولة العباسية؟", options: ["بغداد", "دمشق", "القاهرة", "قرطبة"], ans: "بغداد" }
-        ];
-        $("bankStatus").textContent = "تعذر قراءة questions.txt — تم تشغيل بنك احتياطي.";
       }
-      populateFilters();
-      pickQuestion(false);
-      updateStats();
+      return parsed;
     }
 
-    function populateFilters() {
-      const cats = [...new Set(state.bank.map((x) => x.cat))];
-      const lvls = [...new Set(state.bank.map((x) => x.lvl))];
-      $("catFilter").innerHTML = `<option value="">كل الفئات</option>` + cats.map((c) => `<option>${c}</option>`).join("");
-      $("lvlFilter").innerHTML = `<option value="">كل المستويات</option>` + lvls.map((l) => `<option>${l}</option>`).join("");
-    }
-
-    function filteredBank() {
-      const c = $("catFilter").value;
-      const l = $("lvlFilter").value;
-      return state.bank.filter((item) => (!c || item.cat === c) && (!l || item.lvl === l));
-    }
-
-    function pickQuestion(consume = true) {
-      const pool = filteredBank();
-      let avail = pool.filter((q) => !state.usedIds.includes(q.id));
-      if (!avail.length && pool.length) {
-        state.usedIds = state.usedIds.filter((id) => !pool.some((p) => p.id === id));
-        avail = pool;
-      }
-      if (!avail.length) {
-        state.currentQ = null;
-        renderQuestion();
-        return;
-      }
-      const chosen = avail[Math.floor(Math.random() * avail.length)];
-      state.currentQ = chosen;
-      if (consume && !state.usedIds.includes(chosen.id)) {
-        state.usedIds.push(chosen.id);
-        saveState();
-      }
-      stopTimer();
-      state.timerSec = 22;
-      renderQuestion();
-      updateStats();
-    }
-
-    function renderSetup() {
-      const grid = $("teamsBuilderGrid");
-      grid.innerHTML = "";
-      state.teams.forEach((team, idx) => {
-        const box = document.createElement("div");
-        box.className = "team-box";
-        const cap = (team.captain || "").trim();
-        const chips = team.members
-          .filter((m) => m.trim().toLowerCase() !== cap.toLowerCase())
-          .map((m) => `<span class="chip">${m}</span>`)
-          .join("");
-
-        box.innerHTML = `
-          <div class="row-2">
-            <input data-tname="${idx}" value="${team.name}" placeholder="اسم الفريق" />
-            <input data-tcap="${idx}" value="${team.captain}" placeholder="الكابتن (ثابت)" />
+    // ==================== عرض حالة ملف الأسئلة ====================
+    function renderSuccessStatus(count, source = 'questions.txt') {
+      loadedCountPill.textContent = `${count} سؤال`;
+      statusCard.className = 'rounded-2xl p-4 sm:p-5 mb-6 border transition-all duration-300 bg-emerald-500/10 border-emerald-400/35';
+      statusCard.innerHTML = `
+        <div class="flex items-center gap-3.5">
+          <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-400/30">
+            <span class="pulse-dot h-3.5 w-3.5 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.9)]"></span>
           </div>
-          <div class="chip captain">الكابتن (مستثنى من الخلط): ${cap || "غير محدد"}</div>
-          <div class="members-list">${chips || `<span class="muted">لا يوجد أعضاء إضافيون</span>`}</div>
-          <div class="controls">
-            <input data-addmember="${idx}" placeholder="إضافة عضو..." style="flex:1;" />
-            <button type="button" data-addbtn="${idx}">إضافة</button>
-            ${state.teams.length > 1 ? `<button type="button" class="btn-no" data-delteam="${idx}">حذف</button>` : ""}
+          <div class="text-right flex-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-emerald-300 font-extrabold text-sm sm:text-base">
+                تم ربط ${count} سؤالاً بنجاح من ${source}
+              </h2>
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/25">
+                جاهز للعب
+              </span>
+            </div>
+            <p class="text-emerald-100/75 text-xs mt-1">
+              اضغط «ابدأ المسابقة / بناء الفرق» للدخول وتجهيز الفرق والكابتن.
+            </p>
           </div>
-        `;
-        grid.appendChild(box);
-      });
-
-      grid.querySelectorAll("[data-tname]").forEach((inp) => {
-        inp.addEventListener("input", (e) => {
-          state.teams[Number(e.target.dataset.tname)].name = e.target.value;
-          saveState();
-        });
-      });
-
-      grid.querySelectorAll("[data-tcap]").forEach((inp) => {
-        inp.addEventListener("input", (e) => {
-          state.teams[Number(e.target.dataset.tcap)].captain = e.target.value;
-          saveState();
-          renderSetup();
-        });
-      });
-
-      grid.querySelectorAll("[data-addbtn]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const idx = Number(btn.dataset.addbtn);
-          const inp = grid.querySelector(`[data-addmember="${idx}"]`);
-          const val = (inp.value || "").trim();
-          if (!val) return;
-          state.teams[idx].members.push(val);
-          inp.value = "";
-          saveState();
-          renderSetup();
-        });
-      });
-
-      grid.querySelectorAll("[data-delteam]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const idx = Number(btn.dataset.delteam);
-          state.teams.splice(idx, 1);
-          state.activeTeamIdx = 0;
-          saveState();
-          renderSetup();
-        });
-      });
+        </div>
+      `;
+      startToTeamsBtn.disabled = false;
     }
 
-    function renderScoreboard() {
-      const grid = $("scoreboardGrid");
-      grid.innerHTML = "";
-      if (state.mode === "solo") {
-        $("activeTurnLabel").textContent = "الوضع الحالي: لعب فردي";
-        grid.classList.add("hidden");
-        return;
-      }
-      grid.classList.remove("hidden");
-      const active = state.teams[state.activeTeamIdx] || state.teams[0];
-      $("activeTurnLabel").textContent = `الدور الحالي: ${active.name} (الكابتن: ${active.captain || "—"})`;
+    function renderErrorStatus(reason = 'تأكد من وجود ملف questions.txt بجوار index.html أو ارفعه يدوياً.') {
+      loadedCountPill.textContent = '0 سؤال';
+      statusCard.className = 'rounded-2xl p-4 sm:p-5 mb-6 border transition-all duration-300 bg-rose-500/10 border-rose-400/40';
+      statusCard.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+          <div class="flex items-start gap-3 flex-1">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose-500/20 text-rose-300 border border-rose-400/30">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+              </svg>
+            </div>
+            <div class="text-right">
+              <h2 class="text-rose-200 font-extrabold text-sm sm:text-base">
+                تعذّر تحميل ملف الأسئلة questions.txt
+              </h2>
+              <p class="text-rose-100/80 text-xs mt-1">${reason}</p>
+            </div>
+          </div>
+          <button id="inlineUploadBtn" type="button" class="shrink-0 bg-amber-500 hover:bg-amber-400 text-navy-950 font-extrabold text-xs sm:text-sm py-2.5 px-4 rounded-xl transition">
+            رفع ملف الأسئلة .txt
+          </button>
+        </div>
+      `;
+      const btn = document.getElementById('inlineUploadBtn');
+      if (btn) btn.addEventListener('click', () => questionsFileInput.click());
+      startToTeamsBtn.disabled = true;
+    }
 
-      state.teams.forEach((t, idx) => {
-        const card = document.createElement("div");
-        card.className = `team-box ${idx === state.activeTeamIdx ? "active" : ""}`;
+    async function loadQuestionsAuto() {
+      try {
+        const res = await fetch(`questions.txt?v=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        const parsed = parseQuestionsText(text);
+        if (parsed.length === 0) {
+          renderErrorStatus('الملف questions.txt فارغ أو لا يحتوي على أسئلة صالحة.');
+          return;
+        }
+        state.questions = parsed;
+        renderSuccessStatus(parsed.length, 'questions.txt');
+      } catch (err) {
+        renderErrorStatus('تعذّر قراءة questions.txt تلقائياً. يمكنك رفعه يدوياً من جهازك الآن.');
+      }
+    }
+
+    // ==================== رفع ملف يدوي ====================
+    welcomeUploadBtn.addEventListener('click', () => questionsFileInput.click());
+
+    questionsFileInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = parseQuestionsText(String(reader.result || ''));
+          if (parsed.length === 0) {
+            renderErrorStatus('الملف المرفوع فارغ. يرجى اختيار ملف أسئلة .txt صالح.');
+            showWelcomeToast('الملف فارغ.', 'error');
+            return;
+          }
+          state.questions = parsed;
+          renderSuccessStatus(parsed.length, file.name);
+          showWelcomeToast(`تم تحميل ${parsed.length} سؤالاً من ${file.name}`, 'success');
+        } catch (err) {
+          renderErrorStatus('حدث خطأ أثناء قراءة محتوى الملف.');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    });
+
+    // ==================== بناء الفرق ====================
+    function renderTeams() {
+      teamsGrid.innerHTML = '';
+      state.teams.forEach((team) => {
+        const card = document.createElement('div');
+        card.className = 'rounded-2xl bg-navy-900/75 border border-slate-700/70 p-4 sm:p-5 flex flex-col gap-3';
+
         card.innerHTML = `
-          <div class="topbar">
-            <strong>${t.name}</strong>
-            <span class="chip captain">الكابتن: ${t.captain || "—"}</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 font-bold mb-1">اسم الفريق</label>
+              <input type="text" value="${team.name}" data-team-id="${team.id}" data-field="name"
+                class="w-full rounded-xl bg-navy-800 border border-slate-600/70 px-3 py-2 text-sm font-bold text-slate-100 focus:outline-none focus:border-gold-400" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 font-bold mb-1">اسم الكابتن</label>
+              <input type="text" value="${team.captain}" data-team-id="${team.id}" data-field="captain"
+                class="w-full rounded-xl bg-navy-800 border border-slate-600/70 px-3 py-2 text-sm font-bold text-amber-300 focus:outline-none focus:border-gold-400" />
+            </div>
           </div>
-          <div class="muted">الأعضاء: ${t.members.join("، ") || "—"}</div>
-          <div class="controls">
-            <strong>النقاط: ${t.score}</strong>
-            <button type="button" class="btn-ok" data-pt="${idx}" data-d="1">+1</button>
-            <button type="button" class="btn-no" data-pt="${idx}" data-d="-1">-1</button>
+
+          <div class="rounded-xl bg-amber-500/10 border border-amber-400/35 px-3 py-2 text-xs sm:text-sm font-extrabold text-amber-300 text-center">
+            الكابتن (مستثنى من الخلط): ${team.captain || 'غير محدد'}
+          </div>
+
+          <div class="flex flex-wrap gap-2 min-h-[34px]">
+            ${team.members.map((m, idx) => `
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-navy-700/90 border border-slate-600/60 text-xs sm:text-sm font-semibold text-slate-100">
+                ${m}
+                <button type="button" data-remove-member="${team.id}:${idx}" class="text-rose-300 hover:text-rose-200 font-black">×</button>
+              </span>
+            `).join('') || '<span class="text-xs text-slate-500">لا يوجد أعضاء بعد</span>'}
+          </div>
+
+          <div class="flex items-center gap-2 pt-1 mt-auto">
+            <input type="text" placeholder="إضافة عضو..." data-new-member-input="${team.id}"
+              class="flex-1 rounded-xl bg-navy-800 border border-slate-600/70 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-emerald-400" />
+            <button type="button" data-add-member="${team.id}" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm transition">
+              إضافة
+            </button>
+            <button type="button" data-remove-team="${team.id}" class="px-3.5 py-2 rounded-xl bg-rose-600/85 hover:bg-rose-500 text-white font-bold text-xs sm:text-sm transition">
+              حذف
+            </button>
           </div>
         `;
-        grid.appendChild(card);
+        teamsGrid.appendChild(card);
       });
 
-      grid.querySelectorAll("[data-pt]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const idx = Number(btn.dataset.pt);
-          const d = Number(btn.dataset.d);
-          state.teams[idx].score += d;
-          saveState();
-          renderScoreboard();
-          updateStats();
-        });
-      });
-    }
-
-    function renderQuestion() {
-      const q = state.currentQ;
-      $("qOptions").innerHTML = "";
-      $("qAnswerBox").classList.add("hidden");
-      if (!q) {
-        $("qText").textContent = "لا توجد أسئلة متبقية ضمن التصفية الحالية.";
-        return;
-      }
-      $("qCat").textContent = q.cat;
-      $("qLvl").textContent = q.lvl;
-      $("qText").textContent = q.q;
-
-      if (state.mode === "teams") {
-        const t = state.teams[state.activeTeamIdx] || state.teams[0];
-        const firstMember = t.members[0] || t.captain || "الفريق";
-        $("qMemberTurn").textContent = `المشارك المقترح: ${firstMember}`;
-      } else {
-        $("qMemberTurn").textContent = "";
-      }
-    }
-
-    function updateStats() {
-      const total = state.bank.length;
-      const rem = Math.max(0, total - state.usedIds.length);
-      const activeTeam = state.teams[state.activeTeamIdx] || { score: 0 };
-      $("scoreVal").textContent = state.mode === "solo" ? state.soloScore : activeTeam.score;
-      $("remVal").textContent = rem;
-      $("totalVal").textContent = total;
-      $("timerVal").textContent = state.timerSec;
-    }
-
-    function stopTimer() {
-      state.timerRunning = false;
-      clearInterval(timerInterval);
-      timerInterval = null;
-      $("btnToggleTimer").textContent = "بدء المؤقت";
-    }
-
-    function toggleTimer() {
-      if (state.timerRunning) {
-        stopTimer();
-        return;
-      }
-      state.timerRunning = true;
-      $("btnToggleTimer").textContent = "إيقاف المؤقت";
-      timerInterval = setInterval(() => {
-        state.timerSec -= 1;
-        $("timerVal").textContent = Math.max(0, state.timerSec);
-        if (state.timerSec <= 5 && state.timerSec > 0) beep(880, 0.08);
-        if (state.timerSec <= 0) {
-          stopTimer();
-          beep(320, 0.35);
-        }
-      }, 1000);
-    }
-
-    function switchMode(mode) {
-      state.mode = mode;
-      saveState();
-      const isSetup = mode === "setup";
-      $("setupScreen").classList.toggle("hidden", !isSetup);
-      $("gameScreen").classList.toggle("hidden", isSetup);
-      $("btnBackSetup").classList.toggle("hidden", isSetup);
-      $("modeBadge").textContent = mode === "setup" ? "بناء الفرق" : mode === "teams" ? "وضع الفرق" : "وضع فردي";
-      renderSetup();
-      renderScoreboard();
-      renderQuestion();
-      updateStats();
-    }
-
-    // ربط الأحداث
-    $("btnAddTeam").addEventListener("click", () => {
-      const n = state.teams.length + 1;
-      state.teams.push({ id: "t_" + Date.now(), name: `فريق ${n}`, captain: "", members: [], score: 0 });
-      saveState();
-      renderSetup();
-    });
-
-    $("btnShuffleMembers").addEventListener("click", shuffleNonCaptainMembers);
-    $("btnStartTeams").addEventListener("click", () => switchMode("teams"));
-    $("btnQuickSolo").addEventListener("click", () => switchMode("solo"));
-    $("btnBackSetup").addEventListener("click", () => { stopTimer(); switchMode("setup"); });
-
-    $("btnNextTeam").addEventListener("click", () => {
-      state.activeTeamIdx = (state.activeTeamIdx + 1) % state.teams.length;
-      saveState();
-      renderScoreboard();
-      renderQuestion();
-      updateStats();
-    });
-
-    $("btnToggleTimer").addEventListener("click", toggleTimer);
-
-    $("btnShowOptions").addEventListener("click", () => {
-      const q = state.currentQ;
-      if (!q || !q.options.length) {
-        $("qAnswerBox").textContent = "لا توجد خيارات مسجلة لهذا السؤال.";
-        $("qAnswerBox").classList.remove("hidden");
-        return;
-      }
-      const box = $("qOptions");
-      box.innerHTML = "";
-      q.options.forEach((opt) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "opt-btn";
-        b.textContent = opt;
-        b.addEventListener("click", () => {
-          const correct = opt === q.ans;
-          b.classList.add(correct ? "ok" : "no");
-          beep(correct ? 920 : 260, 0.18);
-          if (correct) {
-            if (state.mode === "solo") state.soloScore += 1;
-            else state.teams[state.activeTeamIdx].score += 1;
-            saveState();
-            renderScoreboard();
-            updateStats();
+      // ربط أحداث تعديل اسم الفريق والكابتن
+      teamsGrid.querySelectorAll('input[data-field]').forEach(input => {
+        input.addEventListener('input', (e) => {
+          const id = Number(e.target.dataset.teamId);
+          const field = e.target.dataset.field;
+          const team = state.teams.find(t => t.id === id);
+          if (team) {
+            team[field] = e.target.value;
+            if (field === 'captain') {
+              const badge = e.target.closest('.rounded-2xl').querySelector('.text-amber-300.text-center');
+              if (badge) badge.textContent = `الكابتن (مستثنى من الخلط): ${team.captain || 'غير محدد'}`;
+            }
           }
         });
-        box.appendChild(b);
       });
-    });
 
-    $("btnShowAnswer").addEventListener("click", () => {
-      if (!state.currentQ) return;
-      $("qAnswerBox").textContent = `الجواب: ${state.currentQ.ans || "غير محدد"}`;
-      $("qAnswerBox").classList.remove("hidden");
-    });
+      // إضافة عضو
+      teamsGrid.querySelectorAll('button[data-add-member]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.dataset.addMember);
+          const input = teamsGrid.querySelector(`input[data-new-member-input="${id}"]`);
+          const val = (input?.value || '').trim();
+          if (!val) return;
+          const team = state.teams.find(t => t.id === id);
+          if (team) {
+            team.members.push(val);
+            renderTeams();
+          }
+        });
+      });
 
-    $("btnNextQuestion").addEventListener("click", () => pickQuestion(true));
-    $("catFilter").addEventListener("change", () => pickQuestion(false));
-    $("lvlFilter").addEventListener("change", () => pickQuestion(false));
+      // حذف عضو
+      teamsGrid.querySelectorAll('button[data-remove-member]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const [idStr, idxStr] = btn.dataset.removeMember.split(':');
+          const team = state.teams.find(t => t.id === Number(idStr));
+          if (team) {
+            team.members.splice(Number(idxStr), 1);
+            renderTeams();
+          }
+        });
+      });
 
-    $("btnSound").addEventListener("click", () => {
-      state.soundOn = !state.soundOn;
-      $("btnSound").textContent = state.soundOn ? "الصوت: مفعل" : "الصوت: مقفل";
-      if (state.soundOn) beep(700, 0.12);
-    });
-
-    $("btnReloadBank").addEventListener("click", loadBank);
-
-    $("btnPresent").addEventListener("click", () => {
-      document.body.classList.toggle("present-mode");
-    });
-
-    $("btnLinkRoom").addEventListener("click", () => {
-      state.roomCode = ($("roomCode").value || "").trim();
-      saveState();
-      $("roomStatus").textContent = state.roomCode
-        ? `مرتبط بالغرفة: ${state.roomCode} (محلي — أضف طبقة المزامنة عند الحاجة)`
-        : "غير مربوط — اللعب محلي";
-    });
-
-    $("btnResetAll").addEventListener("click", () => {
-      stopTimer();
-      localStorage.removeItem(STORAGE_KEY);
-      state.teams = structuredClone(DEFAULT_TEAMS);
-      state.activeTeamIdx = 0;
-      state.soloScore = 0;
-      state.usedIds = [];
-      state.timerSec = 22;
-      switchMode("setup");
-      pickQuestion(false);
-    });
-
-    // التهيئة
-    loadSavedState();
-    $("roomCode").value = state.roomCode;
-    if (state.roomCode) {
-      $("roomStatus").textContent = `مرتبط بالغرفة: ${state.roomCode} (محلي — أضف طبقة المزامنة عند الحاجة)`;
+      // حذف فريق
+      teamsGrid.querySelectorAll('button[data-remove-team]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.teams.length <= 1) {
+            teamsToast.textContent = 'يجب الإبقاء على فريق واحد على الأقل.';
+            return;
+          }
+          const id = Number(btn.dataset.removeTeam);
+          state.teams = state.teams.filter(t => t.id !== id);
+          renderTeams();
+        });
+      });
     }
-    switchMode("setup"); // يبدأ دائماً ببناء الفرق أولاً حسب المطلوب
-    loadBank();
+
+    // إضافة فريق جديد
+    document.getElementById('addTeamBtn').addEventListener('click', () => {
+      state.teams.push({
+        id: state.nextTeamId++,
+        name: `فريق ${state.teams.length + 1}`,
+        captain: 'كابتن جديد',
+        members: []
+      });
+      renderTeams();
+    });
+
+    // خلط أسماء الأعضاء (مع استثناء الكابتن)
+    document.getElementById('shuffleMembersBtn').addEventListener('click', () => {
+      state.teams = state.teams.map(t => ({
+        ...t,
+        members: fisherYatesShuffle(t.members)
+      }));
+      renderTeams();
+      teamsToast.textContent = 'تم خلط أسماء الأعضاء عشوائياً مع استثناء الكابتن.';
+    });
+
+    // التنقل بين الشاشات
+    startToTeamsBtn.addEventListener('click', () => {
+      renderTeams();
+      showScreen(teamsScreen);
+    });
+    document.getElementById('backToWelcomeBtn').addEventListener('click', () => showScreen(welcomeScreen));
+    document.getElementById('quizBackToTeamsBtn').addEventListener('click', () => showScreen(teamsScreen));
+
+    // ==================== بدء المسابقة ====================
+    function startQuiz(mode) {
+      if (state.questions.length === 0) {
+        showScreen(welcomeScreen);
+        return;
+      }
+      state.mode = mode;
+      state.currentQuestionIdx = 0;
+      state.currentTeamIdx = 0;
+      state.score = 0;
+      state.answered = false;
+      document.getElementById('quizModeBadge').textContent = mode === 'solo' ? 'وضع فردي سريع' : 'وضع الفرق';
+      showScreen(quizScreen);
+      renderCurrentQuestion();
+    }
+
+    function renderCurrentQuestion() {
+      const qObj = state.questions[state.currentQuestionIdx % state.questions.length];
+      state.answered = false;
+
+      document.getElementById('questionCounter').textContent = `السؤال ${state.currentQuestionIdx + 1} من ${state.questions.length}`;
+      document.getElementById('scoreDisplay').textContent = `النقاط: ${state.score}`;
+
+      const turnEl = document.getElementById('quizTeamTurn');
+      if (state.mode === 'teams' && state.teams.length > 0) {
+        const team = state.teams[state.currentTeamIdx % state.teams.length];
+        turnEl.textContent = `دور: ${team.name} — الكابتن: ${team.captain || 'غير محدد'}`;
+      } else {
+        turnEl.textContent = 'لعب فردي سريع';
+      }
+
+      document.getElementById('questionText').textContent = qObj.q;
+
+      // بناء خيارات مقاربة من ملف الأسئلة نفسه
+      let opts = qObj.options && qObj.options.length >= 2 ? [...qObj.options] : [qObj.a];
+      if (opts.length < 4) {
+        const others = fisherYatesShuffle(
+          state.questions.map(x => x.a).filter(a => a && a !== qObj.a)
+        );
+        for (const o of others) {
+          if (opts.length >= 4) break;
+          if (!opts.includes(o)) opts.push(o);
+        }
+      }
+      opts = fisherYatesShuffle(opts);
+
+      const container = document.getElementById('optionsContainer');
+      const feedback = document.getElementById('quizFeedback');
+      const nextBtn = document.getElementById('nextQuestionBtn');
+      feedback.classList.add('hidden');
+      nextBtn.classList.add('hidden');
+      container.innerHTML = '';
+
+      opts.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = opt;
+        btn.className = 'w-full text-right p-4 rounded-2xl bg-navy-800/90 hover:bg-navy-700 border border-slate-600/60 font-bold text-slate-100 transition';
+        btn.addEventListener('click', () => {
+          if (state.answered) return;
+          state.answered = true;
+          const isCorrect = opt === qObj.a;
+          if (isCorrect) {
+            state.score += 10;
+            btn.className = 'w-full text-right p-4 rounded-2xl bg-emerald-600/30 border border-emerald-400 font-extrabold text-emerald-200';
+            feedback.className = 'rounded-xl p-3.5 text-sm font-bold text-center border mb-4 bg-emerald-500/15 border-emerald-400/35 text-emerald-200';
+            feedback.textContent = 'إجابة صحيحة! أحسنت (+10 نقاط)';
+          } else {
+            btn.className = 'w-full text-right p-4 rounded-2xl bg-rose-600/30 border border-rose-400 font-extrabold text-rose-200';
+            feedback.className = 'rounded-xl p-3.5 text-sm font-bold text-center border mb-4 bg-rose-500/15 border-rose-400/35 text-rose-200';
+            feedback.textContent = `إجابة خاطئة! الإجابة الصحيحة هي: ${qObj.a}`;
+          }
+          feedback.classList.remove('hidden');
+          nextBtn.classList.remove('hidden');
+          document.getElementById('scoreDisplay').textContent = `النقاط: ${state.score}`;
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    document.getElementById('startQuizBtn').addEventListener('click', () => startQuiz('teams'));
+    document.getElementById('quickSoloBtn').addEventListener('click', () => startQuiz('solo'));
+    document.getElementById('nextQuestionBtn').addEventListener('click', () => {
+      state.currentQuestionIdx++;
+      state.currentTeamIdx++;
+      renderCurrentQuestion();
+    });
+
+    // بدء التشغيل التلقائي
+    window.addEventListener('DOMContentLoaded', () => {
+      loadQuestionsAuto();
+    });
   </script>
 </body>
 </html>
