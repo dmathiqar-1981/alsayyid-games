@@ -829,6 +829,9 @@
     const state = {
       questions: [],
       usedQuestions: new Set(),
+      lightningQueue: [],
+      lightningIndex: 0,
+      lightningExhausted: false,
       mimeCards: [...FALLBACK_MIME_CARDS],
       usedMimeTitles: new Set(),
       mimeExhausted: false,
@@ -911,6 +914,9 @@
       state.usedQuestions.clear();
       state.usedMimeTitles.clear();
       state.usedChallenges.clear();
+      state.lightningQueue = [];
+      state.lightningIndex = 0;
+      state.lightningExhausted = false;
       state.mimeExhausted = false;
       state.currentMimeCard = null;
       try {
@@ -1413,6 +1419,9 @@
           return;
         }
         state.questions = parsed;
+        state.lightningQueue = [];
+        state.lightningIndex = 0;
+        state.lightningExhausted = false;
         renderSuccessStatus(parsed.length, 'questions.txt');
         updateHUD();
       } catch (_) {
@@ -1433,6 +1442,9 @@
           return;
         }
         state.questions = parsed;
+        state.lightningQueue = [];
+        state.lightningIndex = 0;
+        state.lightningExhausted = false;
         renderSuccessStatus(parsed.length, file.name);
         showWelcomeToast(`تم تحميل ${parsed.length} سؤالاً من ${file.name}`, 'success');
         updateHUD();
@@ -1659,6 +1671,50 @@
       updateHUD();
     }
 
+    function renderNextLightningRound(resetQueue = false) {
+      if (resetQueue || (!state.lightningQueue.length && !state.lightningExhausted)) {
+        state.lightningQueue = fisherYatesShuffle(state.questions);
+        state.lightningIndex = 0;
+        state.lightningExhausted = false;
+      }
+
+      const batch = state.lightningQueue.slice(state.lightningIndex, state.lightningIndex + 3);
+      if (!batch.length) {
+        if (state.specialTimerInterval) {
+          clearInterval(state.specialTimerInterval);
+          state.specialTimerInterval = null;
+        }
+        state.lightningExhausted = true;
+        document.getElementById('specialBadge').textContent = '⚡ جولة البرق';
+        document.getElementById('specialSubtitle').textContent = 'انتهت جميع أسئلة جولة البرق';
+        document.getElementById('specialBody').innerHTML = `
+          <div class="text-xl font-black text-amber-300 mb-2">انتهت جميع أسئلة جولة البرق!</div>
+          <div class="text-sm text-slate-300">اضغط «رجوع» للعودة إلى النافذة الرئيسية أو استخدم «إعادة تدوير الأسئلة» للبدء من جديد.</div>
+        `;
+        document.getElementById('otherVerdictRow').classList.add('hidden');
+        document.getElementById('otherVerdictRow').classList.remove('grid');
+        updateHUD();
+        return;
+      }
+
+      state.lightningIndex += batch.length;
+      const remaining = Math.max(0, state.lightningQueue.length - state.lightningIndex);
+      const body = batch
+        .map((b, i) => `<div class="mb-2">${i + 1}. ${b.q} <span class="text-emerald-300 text-sm">(${b.a})</span></div>`)
+        .join('');
+
+      document.getElementById('specialBadge').textContent = '⚡ جولة البرق';
+      document.getElementById('specialSubtitle').textContent =
+        `3 أسئلة سريعة متتالية • الدور الحالي: ${currentTeamName()} • المتبقي: ${remaining}`;
+      document.getElementById('specialBody').innerHTML = body;
+      document.getElementById('specialVerdictPrompt').textContent =
+        'تحكيم الأدمن (3 نقاط للفائز / 3 لكل فريق في التعادل):';
+      document.getElementById('otherVerdictRow').classList.remove('hidden');
+      document.getElementById('otherVerdictRow').classList.add('grid');
+      startSpecialCountdown('lightning', 45);
+      updateHUD();
+    }
+
     function pickQuestion(catKey, diffKey) {
       let pool = state.questions.filter(x => x.cat === catKey && x.diff === diffKey);
       if (!pool.length) pool = state.questions.filter(x => x.cat === catKey);
@@ -1814,19 +1870,8 @@
         return;
       }
 
-      const sec = 45;
-      const title = '⚡ جولة البرق';
-      const sub = '3 أسئلة سريعة متتالية';
-      const batch = fisherYatesShuffle(state.questions).slice(0, 3);
-      const body = batch.map((b, i) => `<div class="mb-2">${i + 1}. ${b.q} <span class="text-emerald-300 text-sm">(${b.a})</span></div>`).join('');
-      const prompt = 'تحكيم الأدمن (3 نقاط للفائز / 3 لكل فريق في التعادل):';
-
-      document.getElementById('specialBadge').textContent = title;
-      document.getElementById('specialSubtitle').textContent = sub;
-      document.getElementById('specialBody').innerHTML = body;
-      document.getElementById('specialVerdictPrompt').textContent = prompt;
       showScreen('special');
-      startSpecialCountdown('lightning', sec);
+      renderNextLightningRound(false);
     }
 
     function applyMimeVerdict(knew) {
@@ -1880,6 +1925,12 @@
       if (state.specialModeKey === 'challenge') {
         state.turnTeamIdx = state.turnTeamIdx === 0 ? 1 : 0;
         renderNextChallengeCard();
+        return;
+      }
+
+      if (state.specialModeKey === 'lightning') {
+        state.turnTeamIdx = state.turnTeamIdx === 0 ? 1 : 0;
+        renderNextLightningRound(false);
         return;
       }
 
@@ -2159,6 +2210,9 @@
     document.getElementById('resetMatchBtn').addEventListener('click', () => {
       state.scores = [0, 0];
       state.history = [];
+      state.lightningQueue = [];
+      state.lightningIndex = 0;
+      state.lightningExhausted = false;
       state.mimeExhausted = false;
       state.currentMimeCard = null;
       state.mimeTurnIndex = 0;
