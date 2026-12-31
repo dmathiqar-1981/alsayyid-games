@@ -197,15 +197,15 @@
 
     @keyframes confettiFall {
       0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
-      100% { transform: translateY(240px) rotate(360deg); opacity: 0; }
+      100% { transform: translateY(360px) rotate(360deg); opacity: 0; }
     }
     .confetti-piece {
       position: absolute;
-      top: -12px;
-      width: 10px;
-      height: 18px;
+      top: -14px;
+      width: 11px;
+      height: 20px;
       border-radius: 3px;
-      animation: confettiFall 2.4s linear infinite;
+      animation: confettiFall 2.6s linear infinite;
     }
 
     .ambient-orb {
@@ -225,26 +225,64 @@
   <input type="file" id="mimeFileInput" accept=".txt" class="hidden" aria-label="رفع ملف من غير كلام" />
   <input type="file" id="challengesFileInput" accept=".txt" class="hidden" aria-label="رفع ملف التحديات" />
 
-  <div class="relative z-10 flex-1 flex flex-col items-center justify-center p-4 sm:p-6 w-full max-w-5xl mx-auto">
+  <div class="relative z-10 flex-1 flex flex-col items-center justify-center p-4 sm:p-6 w-full max-w-6xl mx-auto">
 
     <!-- ==================== وضع شاشة العرض فقط (?view=board) ==================== -->
-    <section id="boardViewScreen" class="screen w-full max-w-4xl mx-auto">
-      <div class="glass-card rounded-3xl p-8 sm:p-12 text-center">
-        <div class="text-sm font-bold text-amber-300 mb-2">شاشة عرض المسابقة</div>
-        <h1 class="text-3xl sm:text-5xl font-black text-gold-300 mb-8">مسابقات السيد</h1>
+    <section id="boardViewScreen" class="screen w-full max-w-5xl mx-auto">
+      <div class="glass-card rounded-3xl p-7 sm:p-10 text-center relative overflow-hidden">
+        <div id="boardConfettiLayer" class="hidden pointer-events-none absolute inset-0 overflow-hidden">
+          <div class="confetti-piece" style="right:8%; background:#fbbf24; animation-delay:0s;"></div>
+          <div class="confetti-piece" style="right:22%; background:#34d399; animation-delay:0.35s;"></div>
+          <div class="confetti-piece" style="right:38%; background:#38bdf8; animation-delay:0.7s;"></div>
+          <div class="confetti-piece" style="right:54%; background:#f472b6; animation-delay:0.2s;"></div>
+          <div class="confetti-piece" style="right:70%; background:#fde68a; animation-delay:0.55s;"></div>
+          <div class="confetti-piece" style="right:86%; background:#a78bfa; animation-delay:0.9s;"></div>
+        </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">
-          <div class="rounded-2xl bg-navy-900/85 border border-slate-700/80 p-6">
-            <div id="boardT1Name" class="text-xl font-black text-slate-100 mb-2">الفريق الأول</div>
-            <div id="boardT1Score" class="text-6xl font-black text-gold-300">0</div>
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <span id="boardModeBadge" class="text-sm font-black px-4 py-1.5 rounded-full bg-gold-500/20 text-gold-300 border border-gold-400/40">
+            في انتظار بداية المسابقة
+          </span>
+          <span id="boardTurnLabel" class="text-sm font-extrabold text-emerald-300">
+            الدور الحالي: الفريق الأول
+          </span>
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl font-black text-gold-300 mb-7">مسابقات السيد</h1>
+
+        <!-- بطاقات الفرق مع الكابتن والمتسابقين والنقاط -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-7">
+          <div id="boardT1Card" class="rounded-2xl bg-navy-900/90 border-2 border-slate-700/80 p-6 text-right transition-all">
+            <div class="flex items-center justify-between gap-3 mb-3">
+              <div>
+                <div id="boardT1Name" class="text-2xl font-black text-slate-100">الفريق الأول</div>
+                <div id="boardT1Cap" class="text-xs font-bold text-amber-300 mt-0.5">الكابتن: غير محدد</div>
+              </div>
+              <div id="boardT1Score" class="text-6xl font-black text-gold-300">0</div>
+            </div>
+            <div class="border-t border-slate-700/70 pt-3">
+              <div class="text-xs font-bold text-slate-400 mb-1.5">المتسابقون:</div>
+              <div id="boardT1Members" class="text-sm font-bold text-slate-200 leading-relaxed">لم يتم توزيع المتسابقين بعد</div>
+            </div>
           </div>
-          <div class="rounded-2xl bg-navy-900/85 border border-slate-700/80 p-6">
-            <div id="boardT2Name" class="text-xl font-black text-slate-100 mb-2">الفريق الثاني</div>
-            <div id="boardT2Score" class="text-6xl font-black text-gold-300">0</div>
+
+          <div id="boardT2Card" class="rounded-2xl bg-navy-900/90 border-2 border-slate-700/80 p-6 text-right transition-all">
+            <div class="flex items-center justify-between gap-3 mb-3">
+              <div>
+                <div id="boardT2Name" class="text-2xl font-black text-slate-100">الفريق الثاني</div>
+                <div id="boardT2Cap" class="text-xs font-bold text-amber-300 mt-0.5">الكابتن: غير محدد</div>
+              </div>
+              <div id="boardT2Score" class="text-6xl font-black text-gold-300">0</div>
+            </div>
+            <div class="border-t border-slate-700/70 pt-3">
+              <div class="text-xs font-bold text-slate-400 mb-1.5">المتسابقون:</div>
+              <div id="boardT2Members" class="text-sm font-bold text-slate-200 leading-relaxed">لم يتم توزيع المتسابقين بعد</div>
+            </div>
           </div>
         </div>
 
-        <div id="boardLettersStage" class="hidden rounded-2xl bg-navy-950/75 border border-amber-400/35 p-6 mb-8">
+        <!-- بث العجلة في حروف وأسماء -->
+        <div id="boardLettersStage" class="hidden rounded-2xl bg-navy-950/80 border border-amber-400/40 p-6 mb-7">
           <div class="text-sm font-extrabold text-amber-300 mb-3">حروف وأسماء — بث مباشر للعجلة</div>
           <div class="flex flex-col md:flex-row items-center justify-center gap-8">
             <div class="wheel-wrap">
@@ -259,8 +297,19 @@
           </div>
         </div>
 
-        <div class="rounded-2xl bg-navy-950/70 border border-amber-400/30 p-6">
-          <div id="boardTurnLabel" class="text-sm font-bold text-emerald-300 mb-2">الدور الحالي: الفريق الأول</div>
+        <!-- فقرة الاحتفال ونجم السهرة على شاشة العرض -->
+        <div id="boardWinnerBanner" class="hidden rounded-2xl bg-gradient-to-l from-amber-500/20 via-emerald-500/15 to-amber-500/20 border-2 border-gold-400/60 p-6 mb-7">
+          <div class="text-4xl mb-2">🏆✨🎉</div>
+          <div id="boardWinnerTitle" class="text-3xl sm:text-4xl font-black text-gold-300 mb-2">الفائز</div>
+          <div id="boardWinnerScores" class="text-lg font-bold text-slate-100 mb-3"></div>
+          <div id="boardStarPlayer" class="inline-block px-5 py-2 rounded-full bg-navy-950/80 border border-emerald-400/50 text-emerald-300 font-black text-base">
+            ⭐ نجم السهرة: —
+          </div>
+        </div>
+
+        <!-- عدّاد المسابقة الحالية -->
+        <div class="rounded-2xl bg-navy-950/75 border border-amber-400/30 p-6">
+          <div id="boardTimerLabel" class="text-sm font-bold text-amber-200 mb-1">عدّاد المسابقة الحالية</div>
           <div id="boardTimer" dir="ltr" class="text-7xl font-black text-gold-300">00:30</div>
         </div>
       </div>
@@ -705,10 +754,14 @@
         <div class="confetti-piece" style="right:68%; background:#f472b6; animation-delay:0.2s;"></div>
         <div class="confetti-piece" style="right:86%; background:#fde68a; animation-delay:0.6s;"></div>
 
-        <div class="text-5xl mb-3">🏆</div>
+        <div class="text-5xl mb-3">🏆✨🎉</div>
         <div class="text-sm font-bold text-amber-300 mb-2">ختام المسابقة</div>
         <h2 id="winnerTitle" class="text-3xl sm:text-5xl font-black text-gold-300 mb-3">الفائز</h2>
-        <p id="winnerScoresText" class="text-lg sm:text-xl font-bold text-slate-200 mb-7"></p>
+        <p id="winnerScoresText" class="text-lg sm:text-xl font-bold text-slate-200 mb-4"></p>
+        <div id="winnerStarPlayerCard" class="rounded-2xl bg-emerald-950/60 border border-emerald-400/50 px-5 py-3.5 mb-7 inline-block">
+          <div id="winnerStarPlayerTitle" class="text-lg sm:text-xl font-black text-emerald-300">⭐ نجم السهرة: —</div>
+          <div id="winnerStarPlayerSub" class="text-xs sm:text-sm text-emerald-100/80 mt-0.5"></div>
+        </div>
 
         <div class="flex flex-wrap justify-center gap-3">
           <button id="winnerBackToModesBtn" type="button" class="px-6 py-3 rounded-2xl bg-navy-800 hover:bg-navy-700 border border-slate-600/60 text-slate-100 font-bold">
@@ -835,6 +888,7 @@
     const boardChannel = ('BroadcastChannel' in window) ? new BroadcastChannel(BOARD_CHANNEL) : null;
 
     const state = {
+      screenKey: 'welcome',
       questions: [],
       usedQuestions: new Set(),
       lightningQueue: [],
@@ -856,6 +910,7 @@
       team2Members: [],
       scores: [0, 0],
       history: [],
+      playerPoints: {},
       turnTeamIdx: 0,
       soundEnabled: true,
       soundSeq: 0,
@@ -871,6 +926,7 @@
       doubleActive: false,
       currentBankQuestion: null,
       specialModeKey: 'mime',
+      winnerInfo: null,
       spentSec: {
         general: 0, religious: 0, arts: 0, sports: 0, riddles: 0,
         mime: 0, challenge: 0, lightning: 0
@@ -1013,7 +1069,8 @@
           playTone(523.25, 0.14, 'triangle', 0.11, 0);
           playTone(659.25, 0.14, 'triangle', 0.11, 0.14);
           playTone(783.99, 0.16, 'triangle', 0.11, 0.28);
-          playTone(1046.5, 0.42, 'triangle', 0.12, 0.44);
+          playTone(1046.5, 0.22, 'triangle', 0.12, 0.44);
+          playTone(1318.5, 0.45, 'triangle', 0.12, 0.66);
           break;
       }
       if (broadcast && !isBoardViewMode()) {
@@ -1157,7 +1214,52 @@
       if (state.bankTimerInterval) return state.bankRemainingSec;
       if (state.specialTimerInterval) return state.specialRemainingSec;
       if (state.lettersTimerInterval) return state.lettersRemainingSec;
+      if (state.screenKey === 'special' && state.specialModeKey === 'mime') return state.specialRemainingSec;
       return state.bankRemainingSec;
+    }
+
+    function currentModeLabel() {
+      if (state.lettersActive) return 'حروف وأسماء';
+      if (state.screenKey === 'bankQuiz') return `${CATEGORY_TITLES[state.selectedCat]} • ${DIFF_LABELS[state.selectedDiff]}`;
+      if (state.screenKey === 'diff') return `بنك الأسئلة — ${CATEGORY_TITLES[state.selectedCat]}`;
+      if (state.screenKey === 'bankCats') return 'بنك الأسئلة';
+      if (state.screenKey === 'special') {
+        if (state.specialModeKey === 'mime') return 'من غير كلام';
+        if (state.specialModeKey === 'challenge') return 'ألعاب التحدي';
+        return '⚡ جولة البرق';
+      }
+      if (state.screenKey === 'winner') return 'ختام المسابقة والاحتفال';
+      if (state.screenKey === 'teams') return 'بناء الفرق';
+      if (state.screenKey === 'modes') return 'لوحة التصنيفات والألعاب';
+      return 'في انتظار بداية المسابقة';
+    }
+
+    function computeStarPlayer() {
+      let bestName = '';
+      let bestPts = 0;
+      for (const [name, pts] of Object.entries(state.playerPoints)) {
+        if (pts > bestPts) {
+          bestPts = pts;
+          bestName = name;
+        }
+      }
+      if (bestName && bestPts > 0) {
+        return { name: bestName, points: bestPts, isFallback: false };
+      }
+      const cap = state.scores[0] >= state.scores[1]
+        ? (state.captain1 || state.team1Members[0] || state.team1Name)
+        : (state.captain2 || state.team2Members[0] || state.team2Name);
+      return { name: cap, points: Math.max(state.scores[0], state.scores[1]), isFallback: true };
+    }
+
+    function recordPlayerContribution(teamIdx, pts) {
+      if (pts <= 0) return;
+      const pool = teamIdx === 0 ? state.team1Members : state.team2Members;
+      const cap = teamIdx === 0 ? state.captain1 : state.captain2;
+      const candidate = (pool && pool.length)
+        ? pool[state.history.length % pool.length]
+        : (cap || (teamIdx === 0 ? state.team1Name : state.team2Name));
+      state.playerPoints[candidate] = (state.playerPoints[candidate] || 0) + pts;
     }
 
     function fmtSec(sec) {
@@ -1172,9 +1274,17 @@
 
     function publishBoardSnapshot() {
       const payload = {
+        screenKey: state.screenKey,
+        modeLabel: currentModeLabel(),
         team1Name: state.team1Name,
         team2Name: state.team2Name,
+        captain1: state.captain1,
+        captain2: state.captain2,
+        team1Members: state.team1Members,
+        team2Members: state.team2Members,
+        usedLetters: [...state.usedLetters],
         scores: state.scores,
+        turnTeamIdx: state.turnTeamIdx,
         turnTeamName: state.turnTeamIdx === 0 ? state.team1Name : state.team2Name,
         timerSec: activeTimerSeconds(),
         lettersActive: state.lettersActive,
@@ -1182,6 +1292,7 @@
         wheelRotationDeg: state.wheelRotationDeg,
         wheelLetter: state.wheelLetter,
         lettersTimerSec: state.lettersRemainingSec,
+        winnerInfo: state.winnerInfo,
         soundEnabled: state.soundEnabled,
         soundSeq: state.soundSeq,
         lastSoundEvent: state.lastSoundEvent
@@ -1192,12 +1303,35 @@
 
     function renderBoardView(payload) {
       if (!payload) return;
-      document.getElementById('boardT1Name').textContent = payload.team1Name || 'الفريق الأول';
-      document.getElementById('boardT2Name').textContent = payload.team2Name || 'الفريق الثاني';
-      document.getElementById('boardT1Score').textContent = payload.scores?.[0] ?? 0;
-      document.getElementById('boardT2Score').textContent = payload.scores?.[1] ?? 0;
-      document.getElementById('boardTurnLabel').textContent = `الدور الحالي: ${payload.turnTeamName || 'الفريق الأول'}`;
+      if (Array.isArray(payload.usedLetters)) {
+        state.usedLetters = new Set(payload.usedLetters);
+      }
+
+      const t1Name = payload.team1Name || 'الفريق الأول';
+      const t2Name = payload.team2Name || 'الفريق الثاني';
+      const s1 = payload.scores?.[0] ?? 0;
+      const s2 = payload.scores?.[1] ?? 0;
+
+      document.getElementById('boardModeBadge').textContent = payload.modeLabel || 'المسابقة';
+      document.getElementById('boardT1Name').textContent = t1Name;
+      document.getElementById('boardT2Name').textContent = t2Name;
+      document.getElementById('boardT1Cap').textContent = `الكابتن: ${payload.captain1 || 'غير محدد'}`;
+      document.getElementById('boardT2Cap').textContent = `الكابتن: ${payload.captain2 || 'غير محدد'}`;
+      document.getElementById('boardT1Members').textContent =
+        (payload.team1Members && payload.team1Members.length) ? payload.team1Members.join(' • ') : 'لم يتم توزيع المتسابقين بعد';
+      document.getElementById('boardT2Members').textContent =
+        (payload.team2Members && payload.team2Members.length) ? payload.team2Members.join(' • ') : 'لم يتم توزيع المتسابقين بعد';
+
+      document.getElementById('boardT1Score').textContent = s1;
+      document.getElementById('boardT2Score').textContent = s2;
+      document.getElementById('boardTurnLabel').textContent = `الدور الحالي: ${payload.turnTeamName || t1Name}`;
+      document.getElementById('boardTimerLabel').textContent = `عدّاد: ${payload.modeLabel || 'المسابقة الحالية'}`;
       document.getElementById('boardTimer').textContent = fmtClock(payload.timerSec ?? 30);
+
+      const t1Card = document.getElementById('boardT1Card');
+      const t2Card = document.getElementById('boardT2Card');
+      t1Card.classList.toggle('border-gold-400', payload.turnTeamIdx === 0);
+      t2Card.classList.toggle('border-gold-400', payload.turnTeamIdx === 1);
 
       const stage = document.getElementById('boardLettersStage');
       if (payload.lettersActive) {
@@ -1211,6 +1345,22 @@
           : `الحرف المختار: «${payload.wheelLetter || 'أ'}»`;
       } else {
         stage.classList.add('hidden');
+      }
+
+      const confetti = document.getElementById('boardConfettiLayer');
+      const winnerBanner = document.getElementById('boardWinnerBanner');
+      if (payload.screenKey === 'winner' && payload.winnerInfo) {
+        confetti.classList.remove('hidden');
+        winnerBanner.classList.remove('hidden');
+        document.getElementById('boardWinnerTitle').textContent = payload.winnerInfo.title;
+        document.getElementById('boardWinnerScores').textContent = payload.winnerInfo.scoresText;
+        const star = payload.winnerInfo.star;
+        document.getElementById('boardStarPlayer').textContent = star
+          ? `⭐ نجم السهرة: ${star.name}${star.isFallback ? '' : ` (${star.points} نقطة مساهمة)`}`
+          : '⭐ نجم السهرة: —';
+      } else {
+        confetti.classList.add('hidden');
+        winnerBanner.classList.add('hidden');
       }
 
       if (typeof payload.soundEnabled === 'boolean') state.soundEnabled = payload.soundEnabled;
@@ -1227,6 +1377,8 @@
 
     function showScreen(key) {
       stopAllTimers();
+      state.screenKey = key;
+      if (key !== 'winner') state.winnerInfo = null;
       Object.values(screens).forEach(el => el.classList.remove('active'));
       screens[key].classList.add('active');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1849,6 +2001,7 @@
       if (awarded) {
         const basePts = DIFF_POINTS[state.selectedDiff] || 2;
         pts = state.doubleActive ? basePts * 2 : basePts;
+        recordPlayerContribution(state.turnTeamIdx, pts);
         playSoundEffect('correct_score', true);
       } else {
         playSoundEffect('neutral_or_miss', true);
@@ -1870,6 +2023,7 @@
       delta[opponentIdx] = 1;
       state.scores[opponentIdx] += 1;
       state.history.push(delta);
+      recordPlayerContribution(opponentIdx, 1);
 
       playSoundEffect('steal_alert', true);
       state.doubleActive = false;
@@ -1929,6 +2083,7 @@
       if (knew) {
         const elapsed = state.specialTotalSec - state.specialRemainingSec;
         pts = elapsed <= 60 ? 3 : 2;
+        state.playerPoints[contestant.playerName] = (state.playerPoints[contestant.playerName] || 0) + pts;
         playSoundEffect('correct_score', true);
       } else {
         playSoundEffect('neutral_or_miss', true);
@@ -1951,9 +2106,9 @@
     function applySpecialVerdict(verdict, isLetters = false) {
       let d1 = 0, d2 = 0;
       if (verdict !== 'none') {
-        if (verdict === 'team1') d1 = 3;
-        else if (verdict === 'team2') d2 = 3;
-        else if (verdict === 'draw') { d1 = 3; d2 = 3; }
+        if (verdict === 'team1') { d1 = 3; recordPlayerContribution(0, 3); }
+        else if (verdict === 'team2') { d2 = 3; recordPlayerContribution(1, 3); }
+        else if (verdict === 'draw') { d1 = 3; d2 = 3; recordPlayerContribution(0, 3); recordPlayerContribution(1, 3); }
         playSoundEffect('correct_score', true);
       } else {
         playSoundEffect('neutral_or_miss', true);
@@ -1998,6 +2153,8 @@
     document.getElementById('goToModesBtn').addEventListener('click', () => {
       state.team1Name = document.getElementById('team1NameInput').value.trim() || 'الفريق الأول';
       state.team2Name = document.getElementById('team2NameInput').value.trim() || 'الفريق الثاني';
+      state.captain1 = cap1Select.value || state.captain1;
+      state.captain2 = cap2Select.value || state.captain2;
       showScreen('modes');
     });
     document.getElementById('modesBackToTeamsBtn').addEventListener('click', () => showScreen('teams'));
@@ -2268,17 +2425,29 @@
       const [s1, s2] = state.scores;
       const titleEl = document.getElementById('winnerTitle');
       const scoresEl = document.getElementById('winnerScoresText');
+      const starTitleEl = document.getElementById('winnerStarPlayerTitle');
+      const starSubEl = document.getElementById('winnerStarPlayerSub');
+      const star = computeStarPlayer();
 
+      let title = '';
+      const scoresText = `${state.team1Name}: ${s1} نقطة • ${state.team2Name}: ${s2} نقطة`;
       if (s1 === s2) {
-        titleEl.textContent = 'تعادل مشرف!';
-        scoresEl.textContent = `${state.team1Name} (${s1}) — ${state.team2Name} (${s2})`;
+        title = 'تعادل مشرف!';
         playSoundEffect('neutral_or_miss', true);
       } else {
         const winName = s1 > s2 ? state.team1Name : state.team2Name;
-        titleEl.textContent = `الفائز: ${winName}`;
-        scoresEl.textContent = `${state.team1Name}: ${s1} • ${state.team2Name}: ${s2}`;
+        title = `الفائز: ${winName}`;
         playSoundEffect('winner_fanfare', true);
       }
+
+      titleEl.textContent = title;
+      scoresEl.textContent = scoresText;
+      starTitleEl.textContent = `⭐ نجم السهرة: ${star.name}`;
+      starSubEl.textContent = star.isFallback
+        ? 'تكريم قيادة الفريق المتصدر في ختام السهرة'
+        : `أعلى مساهمة مسجلة في الجولات (${star.points} نقطة)`;
+
+      state.winnerInfo = { title, scoresText, star };
       showScreen('winner');
     });
 
@@ -2286,6 +2455,8 @@
     document.getElementById('resetMatchBtn').addEventListener('click', () => {
       state.scores = [0, 0];
       state.history = [];
+      state.playerPoints = {};
+      state.winnerInfo = null;
       state.lightningQueue = [];
       state.lightningIndex = 0;
       state.lightningExhausted = false;
