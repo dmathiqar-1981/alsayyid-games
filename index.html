@@ -4,11 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>مسابقات السيد — تحدي الفرق والمعلومات</title>
-  <!-- خطوط عربية واضحة وأنيقة -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet" />
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -52,7 +50,6 @@
       overflow-x: hidden;
     }
 
-    /* انتقالات ناعمة بين الشاشات */
     .screen {
       display: none;
       opacity: 0;
@@ -93,6 +90,99 @@
       border: 1px solid rgba(148, 163, 184, 0.18);
     }
 
+    .lifeline-used {
+      opacity: 0.42;
+      filter: grayscale(0.85);
+      text-decoration: line-through;
+      cursor: not-allowed !important;
+      pointer-events: none;
+      border-color: rgba(100, 116, 139, 0.4) !important;
+      background: rgba(15, 23, 42, 0.75) !important;
+      color: #94a3b8 !important;
+    }
+
+    .mode-btn-navy {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 16px 22px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      border-radius: 18px;
+      background: #123152;
+      color: #f3f7fb;
+      border: 2px solid #1d6fa5;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .mode-btn-navy:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+    .mode-btn-gold {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 16px 22px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      border-radius: 18px;
+      background: #d9a74a;
+      color: #162231;
+      border: 2px solid #f3cf7a;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .mode-btn-gold:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.05);
+    }
+
+    .wheel-wrap {
+      position: relative;
+      width: 296px;
+      height: 296px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .wheel-pointer {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 16px solid transparent;
+      border-right: 16px solid transparent;
+      border-top: 30px solid #fde68a;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.65));
+      z-index: 10;
+    }
+    .wheel-canvas-el {
+      border-radius: 50%;
+      border: 5px solid #f3cf7a;
+      box-shadow: 0 0 32px rgba(217, 167, 74, 0.32);
+    }
+    .wheel-center-badge {
+      position: absolute;
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: #081322;
+      border: 3px solid #f3cf7a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.25rem;
+      font-weight: 900;
+      color: #fde68a;
+      z-index: 5;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.7);
+    }
+
     @keyframes floatLogo {
       0%, 100% { transform: translateY(0); }
       50% { transform: translateY(-6px); }
@@ -105,6 +195,19 @@
     }
     .pulse-dot { animation: pulseDot 1.8s ease-in-out infinite; }
 
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(240px) rotate(360deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: absolute;
+      top: -12px;
+      width: 10px;
+      height: 18px;
+      border-radius: 3px;
+      animation: confettiFall 2.4s linear infinite;
+    }
+
     .ambient-orb {
       position: fixed;
       border-radius: 9999px;
@@ -115,27 +218,62 @@
   </style>
 </head>
 <body class="text-slate-100 flex flex-col min-h-screen relative">
-  <!-- إضاءات محيطية هادئة -->
   <div class="ambient-orb w-72 h-72 bg-amber-500/15 top-[-40px] right-[-40px]"></div>
   <div class="ambient-orb w-80 h-80 bg-emerald-500/10 bottom-[-60px] left-[-60px]"></div>
 
-  <!-- حقل رفع ملف الأسئلة المشترك -->
   <input type="file" id="questionsFileInput" accept=".txt" class="hidden" aria-label="رفع ملف الأسئلة" />
+  <input type="file" id="mimeFileInput" accept=".txt" class="hidden" aria-label="رفع ملف من غير كلام" />
+  <input type="file" id="challengesFileInput" accept=".txt" class="hidden" aria-label="رفع ملف التحديات" />
 
-  <!-- حاوية المحتوى الرئيسية -->
   <div class="relative z-10 flex-1 flex flex-col items-center justify-center p-4 sm:p-6 w-full max-w-5xl mx-auto">
+
+    <!-- ==================== وضع شاشة العرض فقط (?view=board) ==================== -->
+    <section id="boardViewScreen" class="screen w-full max-w-4xl mx-auto">
+      <div class="glass-card rounded-3xl p-8 sm:p-12 text-center">
+        <div class="text-sm font-bold text-amber-300 mb-2">شاشة عرض المسابقة</div>
+        <h1 class="text-3xl sm:text-5xl font-black text-gold-300 mb-8">مسابقات السيد</h1>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">
+          <div class="rounded-2xl bg-navy-900/85 border border-slate-700/80 p-6">
+            <div id="boardT1Name" class="text-xl font-black text-slate-100 mb-2">الفريق الأول</div>
+            <div id="boardT1Score" class="text-6xl font-black text-gold-300">0</div>
+          </div>
+          <div class="rounded-2xl bg-navy-900/85 border border-slate-700/80 p-6">
+            <div id="boardT2Name" class="text-xl font-black text-slate-100 mb-2">الفريق الثاني</div>
+            <div id="boardT2Score" class="text-6xl font-black text-gold-300">0</div>
+          </div>
+        </div>
+
+        <div id="boardLettersStage" class="hidden rounded-2xl bg-navy-950/75 border border-amber-400/35 p-6 mb-8">
+          <div class="text-sm font-extrabold text-amber-300 mb-3">حروف وأسماء — بث مباشر للعجلة</div>
+          <div class="flex flex-col md:flex-row items-center justify-center gap-8">
+            <div class="wheel-wrap">
+              <div class="wheel-pointer"></div>
+              <canvas id="boardWheelCanvas" width="290" height="290" class="wheel-canvas-el w-[290px] h-[290px]"></canvas>
+              <div class="wheel-center-badge" id="boardWheelLetter">أ</div>
+            </div>
+            <div class="text-center md:text-right">
+              <div id="boardLettersStatus" class="text-lg font-bold text-emerald-300 mb-2">جاهز للتدوير</div>
+              <div id="boardLettersTimer" dir="ltr" class="text-7xl font-black text-gold-300">00:15</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-navy-950/70 border border-amber-400/30 p-6">
+          <div id="boardTurnLabel" class="text-sm font-bold text-emerald-300 mb-2">الدور الحالي: الفريق الأول</div>
+          <div id="boardTimer" dir="ltr" class="text-7xl font-black text-gold-300">00:30</div>
+        </div>
+      </div>
+    </section>
 
     <!-- ==================== 1) النافذة الترحيبية ==================== -->
     <section id="welcomeScreen" class="screen active w-full max-w-xl mx-auto">
       <div class="glass-card rounded-3xl p-6 sm:p-9 relative overflow-hidden">
-        <!-- شريط زخرفي ذهبي علوي -->
         <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-l from-transparent via-gold-400 to-transparent opacity-85"></div>
 
-        <!-- الشعار والعنوان -->
         <div class="flex flex-col items-center text-center mb-7">
           <div class="relative mb-4 animate-float">
             <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-gradient-to-br from-emerald-500/15 via-navy-800 to-navy-950 border border-gold-400/40 flex items-center justify-center shadow-2xl shadow-amber-500/10">
-              <!-- شعار SVG: درع ذهبي-زمردي مع هلال وكأس -->
               <svg class="w-16 h-16 sm:w-20 sm:h-20" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="شعار مسابقات السيد">
                 <defs>
                   <linearGradient id="goldGrad" x1="15" y1="10" x2="85" y2="90" gradientUnits="userSpaceOnUse">
@@ -149,11 +287,9 @@
                   </linearGradient>
                 </defs>
                 <path d="M50 8L84 22V48C84 68.5 69.5 84.5 50 92C30.5 84.5 16 68.5 16 48V22L50 8Z" fill="url(#emeraldGrad)" fill-opacity="0.18" stroke="url(#goldGrad)" stroke-width="3.5" stroke-linejoin="round"/>
-                <!-- كأس المسابقة -->
                 <path d="M36 30H64V44C64 52.284 57.284 59 49 59H51C42.716 59 36 52.284 36 44V30Z" fill="url(#goldGrad)" fill-opacity="0.9"/>
                 <path d="M36 34H30C30 41 32 45 36 46M64 34H70C70 41 68 45 64 46" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/>
                 <path d="M47 59V69M53 59V69M40 72H60" stroke="#fbbf24" stroke-width="3.5" stroke-linecap="round"/>
-                <!-- نجمة/هلال صغير -->
                 <circle cx="50" cy="41" r="4" fill="#0b132b"/>
               </svg>
             </div>
@@ -168,7 +304,6 @@
           </p>
         </div>
 
-        <!-- حالة ربط ملف questions.txt -->
         <div id="statusCard" class="rounded-2xl p-4 sm:p-5 mb-6 border transition-all duration-300" aria-live="polite">
           <div class="flex items-center gap-3 text-slate-300">
             <span class="w-3 h-3 rounded-full bg-amber-400 pulse-dot"></span>
@@ -176,7 +311,6 @@
           </div>
         </div>
 
-        <!-- الأزرار الرئيسية -->
         <div class="flex flex-col sm:flex-row gap-3">
           <button id="startToTeamsBtn" type="button" disabled class="btn-gold flex-1 text-navy-950 font-extrabold text-base sm:text-lg py-3.5 px-6 rounded-2xl flex items-center justify-center gap-2">
             <span>ابدأ المسابقة / بناء الفرق</span>
@@ -193,27 +327,31 @@
           </button>
         </div>
 
-        <!-- رسالة إشعار داخلية -->
         <div id="welcomeToast" class="hidden mt-4 rounded-xl px-4 py-2.5 text-sm font-semibold text-center border"></div>
       </div>
     </section>
 
     <!-- ==================== 2) شاشة بناء الفرق ==================== -->
-    <section id="teamsScreen" class="screen w-full">
+    <section id="teamsScreen" class="screen w-full max-w-4xl mx-auto">
       <div class="glass-card rounded-3xl p-5 sm:p-8">
-        <!-- ترويسة شاشة بناء الفرق -->
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 mb-6 border-b border-slate-700/70">
           <div>
-            <div class="flex items-center gap-2.5">
+            <div class="flex items-center gap-2.5 flex-wrap">
               <h2 class="text-2xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-l from-gold-300 to-amber-500">
                 بناء الفرق قبل بدء اللعب
               </h2>
               <span id="loadedCountPill" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
                 0 سؤال
               </span>
+              <span id="mimeCountPill" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30">
+                من غير كلام: 0 بطاقة
+              </span>
+              <span id="challengesCountPill" class="text-xs font-bold px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30">
+                التحديات: 0 تحدٍ
+              </span>
             </div>
             <p class="text-slate-300/85 text-xs sm:text-sm mt-1">
-              حدّد أسماء الفرق والكابتن لكل فريق، ثم استخدم «اخلط الأسماء» لترتيب الأعضاء عشوائياً مع استثناء الكابتن.
+              اكتب الأسماء في قائمة واحدة (اسم في كل سطر)، ثم اختر كابتن كل فريق، ثم اضغط «خلط الأسماء وتوزيع الفريقين» مع استثناء الكابتنين.
             </p>
           </div>
 
@@ -221,11 +359,11 @@
             <button id="backToWelcomeBtn" type="button" class="px-4 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-slate-600/60 text-slate-200 font-bold text-sm transition">
               ← العودة للترحيب
             </button>
-            <button id="addTeamBtn" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition shadow-lg shadow-emerald-600/20">
-              + إضافة فريق
+            <button id="uploadMimeBtn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 font-bold text-sm transition">
+              رفع mime.txt
             </button>
-            <button id="shuffleMembersBtn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-navy-950 font-extrabold text-sm transition shadow-lg shadow-amber-500/25">
-              اخلط الأسماء
+            <button id="uploadChallengesBtn" type="button" class="px-4 py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-200 font-bold text-sm transition">
+              رفع challenges.txt
             </button>
             <button id="quickSoloBtn" type="button" class="px-4 py-2.5 rounded-xl bg-navy-700 hover:bg-navy-600 border border-slate-500/40 text-slate-100 font-bold text-sm transition">
               دخول فردي سريع
@@ -233,49 +371,351 @@
           </div>
         </div>
 
-        <!-- شبكة بطاقات الفرق -->
-        <div id="teamsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 mb-6">
-          <!-- يتم التوليد ديناميكياً عبر JS -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+          <div>
+            <label for="namesListInput" class="block text-sm font-extrabold text-gold-300 mb-2">
+              1) قائمة الأسماء (اسم في كل سطر)
+            </label>
+            <textarea id="namesListInput" rows="8" placeholder="اكتب الأسماء هنا، اسم في كل سطر..."
+              class="w-full rounded-2xl bg-navy-900/90 border border-slate-600/70 p-4 text-sm sm:text-base font-semibold text-slate-100 focus:outline-none focus:border-gold-400"></textarea>
+          </div>
+
+          <div class="flex flex-col gap-3.5">
+            <div>
+              <label class="block text-xs text-slate-400 font-bold mb-1">اسم الفريق الأول</label>
+              <input id="team1NameInput" type="text" value="الفريق الأول"
+                class="w-full rounded-xl bg-navy-800 border border-slate-600/70 px-3.5 py-2.5 text-sm font-bold text-slate-100 focus:outline-none focus:border-gold-400" />
+            </div>
+            <div>
+              <label for="cap1Select" class="block text-xs text-amber-300 font-bold mb-1">2) كابتن الفريق الأول (مستثنى من الخلط)</label>
+              <select id="cap1Select"
+                class="w-full rounded-xl bg-navy-800 border border-amber-400/50 px-3.5 py-2.5 text-sm font-bold text-amber-200 focus:outline-none focus:border-gold-400">
+                <option value="">-- اختر كابتن الفريق الأول --</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs text-slate-400 font-bold mb-1">اسم الفريق الثاني</label>
+              <input id="team2NameInput" type="text" value="الفريق الثاني"
+                class="w-full rounded-xl bg-navy-800 border border-slate-600/70 px-3.5 py-2.5 text-sm font-bold text-slate-100 focus:outline-none focus:border-gold-400" />
+            </div>
+            <div>
+              <label for="cap2Select" class="block text-xs text-amber-300 font-bold mb-1">كابتن الفريق الثاني (مستثنى من الخلط)</label>
+              <select id="cap2Select"
+                class="w-full rounded-xl bg-navy-800 border border-amber-400/50 px-3.5 py-2.5 text-sm font-bold text-amber-200 focus:outline-none focus:border-gold-400">
+                <option value="">-- اختر كابتن الفريق الثاني --</option>
+              </select>
+            </div>
+          </div>
         </div>
 
-        <!-- شريط بدء المسابقة -->
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-slate-700/70">
-          <p id="teamsToast" class="text-sm font-semibold text-emerald-300 hidden sm:block"></p>
-          <button id="startQuizBtn" type="button" class="btn-gold w-full sm:w-auto px-8 py-3.5 rounded-2xl text-navy-950 font-black text-base sm:text-lg">
-            بدء اللعب بالفرق الآن
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <button id="shuffleAndSplitBtn" type="button" class="px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-navy-950 font-black text-sm sm:text-base transition shadow-lg shadow-amber-500/25">
+            3) خلط الأسماء وتوزيع الفريقين
+          </button>
+          <p id="teamsToast" class="text-sm font-bold text-emerald-300"></p>
+        </div>
+
+        <div id="teamsPreviewGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+          <div class="rounded-2xl bg-navy-900/75 border border-slate-700/70 p-4">
+            <h3 id="previewT1Title" class="text-base font-black text-gold-300 mb-2">الفريق الأول</h3>
+            <div id="previewT1Cap" class="text-xs font-bold text-amber-300 mb-2">الكابتن: غير محدد</div>
+            <div id="previewT1Members" class="text-sm text-slate-300">لم يتم التوزيع بعد</div>
+          </div>
+          <div class="rounded-2xl bg-navy-900/75 border border-slate-700/70 p-4">
+            <h3 id="previewT2Title" class="text-base font-black text-gold-300 mb-2">الفريق الثاني</h3>
+            <div id="previewT2Cap" class="text-xs font-bold text-amber-300 mb-2">الكابتن: غير محدد</div>
+            <div id="previewT2Members" class="text-sm text-slate-300">لم يتم التوزيع بعد</div>
+          </div>
+        </div>
+
+        <div class="flex justify-end pt-4 border-t border-slate-700/70">
+          <button id="goToModesBtn" type="button" class="btn-gold w-full sm:w-auto px-8 py-3.5 rounded-2xl text-navy-950 font-black text-base sm:text-lg">
+            الانتقال إلى التصنيفات والألعاب ←
           </button>
         </div>
       </div>
     </section>
 
-    <!-- ==================== 3) شاشة المسابقة السريعة (معاينة تشغيلية) ==================== -->
-    <section id="quizScreen" class="screen w-full max-w-2xl mx-auto">
-      <div class="glass-card rounded-3xl p-6 sm:p-8">
-        <div class="flex items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-700/70">
-          <div>
-            <span id="quizModeBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-gold-500/20 text-gold-300 border border-gold-400/30">وضع الفرق</span>
-            <h3 id="quizTeamTurn" class="text-lg font-extrabold text-emerald-300 mt-2"></h3>
+    <!-- ==================== 3) شاشة التصنيفات والألعاب ==================== -->
+    <section id="modesScreen" class="screen w-full max-w-3xl mx-auto">
+      <div class="glass-card rounded-3xl p-5 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-5 mb-5 border-b border-slate-700/70">
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="px-4 py-2 rounded-xl bg-navy-800 border border-slate-600/70 flex items-center gap-2 font-extrabold">
+              <span id="hdrTeam1Name">الفريق الأول</span>
+              <span id="score1" class="text-gold-300 text-lg">0</span>
+            </div>
+            <div class="px-4 py-2 rounded-xl bg-navy-800 border border-slate-600/70 flex items-center gap-2 font-extrabold">
+              <span id="hdrTeam2Name">الفريق الثاني</span>
+              <span id="score2" class="text-gold-300 text-lg">0</span>
+            </div>
           </div>
-          <button id="quizBackToTeamsBtn" type="button" class="px-4 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 border border-slate-600/60 text-slate-200 font-bold text-sm transition">
-            رجوع للفرق
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="copyBoardLinkBtn" type="button" class="px-3.5 py-2 rounded-xl bg-sky-600/25 border border-sky-400/50 text-sky-200 font-bold text-xs sm:text-sm transition">
+              نسخ رابط شاشة العرض
+            </button>
+            <button id="toggleSoundBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600/25 border border-emerald-400/50 text-emerald-200 font-bold text-xs sm:text-sm transition">
+              الصوت: مفعل
+            </button>
+            <button id="undoScoreBtn" type="button" class="px-3.5 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 border border-slate-600/60 text-slate-200 font-bold text-xs sm:text-sm transition">
+              تراجع عن آخر إسناد
+            </button>
+            <button id="resetUsedQuestionsBtn" type="button" class="px-3.5 py-2 rounded-xl bg-amber-600/20 hover:bg-amber-600/30 border border-amber-400/50 text-amber-200 font-bold text-xs sm:text-sm transition">
+              إعادة تدوير الأسئلة (0)
+            </button>
+            <button id="modesBackToTeamsBtn" type="button" class="px-3.5 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 border border-slate-600/60 text-slate-200 font-bold text-xs sm:text-sm transition">
+              إعداد الفرق
+            </button>
+          </div>
+        </div>
+
+        <div class="mb-4 px-4 py-2.5 rounded-2xl bg-amber-500/10 border border-amber-400/30 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold text-amber-200">
+          <span id="activeTurnBanner">الدور الحالي: الفريق الأول</span>
+          <span id="lifelinesSummary">وسائل المساعدة لكل فريق (مرة واحدة): اختيارات • تغيير سؤال</span>
+        </div>
+
+        <h2 class="text-center text-xl sm:text-2xl font-black text-gold-300 mb-4">اختر التصنيف أو اللعبة</h2>
+
+        <div class="flex flex-col gap-3">
+          <button class="mode-btn-gold" id="questionBankBtn" type="button">
+            <span>بنك الأسئلة</span>
+            <span class="text-base font-bold opacity-90">عامة • دينية • فنية • رياضة • ألغاز</span>
+          </button>
+
+          <button class="mode-btn-gold" id="mimeBtn" type="button">
+            <span>من غير كلام</span>
+            <span class="text-base font-bold opacity-90" dir="ltr" id="t-mime">0:00/2:00</span>
+          </button>
+
+          <button class="mode-btn-gold" id="challengeBtn" type="button">
+            <span>ألعاب التحدي</span>
+            <span class="text-base font-bold opacity-90" dir="ltr" id="t-challenge">0:00/10:00</span>
+          </button>
+
+          <button class="mode-btn-gold" id="lightningBtn" type="button">
+            <span>⚡ جولة البرق</span>
+            <span class="text-base font-bold opacity-90" dir="ltr" id="t-lightning">0:00/5:00</span>
+          </button>
+
+          <button class="mode-btn-gold" id="lettersBtn" type="button">
+            <span>حروف وأسماء</span>
+            <span class="text-base font-bold opacity-90" dir="ltr">0:15</span>
+          </button>
+
+          <button class="mode-btn-navy" id="winnerBtn" type="button">
+            <span>إعلان الفائز</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4) شاشة فروع بنك الأسئلة ==================== -->
+    <section id="bankCategoriesScreen" class="screen w-full max-w-3xl mx-auto">
+      <div class="glass-card rounded-3xl p-5 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-700/70">
+          <div>
+            <h2 class="text-2xl font-black text-gold-300">بنك الأسئلة — اختر التصنيف</h2>
+            <p id="bankTurnHint" class="text-xs sm:text-sm text-emerald-300 font-bold mt-1">الدور الحالي: الفريق الأول</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="bankHomeBtn" type="button" class="px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 font-bold text-sm">
+              الرئيسية
+            </button>
+            <button id="bankBackToModesBtn" type="button" class="px-4 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 border border-slate-600/60 text-slate-200 font-bold text-sm">
+              رجوع
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-3">
+          <button class="mode-btn-navy" data-bank-cat="general" type="button">
+            <span>أسئلة عامة</span>
+            <span class="text-base font-bold opacity-90" dir="ltr" id="t-general">0:00/5:00</span>
+          </button>
+          <button class="mode-btn-navy" data-bank-cat="religious" type="button">
+            <span>أسئلة دينية</span>
+            <span class="text-base font-bold opacity-90" dir="ltr" id="t-religious">0:00/5:00</span>
+          </button>
+          <button class="mode-btn-navy" data-bank-cat="arts" type="button">
+            <span>أسئلة فنية</span>
+            <span class="text-base font-bold opacity-90" dir="ltr" id="t-arts">0:00/5:00</span>
+          </button>
+          <button class="mode-btn-navy" data-bank-cat="sports" type="button">
+            <span>رياضة</span>
+            <span class="text-base font-bold opacity-90" dir="ltr" id="t-sports">0:00/5:00</span>
+          </button>
+          <button class="mode-btn-navy" data-bank-cat="riddles" type="button">
+            <span>ألغاز</span>
+            <span class="text-base font-bold opacity-90" dir="ltr" id="t-riddles">0:00/5:00</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5) شاشة اختيار الصعوبة + الدبل قبل السؤال ==================== -->
+    <section id="difficultyScreen" class="screen w-full max-w-2xl mx-auto">
+      <div class="glass-card rounded-3xl p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-700/70">
+          <div>
+            <h2 id="diffCategoryTitle" class="text-2xl font-black text-gold-300">التصنيف</h2>
+            <p id="diffTurnHint" class="text-xs sm:text-sm text-emerald-300 font-bold mt-1">الدور الحالي: الفريق الأول</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="diffHomeBtn" type="button" class="px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 font-bold text-sm">
+              الرئيسية
+            </button>
+            <button id="diffBackBtn" type="button" class="px-4 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 border border-slate-600/60 text-slate-200 font-bold text-sm">
+              رجوع للفروع
+            </button>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-amber-500/10 border border-amber-400/40 p-4 mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="font-black text-amber-300 text-sm sm:text-base">دبل النقاط (2x) قبل السؤال</div>
+            <div class="text-xs text-slate-300">يُفعّل قبل عرض السؤال ويبقى سارياً حتى لو تم تغيير السؤال (الخطأ = 0 بدون خصم).</div>
+          </div>
+          <button id="toggleDoubleBtn" type="button" class="px-4 py-2 rounded-xl bg-navy-800 border border-amber-400/60 text-amber-300 font-black text-sm">
+            تفعيل الدبل
           </button>
         </div>
 
-        <div class="mb-6">
-          <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
-            <span id="questionCounter">السؤال 1</span>
-            <span id="scoreDisplay" class="text-gold-300 font-bold">النقاط: 0</span>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <button data-diff="easy" class="p-5 rounded-2xl bg-emerald-700/30 hover:bg-emerald-600/40 border-2 border-emerald-400 text-center transition" type="button">
+            <div class="text-xl font-black text-emerald-200">سهل</div>
+            <div class="text-sm font-bold text-emerald-300 mt-1">نقطتان (2)</div>
+          </button>
+          <button data-diff="medium" class="p-5 rounded-2xl bg-amber-700/30 hover:bg-amber-600/40 border-2 border-amber-400 text-center transition" type="button">
+            <div class="text-xl font-black text-amber-200">متوسط</div>
+            <div class="text-sm font-bold text-amber-300 mt-1">3 نقاط (3)</div>
+          </button>
+          <button data-diff="hard" class="p-5 rounded-2xl bg-rose-700/30 hover:bg-rose-600/40 border-2 border-rose-400 text-center transition" type="button">
+            <div class="text-xl font-black text-rose-200">صعب</div>
+            <div class="text-sm font-bold text-rose-300 mt-1">4 نقاط (4)</div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6) شاشة السؤال (بنك الأسئلة) ==================== -->
+    <section id="bankQuizScreen" class="screen w-full max-w-2xl mx-auto">
+      <div class="glass-card rounded-3xl p-6 sm:p-8">
+        <div class="flex items-center justify-between gap-3 mb-4 pb-4 border-b border-slate-700/70">
+          <div>
+            <span id="bankQuizBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-gold-500/20 text-gold-300 border border-gold-400/30">تصنيف • صعوبة</span>
+            <h3 id="bankQuizTeamTurn" class="text-lg font-extrabold text-emerald-300 mt-2"></h3>
           </div>
-          <h4 id="questionText" class="text-xl sm:text-2xl font-extrabold leading-relaxed text-slate-50"></h4>
+          <button id="bankQuizCancelBtn" type="button" class="px-4 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 border border-slate-600/60 text-slate-200 font-bold text-sm">
+            إغلاق / لم يُجب
+          </button>
         </div>
 
-        <div id="optionsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5"></div>
+        <div class="text-center mb-4">
+          <div id="bankTimer" dir="ltr" class="text-5xl font-black text-gold-300">00:30</div>
+          <div id="bankPointsPreview" class="text-xs sm:text-sm font-bold text-amber-300 mt-1"></div>
+        </div>
 
-        <div id="quizFeedback" class="hidden rounded-xl p-3.5 text-sm font-bold text-center border mb-4"></div>
+        <div class="rounded-2xl bg-navy-900/80 border border-slate-700/70 p-5 mb-4">
+          <h4 id="bankQuestionText" class="text-xl sm:text-2xl font-extrabold leading-relaxed text-slate-50"></h4>
+          <div id="bankOptionsBox" class="hidden grid-cols-1 sm:grid-cols-2 gap-2.5 mt-4"></div>
+        </div>
 
-        <div class="flex justify-end">
-          <button id="nextQuestionBtn" type="button" class="hidden btn-gold px-6 py-2.5 rounded-xl text-navy-950 font-extrabold text-sm">
-            السؤال التالي ←
+        <div class="rounded-2xl bg-emerald-950/50 border border-emerald-400/40 p-3.5 mb-4 flex items-center justify-between gap-3">
+          <div id="adminAnswerText" class="text-sm sm:text-base font-extrabold text-emerald-200">الجواب الصحيح: —</div>
+          <button id="toggleAdminAnswerBtn" type="button" class="px-3 py-1.5 rounded-xl bg-navy-800 border border-emerald-400/40 text-emerald-200 text-xs font-bold shrink-0">
+            إخفاء الجواب
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 mb-4">
+          <button id="helpOptionsBtn" type="button" class="py-3 px-4 rounded-xl bg-navy-800 hover:bg-navy-700 border border-sky-400/50 text-sky-200 font-bold text-sm transition">
+            مساعدة: اختيارات
+          </button>
+          <button id="helpSwapBtn" type="button" class="py-3 px-4 rounded-xl bg-navy-800 hover:bg-navy-700 border border-purple-400/50 text-purple-200 font-bold text-sm transition">
+            مساعدة: تغيير السؤال
+          </button>
+        </div>
+
+        <button id="stealQuestionBtn" type="button" class="hidden w-full mb-3 py-3 px-4 rounded-xl bg-rose-700/85 hover:bg-rose-600 border border-rose-300/60 text-white font-black text-base transition">
+          خطف السؤال (+1 للخصم)
+        </button>
+
+        <button id="correctAnsweredBtn" type="button" class="btn-gold w-full py-3.5 rounded-2xl text-navy-950 font-black text-lg">
+          تمت الإجابة الصحيحة
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 7) شاشة الألعاب الخاصة والتحكيم ==================== -->
+    <section id="specialGameScreen" class="screen w-full max-w-2xl mx-auto">
+      <div class="glass-card rounded-3xl p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-700/70">
+          <span id="specialBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-gold-500/20 text-gold-300 border border-gold-400/30">لعبة</span>
+          <button id="specialBackBtn" type="button" class="px-4 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 border border-slate-600/60 text-slate-200 font-bold text-sm whitespace-nowrap">
+            رجوع
+          </button>
+        </div>
+
+        <h3 id="specialSubtitle" class="text-lg font-extrabold text-emerald-300 mb-4"></h3>
+
+        <div class="text-center mb-4">
+          <div id="specialTimer" dir="ltr" class="text-5xl font-black text-gold-300">02:00</div>
+          <div id="mimeControlsRow" class="hidden flex-wrap justify-center gap-2.5 mt-3">
+            <button id="startMimeTimerBtn" type="button" class="btn-gold px-6 py-2.5 rounded-xl text-navy-950 font-black text-sm whitespace-nowrap">
+              بدء التوقيت
+            </button>
+            <button id="nextMimeCardBtn" type="button" class="px-5 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-amber-400/50 text-amber-200 font-bold text-sm whitespace-nowrap">
+              بطاقة جديدة
+            </button>
+            <button id="nextMimePlayerBtn" type="button" class="px-5 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-emerald-400/50 text-emerald-200 font-bold text-sm whitespace-nowrap">
+              المتسابق التالي
+            </button>
+          </div>
+        </div>
+
+        <div id="specialBody" class="rounded-2xl bg-navy-900/80 border border-slate-700/70 p-5 mb-5 text-lg font-bold text-slate-100"></div>
+
+        <div class="rounded-2xl bg-navy-900/80 border border-slate-700/80 p-4">
+          <p id="specialVerdictPrompt" class="text-xs sm:text-sm font-bold text-slate-200 mb-3 text-center">
+            تحكيم الأدمن (3 نقاط للفائز / 3 لكل فريق في التعادل):
+          </p>
+
+          <div id="mimeVerdictRow" class="hidden grid-cols-2 gap-3">
+            <button id="mimeKnowBtn" type="button" class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm sm:text-base whitespace-nowrap">عرفه</button>
+            <button id="mimeDontKnowBtn" type="button" class="py-3 px-4 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-black text-sm sm:text-base whitespace-nowrap">لم يعرفه</button>
+          </div>
+
+          <div id="otherVerdictRow" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button id="svTeam1Btn" type="button" class="py-2.5 px-3 rounded-xl bg-blue-700 hover:bg-blue-600 text-white font-bold text-xs sm:text-sm whitespace-nowrap">الفريق الأول (+3)</button>
+            <button id="svTeam2Btn" type="button" class="py-2.5 px-3 rounded-xl bg-teal-700 hover:bg-teal-600 text-white font-bold text-xs sm:text-sm whitespace-nowrap">الفريق الثاني (+3)</button>
+            <button id="svDrawBtn" type="button" class="py-2.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs sm:text-sm whitespace-nowrap">تعادل (+3)</button>
+            <button id="svNoneBtn" type="button" class="py-2.5 px-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs sm:text-sm whitespace-nowrap">لا إجابة (0)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 8) شاشة الختام الاحتفالية ==================== -->
+    <section id="winnerScreen" class="screen w-full max-w-2xl mx-auto">
+      <div class="glass-card rounded-3xl p-8 sm:p-10 text-center relative overflow-hidden">
+        <div class="confetti-piece" style="right:10%; background:#fbbf24; animation-delay:0s;"></div>
+        <div class="confetti-piece" style="right:28%; background:#34d399; animation-delay:0.4s;"></div>
+        <div class="confetti-piece" style="right:48%; background:#38bdf8; animation-delay:0.8s;"></div>
+        <div class="confetti-piece" style="right:68%; background:#f472b6; animation-delay:0.2s;"></div>
+        <div class="confetti-piece" style="right:86%; background:#fde68a; animation-delay:0.6s;"></div>
+
+        <div class="text-5xl mb-3">🏆</div>
+        <div class="text-sm font-bold text-amber-300 mb-2">ختام المسابقة</div>
+        <h2 id="winnerTitle" class="text-3xl sm:text-5xl font-black text-gold-300 mb-3">الفائز</h2>
+        <p id="winnerScoresText" class="text-lg sm:text-xl font-bold text-slate-200 mb-7"></p>
+
+        <div class="flex flex-wrap justify-center gap-3">
+          <button id="winnerBackToModesBtn" type="button" class="px-6 py-3 rounded-2xl bg-navy-800 hover:bg-navy-700 border border-slate-600/60 text-slate-100 font-bold">
+            العودة للوحة
+          </button>
+          <button id="resetMatchBtn" type="button" class="btn-gold px-7 py-3 rounded-2xl text-navy-950 font-black">
+            مسابقة جديدة
           </button>
         </div>
       </div>
@@ -283,7 +723,43 @@
 
   </div>
 
-  <!-- تذييل حقوق الطبع المطلوب -->
+  <!-- نافذة لعبة حروف وأسماء (عجلة 28 قسماً) -->
+  <div id="lettersModal" class="hidden fixed inset-0 z-50 bg-navy-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl p-6 sm:p-8 w-full max-w-lg">
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <h3 class="text-xl font-black text-gold-300">حروف وأسماء — عجلة الـ 28 حرفاً</h3>
+        <button id="closeLettersBtn" type="button" class="px-3 py-1.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-slate-600/60 text-slate-200 font-bold text-sm">إغلاق</button>
+      </div>
+
+      <div id="lettersTimer" dir="ltr" class="text-center text-5xl font-black text-gold-300 mb-4">00:15</div>
+
+      <div class="flex flex-col items-center gap-4 mb-5">
+        <div class="wheel-wrap">
+          <div class="wheel-pointer"></div>
+          <canvas id="wheelCanvas" width="290" height="290" class="wheel-canvas-el w-[290px] h-[290px]"></canvas>
+          <div class="wheel-center-badge" id="wheelCenterLetter">أ</div>
+        </div>
+
+        <button id="spinLeverBtn" type="button" class="btn-gold px-7 py-3 rounded-full text-navy-950 font-black text-base">
+          تدوير العتلة (5 ثوانٍ)
+        </button>
+        <p id="lettersHint" class="text-xs sm:text-sm text-slate-300 text-center">
+          اضغط على «تدوير العتلة» لتدور 5 ثوانٍ بتباطؤ تدريجي؛ وعند الوقوف يظهر الحرف ويبدأ العدّاد (15 ثانية).
+        </p>
+      </div>
+
+      <div class="rounded-2xl bg-navy-900/80 border border-slate-700/80 p-3.5">
+        <p class="text-xs font-bold text-slate-200 mb-2 text-center">إسناد نتيجة الجولة:</p>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button id="lvTeam1Btn" type="button" class="py-2 px-2 rounded-xl bg-blue-700 hover:bg-blue-600 text-white font-bold text-xs whitespace-nowrap">الفريق الأول (+3)</button>
+          <button id="lvTeam2Btn" type="button" class="py-2 px-2 rounded-xl bg-teal-700 hover:bg-teal-600 text-white font-bold text-xs whitespace-nowrap">الفريق الثاني (+3)</button>
+          <button id="lvDrawBtn" type="button" class="py-2 px-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs whitespace-nowrap">تعادل (+3)</button>
+          <button id="lvNoneBtn" type="button" class="py-2 px-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs whitespace-nowrap">لا إجابة (0)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <footer class="relative z-10 w-full py-4 px-4 text-center border-t border-slate-800/70 bg-navy-950/40 backdrop-blur-sm">
     <p class="text-xs sm:text-sm font-bold text-slate-400 tracking-wide">
       فكرة وبرمجة سيد ضرغام العنبكي 2026 (c)
@@ -291,41 +767,416 @@
   </footer>
 
   <script>
-    // ==================== حالة التطبيق ====================
-    const state = {
-      questions: [],
-      teams: [
-        { id: 1, name: 'فريق الأولين', captain: 'أبو حيدر', members: ['علي', 'مصطفى', 'حسن', 'كرار'] },
-        { id: 2, name: 'فريق الديوانية', captain: 'أبو كوثر', members: ['سالم', 'علوش', 'منار', 'حيدر'] }
-      ],
-      nextTeamId: 3,
-      mode: 'teams',
-      currentQuestionIdx: 0,
-      currentTeamIdx: 0,
-      score: 0,
-      answered: false
+    const ARABIC_LETTERS = [
+      'أ','ب','ت','ث','ج','ح','خ','د','ذ','ر','ز','س','ش','ص','ض','ط','ظ','ع','غ','ف','ق','ك','ل','م','ن','هـ','و','ي'
+    ];
+
+    const CATEGORY_MAP = {
+      '1': 'general',
+      '2': 'religious',
+      '3': 'arts',
+      '4': 'sports',
+      '5': 'riddles'
     };
 
-    // ==================== عناصر DOM ====================
-    const welcomeScreen = document.getElementById('welcomeScreen');
-    const teamsScreen = document.getElementById('teamsScreen');
-    const quizScreen = document.getElementById('quizScreen');
+    const DIFF_MAP = {
+      '1': 'easy',
+      '2': 'medium',
+      '3': 'hard'
+    };
+
+    const CATEGORY_TITLES = {
+      general: 'أسئلة عامة',
+      religious: 'أسئلة دينية',
+      arts: 'أسئلة فنية',
+      sports: 'رياضة',
+      riddles: 'ألغاز'
+    };
+
+    const DIFF_POINTS = { easy: 2, medium: 3, hard: 4 };
+    const DIFF_LABELS = { easy: 'سهل', medium: 'متوسط', hard: 'صعب' };
+
+    const FALLBACK_MIME_CARDS = [
+      { title: 'مدرسة المشاغبين', meta: 'فيلم / مسرحية • سهل' },
+      { title: 'العيال كبرت', meta: 'فيلم / مسرحية • سهل' },
+      { title: 'الخيط والعصفور', meta: 'فيلم • متوسط' },
+      { title: 'الإرهاب والكباب', meta: 'فيلم • متوسط' },
+      { title: 'عمارة يعقوبيان', meta: 'فيلم • صعب' },
+      { title: 'باب الحارة', meta: 'مسلسل • سهل' },
+      { title: 'النسر وعيون المدينة', meta: 'مسلسل عراقي • متوسط' },
+      { title: 'تحت موس الحلاق', meta: 'مسلسل عراقي • متوسط' },
+      { title: 'ذئاب الليل', meta: 'مسلسل عراقي • سهل' },
+      { title: 'عالم الست وهيبة', meta: 'مسلسل عراقي • سهل' },
+      { title: 'إنت عمري', meta: 'أغنية • سهل' },
+      { title: 'قارئة الفنجان', meta: 'أغنية • متوسط' },
+      { title: 'فوق النخل', meta: 'أغنية عراقية • سهل' },
+      { title: 'طالعة من بيت أبوها', meta: 'أغنية عراقية • سهل' }
+    ];
+
+    const FALLBACK_CHALLENGES = [
+      'تحدي البالون الطائر: إبقاء بالون في الهواء دون استخدام اليدين أو القدمين (بالنفخ أو الكتف أو الرأس).',
+      'تحدي الكوب والكرة: نقل كرة صغيرة أو حبة تمر من كوب إلى آخر بملعقة ممسوكة بالفم.',
+      'تحدي التوازن: الوقوف على قدم واحدة مع إبقاء كتاب فوق الرأس لأطول وقت.'
+    ];
+
+    const BOARD_CHANNEL = 'alsayyid_board_channel';
+    const BOARD_STORAGE_KEY = 'alsayyid_board_state';
+    const USED_QUESTIONS_STORAGE_KEY = 'alsayyid_used_questions_v1';
+    const USED_MIME_STORAGE_KEY = 'alsayyid_used_mime_v1';
+    const USED_CHALLENGES_STORAGE_KEY = 'alsayyid_used_challenges_v1';
+    const boardChannel = ('BroadcastChannel' in window) ? new BroadcastChannel(BOARD_CHANNEL) : null;
+
+    const state = {
+      questions: [],
+      usedQuestions: new Set(),
+      mimeCards: [...FALLBACK_MIME_CARDS],
+      usedMimeTitles: new Set(),
+      mimeExhausted: false,
+      currentMimeCard: null,
+      mimeTurnIndex: 0,
+      challenges: [...FALLBACK_CHALLENGES],
+      usedChallenges: new Set(),
+      team1Name: 'الفريق الأول',
+      team2Name: 'الفريق الثاني',
+      captain1: '',
+      captain2: '',
+      team1Members: [],
+      team2Members: [],
+      scores: [0, 0],
+      history: [],
+      turnTeamIdx: 0,
+      soundEnabled: true,
+      soundSeq: 0,
+      lastSoundEvent: null,
+      lastPlayedBoardSeq: 0,
+      adminAnswerVisible: true,
+      lifelines: [
+        { options: false, swap: false },
+        { options: false, swap: false }
+      ],
+      selectedCat: 'general',
+      selectedDiff: 'easy',
+      doubleActive: false,
+      currentBankQuestion: null,
+      specialModeKey: 'mime',
+      spentSec: {
+        general: 0, religious: 0, arts: 0, sports: 0, riddles: 0,
+        mime: 0, challenge: 0, lightning: 0
+      },
+      limitsSec: {
+        general: 300, religious: 300, arts: 300, sports: 300, riddles: 300,
+        mime: 120, challenge: 600, lightning: 300
+      },
+      bankTimerInterval: null,
+      bankRemainingSec: 30,
+      specialTimerInterval: null,
+      specialRemainingSec: 120,
+      specialTotalSec: 120,
+      lettersTimerInterval: null,
+      lettersRemainingSec: 15,
+      lettersActive: false,
+      wheelRotationDeg: 0,
+      wheelLetter: 'أ',
+      isSpinningWheel: false
+    };
+
+    function loadUsedSetsFromStorage() {
+      try {
+        const qRaw = JSON.parse(localStorage.getItem(USED_QUESTIONS_STORAGE_KEY) || '[]');
+        if (Array.isArray(qRaw)) state.usedQuestions = new Set(qRaw);
+      } catch (_) {}
+      try {
+        const mRaw = JSON.parse(localStorage.getItem(USED_MIME_STORAGE_KEY) || '[]');
+        if (Array.isArray(mRaw)) state.usedMimeTitles = new Set(mRaw);
+      } catch (_) {}
+      try {
+        const cRaw = JSON.parse(localStorage.getItem(USED_CHALLENGES_STORAGE_KEY) || '[]');
+        if (Array.isArray(cRaw)) state.usedChallenges = new Set(cRaw);
+      } catch (_) {}
+    }
+
+    function saveUsedQuestionsToStorage() {
+      try { localStorage.setItem(USED_QUESTIONS_STORAGE_KEY, JSON.stringify([...state.usedQuestions])); } catch (_) {}
+    }
+
+    function saveUsedMimeToStorage() {
+      try { localStorage.setItem(USED_MIME_STORAGE_KEY, JSON.stringify([...state.usedMimeTitles])); } catch (_) {}
+    }
+
+    function saveUsedChallengesToStorage() {
+      try { localStorage.setItem(USED_CHALLENGES_STORAGE_KEY, JSON.stringify([...state.usedChallenges])); } catch (_) {}
+    }
+
+    function clearUsedQuestionsStorage() {
+      state.usedQuestions.clear();
+      state.usedMimeTitles.clear();
+      state.usedChallenges.clear();
+      state.mimeExhausted = false;
+      state.currentMimeCard = null;
+      try {
+        localStorage.removeItem(USED_QUESTIONS_STORAGE_KEY);
+        localStorage.removeItem(USED_MIME_STORAGE_KEY);
+        localStorage.removeItem(USED_CHALLENGES_STORAGE_KEY);
+      } catch (_) {}
+    }
+
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!state.soundEnabled) return null;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function playTone(freq, durationSec, type = 'sine', gainVal = 0.09, delaySec = 0) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const startAt = ctx.currentTime + delaySec;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, startAt);
+        gain.gain.setValueAtTime(0.001, startAt);
+        gain.gain.exponentialRampToValueAtTime(gainVal, startAt + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0008, startAt + durationSec);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(startAt);
+        osc.stop(startAt + durationSec + 0.02);
+      } catch (_) {}
+    }
+
+    function playSoundEffect(eventName, broadcast = false) {
+      if (!state.soundEnabled) return;
+      switch (eventName) {
+        case 'tick_final_10s':
+          playTone(880, 0.11, 'sine', 0.08);
+          break;
+        case 'time_up':
+          playTone(520, 0.18, 'sawtooth', 0.08, 0);
+          playTone(390, 0.34, 'sawtooth', 0.08, 0.18);
+          break;
+        case 'wheel_tick':
+          playTone(1150, 0.045, 'triangle', 0.09);
+          break;
+        case 'wheel_stop':
+          playTone(660, 0.12, 'triangle', 0.1, 0);
+          playTone(990, 0.22, 'triangle', 0.1, 0.11);
+          break;
+        case 'correct_score':
+          playTone(587.33, 0.12, 'triangle', 0.1, 0);
+          playTone(783.99, 0.14, 'triangle', 0.1, 0.11);
+          playTone(1046.5, 0.26, 'triangle', 0.11, 0.23);
+          break;
+        case 'steal_alert':
+          playTone(440, 0.12, 'square', 0.07, 0);
+          playTone(622.25, 0.22, 'square', 0.07, 0.12);
+          break;
+        case 'neutral_or_miss':
+          playTone(360, 0.16, 'sine', 0.07, 0);
+          playTone(280, 0.22, 'sine', 0.06, 0.14);
+          break;
+        case 'double_on':
+          playTone(523.25, 0.1, 'sine', 0.08, 0);
+          playTone(783.99, 0.18, 'sine', 0.09, 0.09);
+          break;
+        case 'lifeline_use':
+          playTone(740, 0.1, 'triangle', 0.08, 0);
+          playTone(987.77, 0.16, 'triangle', 0.08, 0.09);
+          break;
+        case 'round_start':
+          playTone(493.88, 0.1, 'sine', 0.08, 0);
+          playTone(659.25, 0.18, 'sine', 0.08, 0.1);
+          break;
+        case 'winner_fanfare':
+          playTone(523.25, 0.14, 'triangle', 0.11, 0);
+          playTone(659.25, 0.14, 'triangle', 0.11, 0.14);
+          playTone(783.99, 0.16, 'triangle', 0.11, 0.28);
+          playTone(1046.5, 0.42, 'triangle', 0.12, 0.44);
+          break;
+      }
+      if (broadcast && !isBoardViewMode()) {
+        state.soundSeq += 1;
+        state.lastSoundEvent = eventName;
+        publishBoardSnapshot();
+      }
+    }
+
+    document.addEventListener('pointerdown', () => {
+      if (state.soundEnabled) getAudioCtx();
+    }, { once: true });
+
+    const wheelCanvas = document.getElementById('wheelCanvas');
+    const boardWheelCanvas = document.getElementById('boardWheelCanvas');
+
+    function drawWheelOnCanvas(canvas, rotationDeg = 0) {
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const count = ARABIC_LETTERS.length;
+      const sliceRad = (Math.PI * 2) / count;
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const radius = cx - 4;
+      const rotRad = (rotationDeg * Math.PI) / 180;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < count; i++) {
+        const startAngle = -Math.PI / 2 + i * sliceRad + rotRad;
+        const endAngle = startAngle + sliceRad;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, startAngle, endAngle);
+        ctx.closePath();
+        ctx.fillStyle = i % 2 === 0 ? '#123152' : '#1b4978';
+        ctx.fill();
+        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = 'rgba(243, 207, 122, 0.55)';
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(startAngle + sliceRad / 2);
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#fde68a';
+        ctx.font = '800 13px Cairo, Tajawal, sans-serif';
+        ctx.fillText(ARABIC_LETTERS[i], radius - 10, 0);
+        ctx.restore();
+      }
+    }
+
+    function drawWheel28(rotationDeg = 0) {
+      drawWheelOnCanvas(wheelCanvas, rotationDeg);
+    }
+
+    function getLetterAtPointer(rotationDeg) {
+      const count = ARABIC_LETTERS.length;
+      const sliceDeg = 360 / count;
+      const normalized = ((rotationDeg % 360) + 360) % 360;
+      const pointerAngleInWheel = (360 - normalized) % 360;
+      const idx = Math.floor(pointerAngleInWheel / sliceDeg) % count;
+      return ARABIC_LETTERS[idx];
+    }
+
+    const screens = {
+      board: document.getElementById('boardViewScreen'),
+      welcome: document.getElementById('welcomeScreen'),
+      teams: document.getElementById('teamsScreen'),
+      modes: document.getElementById('modesScreen'),
+      bankCats: document.getElementById('bankCategoriesScreen'),
+      diff: document.getElementById('difficultyScreen'),
+      bankQuiz: document.getElementById('bankQuizScreen'),
+      special: document.getElementById('specialGameScreen'),
+      winner: document.getElementById('winnerScreen')
+    };
 
     const statusCard = document.getElementById('statusCard');
     const startToTeamsBtn = document.getElementById('startToTeamsBtn');
     const welcomeUploadBtn = document.getElementById('welcomeUploadBtn');
     const questionsFileInput = document.getElementById('questionsFileInput');
+    const mimeFileInput = document.getElementById('mimeFileInput');
+    const challengesFileInput = document.getElementById('challengesFileInput');
     const welcomeToast = document.getElementById('welcomeToast');
-
     const loadedCountPill = document.getElementById('loadedCountPill');
-    const teamsGrid = document.getElementById('teamsGrid');
+    const mimeCountPill = document.getElementById('mimeCountPill');
+    const challengesCountPill = document.getElementById('challengesCountPill');
+    const namesListInput = document.getElementById('namesListInput');
+    const cap1Select = document.getElementById('cap1Select');
+    const cap2Select = document.getElementById('cap2Select');
     const teamsToast = document.getElementById('teamsToast');
+    const lettersModal = document.getElementById('lettersModal');
+    const stealQuestionBtn = document.getElementById('stealQuestionBtn');
+    const resetUsedQuestionsBtn = document.getElementById('resetUsedQuestionsBtn');
 
-    // ==================== أدوات مساعدة ====================
-    function showScreen(target) {
-      [welcomeScreen, teamsScreen, quizScreen].forEach(s => s.classList.remove('active'));
-      target.classList.add('active');
+    function isBoardViewMode() {
+      return new URLSearchParams(window.location.search).get('view') === 'board';
+    }
+
+    function activeTimerSeconds() {
+      if (state.bankTimerInterval) return state.bankRemainingSec;
+      if (state.specialTimerInterval) return state.specialRemainingSec;
+      if (state.lettersTimerInterval) return state.lettersRemainingSec;
+      return state.bankRemainingSec;
+    }
+
+    function fmtSec(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    function fmtClock(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    function publishBoardSnapshot() {
+      const payload = {
+        team1Name: state.team1Name,
+        team2Name: state.team2Name,
+        scores: state.scores,
+        turnTeamName: state.turnTeamIdx === 0 ? state.team1Name : state.team2Name,
+        timerSec: activeTimerSeconds(),
+        lettersActive: state.lettersActive,
+        isSpinningWheel: state.isSpinningWheel,
+        wheelRotationDeg: state.wheelRotationDeg,
+        wheelLetter: state.wheelLetter,
+        lettersTimerSec: state.lettersRemainingSec,
+        soundEnabled: state.soundEnabled,
+        soundSeq: state.soundSeq,
+        lastSoundEvent: state.lastSoundEvent
+      };
+      try { localStorage.setItem(BOARD_STORAGE_KEY, JSON.stringify(payload)); } catch (_) {}
+      if (boardChannel) boardChannel.postMessage(payload);
+    }
+
+    function renderBoardView(payload) {
+      if (!payload) return;
+      document.getElementById('boardT1Name').textContent = payload.team1Name || 'الفريق الأول';
+      document.getElementById('boardT2Name').textContent = payload.team2Name || 'الفريق الثاني';
+      document.getElementById('boardT1Score').textContent = payload.scores?.[0] ?? 0;
+      document.getElementById('boardT2Score').textContent = payload.scores?.[1] ?? 0;
+      document.getElementById('boardTurnLabel').textContent = `الدور الحالي: ${payload.turnTeamName || 'الفريق الأول'}`;
+      document.getElementById('boardTimer').textContent = fmtClock(payload.timerSec ?? 30);
+
+      const stage = document.getElementById('boardLettersStage');
+      if (payload.lettersActive) {
+        stage.classList.remove('hidden');
+        const rot = Number(payload.wheelRotationDeg || 0);
+        drawWheelOnCanvas(boardWheelCanvas, rot);
+        document.getElementById('boardWheelLetter').textContent = payload.wheelLetter || 'أ';
+        document.getElementById('boardLettersTimer').textContent = fmtClock(payload.lettersTimerSec ?? 15);
+        document.getElementById('boardLettersStatus').textContent = payload.isSpinningWheel
+          ? 'العتلة تدور الآن...'
+          : `الحرف المختار: «${payload.wheelLetter || 'أ'}»`;
+      } else {
+        stage.classList.add('hidden');
+      }
+
+      if (typeof payload.soundEnabled === 'boolean') state.soundEnabled = payload.soundEnabled;
+      if (payload.soundSeq && payload.soundSeq > state.lastPlayedBoardSeq && payload.lastSoundEvent) {
+        state.lastPlayedBoardSeq = payload.soundSeq;
+        playSoundEffect(payload.lastSoundEvent, false);
+      }
+    }
+
+    function stopAllTimers() {
+      if (state.bankTimerInterval) { clearInterval(state.bankTimerInterval); state.bankTimerInterval = null; }
+      if (state.specialTimerInterval) { clearInterval(state.specialTimerInterval); state.specialTimerInterval = null; }
+    }
+
+    function showScreen(key) {
+      stopAllTimers();
+      Object.values(screens).forEach(el => el.classList.remove('active'));
+      screens[key].classList.add('active');
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      updateHUD();
     }
 
     function showWelcomeToast(msg, type = 'info') {
@@ -339,9 +1190,6 @@
       window.__wt = setTimeout(() => welcomeToast.classList.add('hidden'), 3500);
     }
 
-    /**
-     * خوارزمية خلط Fisher-Yates العشوائية
-     */
     function fisherYatesShuffle(arr) {
       const copy = [...arr];
       for (let i = copy.length - 1; i > 0; i--) {
@@ -351,35 +1199,152 @@
       return copy;
     }
 
-    /**
-     * تحليل محتوى questions.txt بمرونة لدعم صيغ متعددة
-     */
+    function currentTeamName() {
+      return state.turnTeamIdx === 0 ? state.team1Name : state.team2Name;
+    }
+
+    function setLifelineButtonState(btn, isUsed, baseLabel) {
+      btn.disabled = isUsed;
+      btn.classList.toggle('lifeline-used', isUsed);
+      btn.textContent = isUsed ? `${baseLabel} (مستخدمة)` : baseLabel;
+    }
+
+    function updateHUD() {
+      document.getElementById('hdrTeam1Name').textContent = state.team1Name;
+      document.getElementById('hdrTeam2Name').textContent = state.team2Name;
+      document.getElementById('score1').textContent = state.scores[0];
+      document.getElementById('score2').textContent = state.scores[1];
+      mimeCountPill.textContent = `من غير كلام: ${state.mimeCards.length} بطاقة`;
+      challengesCountPill.textContent = `التحديات: ${state.challenges.length} تحدٍ`;
+      resetUsedQuestionsBtn.textContent = `إعادة تدوير الأسئلة (${state.usedQuestions.size})`;
+
+      const turnText = `الدور الحالي: ${currentTeamName()}`;
+      document.getElementById('activeTurnBanner').textContent = turnText;
+      document.getElementById('bankTurnHint').textContent = turnText;
+      document.getElementById('diffTurnHint').textContent = turnText;
+
+      const lf = state.lifelines[state.turnTeamIdx];
+      document.getElementById('lifelinesSummary').textContent =
+        `مساعدات ${currentTeamName()}: اختيارات (${lf.options ? 'مستخدمة' : 'متاحة'}) • تغيير سؤال (${lf.swap ? 'مستخدمة' : 'متاحة'})`;
+
+      setLifelineButtonState(document.getElementById('helpOptionsBtn'), lf.options, 'مساعدة: اختيارات');
+      setLifelineButtonState(document.getElementById('helpSwapBtn'), lf.swap, 'مساعدة: تغيير السؤال');
+
+      document.getElementById('svTeam1Btn').textContent = `${state.team1Name} (+3)`;
+      document.getElementById('svTeam2Btn').textContent = `${state.team2Name} (+3)`;
+      document.getElementById('lvTeam1Btn').textContent = `${state.team1Name} (+3)`;
+      document.getElementById('lvTeam2Btn').textContent = `${state.team2Name} (+3)`;
+
+      Object.keys(state.limitsSec).forEach((k) => {
+        const el = document.getElementById(`t-${k}`);
+        if (el) el.textContent = `${fmtSec(state.spentSec[k])}/${fmtSec(state.limitsSec[k])}`;
+      });
+
+      publishBoardSnapshot();
+    }
+
     function parseQuestionsText(rawText) {
       const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const parsed = [];
 
       for (const line of lines) {
-        // دعم الصيغ المفصولة بـ | أو :: أو ; أو :
         let parts = [];
-        if (line.includes('|')) parts = line.split('|').map(p => p.trim()).filter(Boolean);
-        else if (line.includes('::')) parts = line.split('::').map(p => p.trim()).filter(Boolean);
-        else if (line.includes('\t')) parts = line.split('\t').map(p => p.trim()).filter(Boolean);
+        if (line.includes('|')) parts = line.split('|').map(p => p.trim());
+        else if (line.includes('::')) parts = line.split('::').map(p => p.trim());
+        else if (line.includes('\t')) parts = line.split('\t').map(p => p.trim());
 
-        if (parts.length >= 2) {
+        const cat = CATEGORY_MAP[parts[0]];
+        const diff = DIFF_MAP[parts[1]];
+
+        if (cat && diff && parts.length >= 3) {
+          const q = parts[2];
+          const rest = parts.slice(3).filter(Boolean);
+          const last = rest[rest.length - 1];
+          const ansNum = parseInt(last, 10);
+          let options = [];
+          let answer = '';
+
+          if (rest.length >= 2 && ansNum >= 1 && ansNum <= rest.length - 1) {
+            options = rest.slice(0, -1);
+            answer = options[ansNum - 1] || options[0];
+          } else if (rest.length >= 1) {
+            options = rest;
+            answer = rest[0];
+          } else {
+            answer = 'إجابة صحيحة';
+          }
+
+          parsed.push({ cat, diff, q, a: answer, options });
+        } else if (parts.length >= 2) {
           parsed.push({
+            cat: cat || 'general',
+            diff: diff || 'easy',
             q: parts[0],
             a: parts[1],
             options: parts.slice(1, 5)
           });
-        } else {
-          // سؤال نصي بسيط
-          parsed.push({ q: line, a: 'إجابة صحيحة', options: [] });
         }
       }
+
       return parsed;
     }
 
-    // ==================== عرض حالة ملف الأسئلة ====================
+    function parseMimeText(rawText) {
+      const cards = [];
+      for (const rawLine of rawText.split(/\r?\n/)) {
+        const line = rawLine.trim();
+        if (!line || line.startsWith('#')) continue;
+        const parts = line.split('|').map(p => p.trim()).filter(Boolean);
+        const title = parts[0];
+        if (!title) continue;
+        const meta = parts.slice(1).join(' • ') || 'تمثيل وإيماء';
+        cards.push({ title, meta });
+      }
+      return cards;
+    }
+
+    function parseChallengesText(rawText) {
+      return rawText
+        .split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(l => l && !l.startsWith('#'));
+    }
+
+    async function loadMimeAuto() {
+      try {
+        const res = await fetch(`mime.txt?v=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const parsed = parseMimeText(await res.text());
+        if (parsed.length) {
+          state.mimeCards = parsed;
+          state.mimeExhausted = false;
+          updateHUD();
+        }
+      } catch (_) {}
+    }
+
+    async function loadChallengesAuto() {
+      try {
+        const res = await fetch(`challenges.txt?v=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const parsed = parseChallengesText(await res.text());
+        if (parsed.length) {
+          state.challenges = parsed;
+          updateHUD();
+        }
+      } catch (_) {}
+    }
+
+    function pickChallengeCard() {
+      const unused = state.challenges.filter(c => !state.usedChallenges.has(c));
+      if (!unused.length) state.usedChallenges.clear();
+      const pool = state.challenges.filter(c => !state.usedChallenges.has(c));
+      const chosen = fisherYatesShuffle(pool)[0];
+      state.usedChallenges.add(chosen);
+      saveUsedChallengesToStorage();
+      return chosen;
+    }
+
     function renderSuccessStatus(count, source = 'questions.txt') {
       loadedCountPill.textContent = `${count} سؤال`;
       statusCard.className = 'rounded-2xl p-4 sm:p-5 mb-6 border transition-all duration-300 bg-emerald-500/10 border-emerald-400/35';
@@ -418,9 +1383,7 @@
               </svg>
             </div>
             <div class="text-right">
-              <h2 class="text-rose-200 font-extrabold text-sm sm:text-base">
-                تعذّر تحميل ملف الأسئلة questions.txt
-              </h2>
+              <h2 class="text-rose-200 font-extrabold text-sm sm:text-base">تعذّر تحميل ملف الأسئلة questions.txt</h2>
               <p class="text-rose-100/80 text-xs mt-1">${reason}</p>
             </div>
           </div>
@@ -446,209 +1409,547 @@
         }
         state.questions = parsed;
         renderSuccessStatus(parsed.length, 'questions.txt');
-      } catch (err) {
+        updateHUD();
+      } catch (_) {
         renderErrorStatus('تعذّر قراءة questions.txt تلقائياً. يمكنك رفعه يدوياً من جهازك الآن.');
       }
     }
 
-    // ==================== رفع ملف يدوي ====================
     welcomeUploadBtn.addEventListener('click', () => questionsFileInput.click());
-
     questionsFileInput.addEventListener('change', (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
-        try {
-          const parsed = parseQuestionsText(String(reader.result || ''));
-          if (parsed.length === 0) {
-            renderErrorStatus('الملف المرفوع فارغ. يرجى اختيار ملف أسئلة .txt صالح.');
-            showWelcomeToast('الملف فارغ.', 'error');
-            return;
-          }
-          state.questions = parsed;
-          renderSuccessStatus(parsed.length, file.name);
-          showWelcomeToast(`تم تحميل ${parsed.length} سؤالاً من ${file.name}`, 'success');
-        } catch (err) {
-          renderErrorStatus('حدث خطأ أثناء قراءة محتوى الملف.');
+        const parsed = parseQuestionsText(String(reader.result || ''));
+        if (parsed.length === 0) {
+          renderErrorStatus('الملف المرفوع فارغ.');
+          showWelcomeToast('الملف فارغ.', 'error');
+          return;
+        }
+        state.questions = parsed;
+        renderSuccessStatus(parsed.length, file.name);
+        showWelcomeToast(`تم تحميل ${parsed.length} سؤالاً من ${file.name}`, 'success');
+        updateHUD();
+      };
+      reader.readAsText(file, 'utf-8');
+    });
+
+    document.getElementById('uploadMimeBtn').addEventListener('click', () => mimeFileInput.click());
+    mimeFileInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const parsed = parseMimeText(String(reader.result || ''));
+        if (parsed.length) {
+          state.mimeCards = parsed;
+          state.mimeExhausted = false;
+          teamsToast.textContent = `تم تحميل ${parsed.length} بطاقة من ${file.name}`;
+          updateHUD();
         }
       };
       reader.readAsText(file, 'utf-8');
     });
 
-    // ==================== بناء الفرق ====================
-    function renderTeams() {
-      teamsGrid.innerHTML = '';
-      state.teams.forEach((team) => {
-        const card = document.createElement('div');
-        card.className = 'rounded-2xl bg-navy-900/75 border border-slate-700/70 p-4 sm:p-5 flex flex-col gap-3';
+    document.getElementById('uploadChallengesBtn').addEventListener('click', () => challengesFileInput.click());
+    challengesFileInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const parsed = parseChallengesText(String(reader.result || ''));
+        if (parsed.length) {
+          state.challenges = parsed;
+          teamsToast.textContent = `تم تحميل ${parsed.length} تحدياً من ${file.name}`;
+          updateHUD();
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    });
 
-        card.innerHTML = `
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs text-slate-400 font-bold mb-1">اسم الفريق</label>
-              <input type="text" value="${team.name}" data-team-id="${team.id}" data-field="name"
-                class="w-full rounded-xl bg-navy-800 border border-slate-600/70 px-3 py-2 text-sm font-bold text-slate-100 focus:outline-none focus:border-gold-400" />
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 font-bold mb-1">اسم الكابتن</label>
-              <input type="text" value="${team.captain}" data-team-id="${team.id}" data-field="captain"
-                class="w-full rounded-xl bg-navy-800 border border-slate-600/70 px-3 py-2 text-sm font-bold text-amber-300 focus:outline-none focus:border-gold-400" />
-            </div>
-          </div>
-
-          <div class="rounded-xl bg-amber-500/10 border border-amber-400/35 px-3 py-2 text-xs sm:text-sm font-extrabold text-amber-300 text-center">
-            الكابتن (مستثنى من الخلط): ${team.captain || 'غير محدد'}
-          </div>
-
-          <div class="flex flex-wrap gap-2 min-h-[34px]">
-            ${team.members.map((m, idx) => `
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-navy-700/90 border border-slate-600/60 text-xs sm:text-sm font-semibold text-slate-100">
-                ${m}
-                <button type="button" data-remove-member="${team.id}:${idx}" class="text-rose-300 hover:text-rose-200 font-black">×</button>
-              </span>
-            `).join('') || '<span class="text-xs text-slate-500">لا يوجد أعضاء بعد</span>'}
-          </div>
-
-          <div class="flex items-center gap-2 pt-1 mt-auto">
-            <input type="text" placeholder="إضافة عضو..." data-new-member-input="${team.id}"
-              class="flex-1 rounded-xl bg-navy-800 border border-slate-600/70 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-emerald-400" />
-            <button type="button" data-add-member="${team.id}" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm transition">
-              إضافة
-            </button>
-            <button type="button" data-remove-team="${team.id}" class="px-3.5 py-2 rounded-xl bg-rose-600/85 hover:bg-rose-500 text-white font-bold text-xs sm:text-sm transition">
-              حذف
-            </button>
-          </div>
-        `;
-        teamsGrid.appendChild(card);
-      });
-
-      // ربط أحداث تعديل اسم الفريق والكابتن
-      teamsGrid.querySelectorAll('input[data-field]').forEach(input => {
-        input.addEventListener('input', (e) => {
-          const id = Number(e.target.dataset.teamId);
-          const field = e.target.dataset.field;
-          const team = state.teams.find(t => t.id === id);
-          if (team) {
-            team[field] = e.target.value;
-            if (field === 'captain') {
-              const badge = e.target.closest('.rounded-2xl').querySelector('.text-amber-300.text-center');
-              if (badge) badge.textContent = `الكابتن (مستثنى من الخلط): ${team.captain || 'غير محدد'}`;
-            }
-          }
-        });
-      });
-
-      // إضافة عضو
-      teamsGrid.querySelectorAll('button[data-add-member]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const id = Number(btn.dataset.addMember);
-          const input = teamsGrid.querySelector(`input[data-new-member-input="${id}"]`);
-          const val = (input?.value || '').trim();
-          if (!val) return;
-          const team = state.teams.find(t => t.id === id);
-          if (team) {
-            team.members.push(val);
-            renderTeams();
-          }
-        });
-      });
-
-      // حذف عضو
-      teamsGrid.querySelectorAll('button[data-remove-member]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const [idStr, idxStr] = btn.dataset.removeMember.split(':');
-          const team = state.teams.find(t => t.id === Number(idStr));
-          if (team) {
-            team.members.splice(Number(idxStr), 1);
-            renderTeams();
-          }
-        });
-      });
-
-      // حذف فريق
-      teamsGrid.querySelectorAll('button[data-remove-team]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          if (state.teams.length <= 1) {
-            teamsToast.textContent = 'يجب الإبقاء على فريق واحد على الأقل.';
-            return;
-          }
-          const id = Number(btn.dataset.removeTeam);
-          state.teams = state.teams.filter(t => t.id !== id);
-          renderTeams();
-        });
-      });
+    function getNamesList() {
+      return namesListInput.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
     }
 
-    // إضافة فريق جديد
-    document.getElementById('addTeamBtn').addEventListener('click', () => {
-      state.teams.push({
-        id: state.nextTeamId++,
-        name: `فريق ${state.teams.length + 1}`,
-        captain: 'كابتن جديد',
-        members: []
+    function syncCaptainSelects() {
+      const names = getNamesList();
+      const prev1 = cap1Select.value;
+      const prev2 = cap2Select.value;
+      cap1Select.innerHTML = '<option value="">-- اختر كابتن الفريق الأول --</option>';
+      cap2Select.innerHTML = '<option value="">-- اختر كابتن الفريق الثاني --</option>';
+      names.forEach((n) => {
+        cap1Select.add(new Option(n, n));
+        cap2Select.add(new Option(n, n));
       });
-      renderTeams();
-    });
+      if (names.includes(prev1)) cap1Select.value = prev1;
+      if (names.includes(prev2)) cap2Select.value = prev2;
+    }
 
-    // خلط أسماء الأعضاء (مع استثناء الكابتن)
-    document.getElementById('shuffleMembersBtn').addEventListener('click', () => {
-      state.teams = state.teams.map(t => ({
-        ...t,
-        members: fisherYatesShuffle(t.members)
-      }));
-      renderTeams();
-      teamsToast.textContent = 'تم خلط أسماء الأعضاء عشوائياً مع استثناء الكابتن.';
-    });
+    function shuffleAndSplitTeams() {
+      const names = getNamesList();
+      state.team1Name = document.getElementById('team1NameInput').value.trim() || 'الفريق الأول';
+      state.team2Name = document.getElementById('team2NameInput').value.trim() || 'الفريق الثاني';
+      state.captain1 = cap1Select.value;
+      state.captain2 = cap2Select.value;
 
-    // التنقل بين الشاشات
-    startToTeamsBtn.addEventListener('click', () => {
-      renderTeams();
-      showScreen(teamsScreen);
-    });
-    document.getElementById('backToWelcomeBtn').addEventListener('click', () => showScreen(welcomeScreen));
-    document.getElementById('quizBackToTeamsBtn').addEventListener('click', () => showScreen(teamsScreen));
+      const remaining = names.filter((name, idx) => {
+        const firstIdx1 = state.captain1 ? names.indexOf(state.captain1) : -1;
+        const firstIdx2 = state.captain2 ? names.indexOf(state.captain2) : -1;
+        if (idx === firstIdx1) return false;
+        if (idx === firstIdx2 && state.captain2 !== state.captain1) return false;
+        return true;
+      });
 
-    // ==================== بدء المسابقة ====================
-    function startQuiz(mode) {
-      if (state.questions.length === 0) {
-        showScreen(welcomeScreen);
+      const shuffled = fisherYatesShuffle(remaining);
+      const t1 = state.captain1 ? [state.captain1] : [];
+      const t2 = state.captain2 && state.captain2 !== state.captain1 ? [state.captain2] : [];
+      shuffled.forEach((person, i) => {
+        if (i % 2 === 0) t1.push(person);
+        else t2.push(person);
+      });
+
+      state.team1Members = t1;
+      state.team2Members = t2;
+      state.mimeTurnIndex = 0;
+
+      document.getElementById('previewT1Title').textContent = `${state.team1Name} (${t1.length})`;
+      document.getElementById('previewT2Title').textContent = `${state.team2Name} (${t2.length})`;
+      document.getElementById('previewT1Cap').textContent = `الكابتن: ${state.captain1 || 'غير محدد'}`;
+      document.getElementById('previewT2Cap').textContent = `الكابتن: ${state.captain2 || 'غير محدد'}`;
+      document.getElementById('previewT1Members').textContent = t1.join(' • ') || 'لا يوجد أعضاء';
+      document.getElementById('previewT2Members').textContent = t2.join(' • ') || 'لا يوجد أعضاء';
+
+      teamsToast.textContent = 'تم خلط الأسماء وتوزيع الفريقين مع استثناء الكابتنين.';
+      updateHUD();
+    }
+
+    function getSequentialMimeContestant() {
+      const teamIdx = state.mimeTurnIndex % 2;
+      const teamLabel = teamIdx === 0 ? state.team1Name : state.team2Name;
+      const pool = teamIdx === 0 ? state.team1Members : state.team2Members;
+      const memberIdx = Math.floor(state.mimeTurnIndex / 2);
+      const playerName = pool.length ? pool[memberIdx % pool.length] : 'لم تُدخل أسماء';
+      return { teamIdx, teamLabel, playerName };
+    }
+
+    function pickRandomMimeCard(allowResetIfEmpty = false) {
+      const unused = state.mimeCards.filter(c => !state.usedMimeTitles.has(c.title));
+      if (!unused.length) {
+        if (!allowResetIfEmpty) {
+          state.mimeExhausted = true;
+          return null;
+        }
+        state.usedMimeTitles.clear();
+        saveUsedMimeToStorage();
+        state.mimeExhausted = false;
+      }
+      const pool = state.mimeCards.filter(c => !state.usedMimeTitles.has(c.title));
+      const chosen = fisherYatesShuffle(pool)[0];
+      state.usedMimeTitles.add(chosen.title);
+      saveUsedMimeToStorage();
+      state.currentMimeCard = chosen;
+      state.mimeExhausted = false;
+      return chosen;
+    }
+
+    function renderMimeStage() {
+      const contestant = getSequentialMimeContestant();
+      const remaining = Math.max(0, state.mimeCards.length - state.usedMimeTitles.size);
+      document.getElementById('specialSubtitle').textContent =
+        `فريق ${contestant.teamLabel} • المتسابق: ${contestant.playerName} • المتبقي: ${remaining} بطاقة`;
+
+      if (state.mimeExhausted || !state.currentMimeCard) {
+        document.getElementById('specialBody').innerHTML = `
+          <div class="text-xl font-black text-amber-300 mb-2">انتهت جميع بطاقات «من غير كلام»</div>
+          <div class="text-sm text-slate-300">يمكنك الضغط على «بطاقة جديدة» لإعادة تدوير القائمة، أو «رجوع» للعودة إلى النافذة الرئيسية.</div>
+        `;
         return;
       }
-      state.mode = mode;
-      state.currentQuestionIdx = 0;
-      state.currentTeamIdx = 0;
-      state.score = 0;
-      state.answered = false;
-      document.getElementById('quizModeBadge').textContent = mode === 'solo' ? 'وضع فردي سريع' : 'وضع الفرق';
-      showScreen(quizScreen);
-      renderCurrentQuestion();
+
+      const card = state.currentMimeCard;
+      document.getElementById('specialBody').innerHTML = `
+        <div class="text-xs font-bold text-amber-300 mb-1">${card.meta}</div>
+        <div class="text-2xl sm:text-3xl font-black text-gold-300">${card.title}</div>
+        <div class="text-xs text-slate-300 mt-3">العدّاد متوقف حتى تضغط «بدء التوقيت». الدقيقة الأولى = 3 نقاط • الثانية = نقطتان (آخر 10 ثوانٍ: تنبيه صوتي بكل ثانية).</div>
+      `;
     }
 
-    function renderCurrentQuestion() {
-      const qObj = state.questions[state.currentQuestionIdx % state.questions.length];
-      state.answered = false;
+    function startMimeCountdown() {
+      if (state.specialTimerInterval) clearInterval(state.specialTimerInterval);
+      if (state.specialRemainingSec <= 0) {
+        state.specialRemainingSec = 120;
+        document.getElementById('specialTimer').textContent = '02:00';
+      }
+      playSoundEffect('round_start', true);
+      state.specialTimerInterval = setInterval(() => {
+        state.specialRemainingSec -= 1;
+        state.spentSec.mime = (state.spentSec.mime || 0) + 1;
+        document.getElementById('specialTimer').textContent = fmtClock(state.specialRemainingSec);
+        if (state.specialRemainingSec <= 10 && state.specialRemainingSec > 0) {
+          playSoundEffect('tick_final_10s', true);
+        }
+        publishBoardSnapshot();
+        if (state.specialRemainingSec <= 0) {
+          clearInterval(state.specialTimerInterval);
+          state.specialTimerInterval = null;
+          playSoundEffect('time_up', true);
+        }
+      }, 1000);
+    }
 
-      document.getElementById('questionCounter').textContent = `السؤال ${state.currentQuestionIdx + 1} من ${state.questions.length}`;
-      document.getElementById('scoreDisplay').textContent = `النقاط: ${state.score}`;
+    function pickQuestion(catKey, diffKey) {
+      let pool = state.questions.filter(x => x.cat === catKey && x.diff === diffKey);
+      if (!pool.length) pool = state.questions.filter(x => x.cat === catKey);
+      if (!pool.length) pool = state.questions;
+      const fresh = pool.filter(x => !state.usedQuestions.has(`${x.cat}:${x.q}`));
+      const chosen = fisherYatesShuffle(fresh.length ? fresh : pool)[0];
+      state.usedQuestions.add(`${chosen.cat}:${chosen.q}`);
+      saveUsedQuestionsToStorage();
+      return chosen;
+    }
 
-      const turnEl = document.getElementById('quizTeamTurn');
-      if (state.mode === 'teams' && state.teams.length > 0) {
-        const team = state.teams[state.currentTeamIdx % state.teams.length];
-        turnEl.textContent = `دور: ${team.name} — الكابتن: ${team.captain || 'غير محدد'}`;
+    function renderAdminAnswerBox() {
+      const el = document.getElementById('adminAnswerText');
+      const btn = document.getElementById('toggleAdminAnswerBtn');
+      const ans = state.currentBankQuestion?.a || '—';
+      if (state.adminAnswerVisible) {
+        el.textContent = `الجواب الصحيح: ${ans}`;
+        btn.textContent = 'إخفاء الجواب';
       } else {
-        turnEl.textContent = 'لعب فردي سريع';
+        el.textContent = 'الجواب الصحيح: ••••••';
+        btn.textContent = 'إظهار الجواب';
+      }
+    }
+
+    function renderBankQuestion(qObj) {
+      state.currentBankQuestion = qObj;
+      const basePts = DIFF_POINTS[state.selectedDiff] || 2;
+      const finalPts = state.doubleActive ? basePts * 2 : basePts;
+
+      document.getElementById('bankQuizBadge').textContent =
+        `${CATEGORY_TITLES[state.selectedCat]} • ${DIFF_LABELS[state.selectedDiff]}`;
+      document.getElementById('bankQuizTeamTurn').textContent = `الدور الحالي: ${currentTeamName()}`;
+      document.getElementById('bankPointsPreview').textContent =
+        state.doubleActive ? `دبل مفعل (2x) — قيمة السؤال: ${finalPts} نقاط` : `قيمة السؤال: ${finalPts} نقاط`;
+      document.getElementById('bankQuestionText').textContent = qObj.q;
+
+      renderAdminAnswerBox();
+
+      const optBox = document.getElementById('bankOptionsBox');
+      optBox.classList.add('hidden');
+      optBox.classList.remove('grid');
+      optBox.innerHTML = '';
+
+      stealQuestionBtn.classList.add('hidden');
+      updateHUD();
+    }
+
+    function startBankTimer() {
+      if (state.bankTimerInterval) clearInterval(state.bankTimerInterval);
+      state.bankRemainingSec = 30;
+      stealQuestionBtn.classList.add('hidden');
+      document.getElementById('bankTimer').textContent = '00:30';
+      playSoundEffect('round_start', true);
+      publishBoardSnapshot();
+
+      state.bankTimerInterval = setInterval(() => {
+        state.bankRemainingSec -= 1;
+        state.spentSec[state.selectedCat] = (state.spentSec[state.selectedCat] || 0) + 1;
+        document.getElementById('bankTimer').textContent = fmtClock(state.bankRemainingSec);
+        if (state.bankRemainingSec <= 10 && state.bankRemainingSec > 0) {
+          playSoundEffect('tick_final_10s', true);
+        }
+        publishBoardSnapshot();
+        if (state.bankRemainingSec <= 0) {
+          clearInterval(state.bankTimerInterval);
+          state.bankTimerInterval = null;
+          stealQuestionBtn.classList.remove('hidden');
+          playSoundEffect('time_up', true);
+        }
+      }, 1000);
+    }
+
+    function openBankQuestion(diffKey) {
+      state.selectedDiff = diffKey;
+      const qObj = pickQuestion(state.selectedCat, diffKey);
+      renderBankQuestion(qObj);
+      showScreen('bankQuiz');
+      startBankTimer();
+    }
+
+    function finishBankTurn(awarded) {
+      let pts = 0;
+      if (awarded) {
+        const basePts = DIFF_POINTS[state.selectedDiff] || 2;
+        pts = state.doubleActive ? basePts * 2 : basePts;
+        playSoundEffect('correct_score', true);
+      } else {
+        playSoundEffect('neutral_or_miss', true);
+      }
+      const delta = [0, 0];
+      delta[state.turnTeamIdx] = pts;
+      state.scores[state.turnTeamIdx] += pts;
+      state.history.push(delta);
+
+      state.doubleActive = false;
+      document.getElementById('toggleDoubleBtn').textContent = 'تفعيل الدبل';
+      state.turnTeamIdx = state.turnTeamIdx === 0 ? 1 : 0;
+      showScreen('bankCats');
+    }
+
+    function stealBankQuestion() {
+      const opponentIdx = state.turnTeamIdx === 0 ? 1 : 0;
+      const delta = [0, 0];
+      delta[opponentIdx] = 1;
+      state.scores[opponentIdx] += 1;
+      state.history.push(delta);
+
+      playSoundEffect('steal_alert', true);
+      state.doubleActive = false;
+      document.getElementById('toggleDoubleBtn').textContent = 'تفعيل الدبل';
+      state.turnTeamIdx = opponentIdx;
+      showScreen('bankCats');
+    }
+
+    function openSpecialGame(modeKey) {
+      state.specialModeKey = modeKey;
+      const mimeRow = document.getElementById('mimeControlsRow');
+      const mimeVerdict = document.getElementById('mimeVerdictRow');
+      const otherVerdict = document.getElementById('otherVerdictRow');
+
+      if (modeKey === 'mime') {
+        state.specialTotalSec = 120;
+        state.specialRemainingSec = 120;
+        document.getElementById('specialBadge').textContent = 'من غير كلام';
+        document.getElementById('specialTimer').textContent = '02:00';
+        document.getElementById('specialVerdictPrompt').textContent =
+          'تحكيم الفريق الحالي (الدقيقة الأولى = 3 نقاط • الثانية = نقطتان):';
+        mimeRow.classList.remove('hidden');
+        mimeRow.classList.add('flex');
+        mimeVerdict.classList.remove('hidden');
+        mimeVerdict.classList.add('grid');
+        otherVerdict.classList.add('hidden');
+        otherVerdict.classList.remove('grid');
+        if (!state.currentMimeCard && !state.mimeExhausted) {
+          pickRandomMimeCard(false);
+        }
+        renderMimeStage();
+        showScreen('special');
+        publishBoardSnapshot();
+        return;
       }
 
-      document.getElementById('questionText').textContent = qObj.q;
+      mimeRow.classList.add('hidden');
+      mimeRow.classList.remove('flex');
+      mimeVerdict.classList.add('hidden');
+      mimeVerdict.classList.remove('grid');
+      otherVerdict.classList.remove('hidden');
+      otherVerdict.classList.add('grid');
 
-      // بناء خيارات مقاربة من ملف الأسئلة نفسه
+      let sec = 60;
+      let title = 'ألعاب التحدي';
+      let sub = `بطاقة تحدٍ • الدور الحالي: ${currentTeamName()}`;
+      let body = pickChallengeCard();
+      let prompt = 'تحكيم الأدمن (3 نقاط للفائز / 3 لكل فريق في التعادل):';
+
+      if (modeKey === 'lightning') {
+        sec = 45;
+        title = '⚡ جولة البرق';
+        sub = '3 أسئلة سريعة متتالية';
+        const batch = fisherYatesShuffle(state.questions).slice(0, 3);
+        body = batch.map((b, i) => `<div class="mb-2">${i + 1}. ${b.q} <span class="text-emerald-300 text-sm">(${b.a})</span></div>`).join('');
+      }
+
+      document.getElementById('specialBadge').textContent = title;
+      document.getElementById('specialSubtitle').textContent = sub;
+      document.getElementById('specialBody').innerHTML = body;
+      document.getElementById('specialVerdictPrompt').textContent = prompt;
+      showScreen('special');
+
+      if (state.specialTimerInterval) clearInterval(state.specialTimerInterval);
+      state.specialTotalSec = sec;
+      state.specialRemainingSec = sec;
+      document.getElementById('specialTimer').textContent = fmtClock(sec);
+      playSoundEffect('round_start', true);
+      publishBoardSnapshot();
+
+      state.specialTimerInterval = setInterval(() => {
+        state.specialRemainingSec -= 1;
+        state.spentSec[modeKey] = (state.spentSec[modeKey] || 0) + 1;
+        document.getElementById('specialTimer').textContent = fmtClock(state.specialRemainingSec);
+        if (state.specialRemainingSec <= 10 && state.specialRemainingSec > 0) {
+          playSoundEffect('tick_final_10s', true);
+        }
+        publishBoardSnapshot();
+        if (state.specialRemainingSec <= 0) {
+          clearInterval(state.specialTimerInterval);
+          state.specialTimerInterval = null;
+          playSoundEffect('time_up', true);
+        }
+      }, 1000);
+    }
+
+    function applyMimeVerdict(knew) {
+      const contestant = getSequentialMimeContestant();
+      let pts = 0;
+      if (knew) {
+        const elapsed = state.specialTotalSec - state.specialRemainingSec;
+        pts = elapsed <= 60 ? 3 : 2;
+        playSoundEffect('correct_score', true);
+      } else {
+        playSoundEffect('neutral_or_miss', true);
+      }
+      const delta = [0, 0];
+      delta[contestant.teamIdx] = pts;
+      state.scores[contestant.teamIdx] += pts;
+      state.history.push(delta);
+
+      if (state.specialTimerInterval) { clearInterval(state.specialTimerInterval); state.specialTimerInterval = null; }
+      state.specialTotalSec = 120;
+      state.specialRemainingSec = 120;
+      document.getElementById('specialTimer').textContent = '02:00';
+      state.mimeTurnIndex += 1;
+      pickRandomMimeCard(false);
+      renderMimeStage();
+      updateHUD();
+    }
+
+    function applySpecialVerdict(verdict, isLetters = false) {
+      let d1 = 0, d2 = 0;
+      if (verdict !== 'none') {
+        if (verdict === 'team1') d1 = 3;
+        else if (verdict === 'team2') d2 = 3;
+        else if (verdict === 'draw') { d1 = 3; d2 = 3; }
+        playSoundEffect('correct_score', true);
+      } else {
+        playSoundEffect('neutral_or_miss', true);
+      }
+      state.scores[0] += d1;
+      state.scores[1] += d2;
+      state.history.push([d1, d2]);
+
+      if (isLetters) {
+        if (state.lettersTimerInterval) { clearInterval(state.lettersTimerInterval); state.lettersTimerInterval = null; }
+        state.lettersActive = false;
+        state.isSpinningWheel = false;
+        lettersModal.classList.add('hidden');
+        updateHUD();
+        return;
+      }
+
+      showScreen('modes');
+    }
+
+    namesListInput.addEventListener('input', syncCaptainSelects);
+    document.getElementById('shuffleAndSplitBtn').addEventListener('click', shuffleAndSplitTeams);
+    startToTeamsBtn.addEventListener('click', () => { syncCaptainSelects(); showScreen('teams'); });
+    document.getElementById('backToWelcomeBtn').addEventListener('click', () => showScreen('welcome'));
+    document.getElementById('quickSoloBtn').addEventListener('click', () => showScreen('modes'));
+    document.getElementById('goToModesBtn').addEventListener('click', () => {
+      state.team1Name = document.getElementById('team1NameInput').value.trim() || 'الفريق الأول';
+      state.team2Name = document.getElementById('team2NameInput').value.trim() || 'الفريق الثاني';
+      showScreen('modes');
+    });
+    document.getElementById('modesBackToTeamsBtn').addEventListener('click', () => showScreen('teams'));
+    document.getElementById('questionBankBtn').addEventListener('click', () => showScreen('bankCats'));
+    document.getElementById('bankHomeBtn').addEventListener('click', () => showScreen('modes'));
+    document.getElementById('bankBackToModesBtn').addEventListener('click', () => showScreen('modes'));
+    document.getElementById('diffHomeBtn').addEventListener('click', () => showScreen('modes'));
+    document.getElementById('diffBackBtn').addEventListener('click', () => showScreen('bankCats'));
+    document.getElementById('bankQuizCancelBtn').addEventListener('click', () => finishBankTurn(false));
+    document.getElementById('specialBackBtn').addEventListener('click', () => showScreen('modes'));
+
+    resetUsedQuestionsBtn.addEventListener('click', () => {
+      if (!confirm('هل تريد مسح سجل الأسئلة والتحديات وبطاقات «من غير كلام» المستخدمة وإتاحتها من جديد؟')) return;
+      clearUsedQuestionsStorage();
+      updateHUD();
+    });
+
+    document.getElementById('startMimeTimerBtn').addEventListener('click', startMimeCountdown);
+    document.getElementById('nextMimeCardBtn').addEventListener('click', () => {
+      if (state.specialTimerInterval) { clearInterval(state.specialTimerInterval); state.specialTimerInterval = null; }
+      state.specialRemainingSec = 120;
+      document.getElementById('specialTimer').textContent = '02:00';
+      pickRandomMimeCard(true);
+      renderMimeStage();
+      publishBoardSnapshot();
+    });
+    document.getElementById('nextMimePlayerBtn').addEventListener('click', () => {
+      if (state.specialTimerInterval) { clearInterval(state.specialTimerInterval); state.specialTimerInterval = null; }
+      state.specialRemainingSec = 120;
+      document.getElementById('specialTimer').textContent = '02:00';
+      state.mimeTurnIndex += 1;
+      pickRandomMimeCard(false);
+      renderMimeStage();
+      publishBoardSnapshot();
+    });
+
+    document.getElementById('mimeKnowBtn').addEventListener('click', () => applyMimeVerdict(true));
+    document.getElementById('mimeDontKnowBtn').addEventListener('click', () => applyMimeVerdict(false));
+
+    document.getElementById('toggleAdminAnswerBtn').addEventListener('click', () => {
+      state.adminAnswerVisible = !state.adminAnswerVisible;
+      renderAdminAnswerBox();
+    });
+
+    document.getElementById('copyBoardLinkBtn').addEventListener('click', async (e) => {
+      publishBoardSnapshot();
+      const url = `${window.location.origin}${window.location.pathname}?view=board`;
+      try {
+        await navigator.clipboard.writeText(url);
+        e.target.textContent = 'تم نسخ الرابط ✓';
+        setTimeout(() => { e.target.textContent = 'نسخ رابط شاشة العرض'; }, 2000);
+      } catch (_) {
+        prompt('انسخ رابط شاشة العرض:', url);
+      }
+    });
+
+    document.getElementById('toggleSoundBtn').addEventListener('click', (e) => {
+      state.soundEnabled = !state.soundEnabled;
+      e.target.textContent = state.soundEnabled ? 'الصوت: مفعل' : 'الصوت: مكتوم';
+      publishBoardSnapshot();
+    });
+
+    document.getElementById('undoScoreBtn').addEventListener('click', () => {
+      const last = state.history.pop();
+      if (!last) return;
+      state.scores[0] = Math.max(0, state.scores[0] - last[0]);
+      state.scores[1] = Math.max(0, state.scores[1] - last[1]);
+      playSoundEffect('neutral_or_miss', true);
+      updateHUD();
+    });
+
+    document.querySelectorAll('button[data-bank-cat]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.selectedCat = btn.dataset.bankCat;
+        state.doubleActive = false;
+        document.getElementById('toggleDoubleBtn').textContent = 'تفعيل الدبل';
+        document.getElementById('diffCategoryTitle').textContent = CATEGORY_TITLES[state.selectedCat];
+        showScreen('diff');
+      });
+    });
+
+    document.getElementById('toggleDoubleBtn').addEventListener('click', (e) => {
+      state.doubleActive = !state.doubleActive;
+      e.target.textContent = state.doubleActive ? 'الدبل مفعل (2x)' : 'تفعيل الدبل';
+      if (state.doubleActive) playSoundEffect('double_on', true);
+    });
+
+    document.querySelectorAll('button[data-diff]').forEach(btn => {
+      btn.addEventListener('click', () => openBankQuestion(btn.dataset.diff));
+    });
+
+    document.getElementById('helpOptionsBtn').addEventListener('click', () => {
+      const lf = state.lifelines[state.turnTeamIdx];
+      if (lf.options || !state.currentBankQuestion) return;
+      lf.options = true;
+      playSoundEffect('lifeline_use', true);
+
+      const qObj = state.currentBankQuestion;
       let opts = qObj.options && qObj.options.length >= 2 ? [...qObj.options] : [qObj.a];
       if (opts.length < 4) {
-        const others = fisherYatesShuffle(
-          state.questions.map(x => x.a).filter(a => a && a !== qObj.a)
-        );
+        const others = fisherYatesShuffle(state.questions.map(x => x.a).filter(a => a && a !== qObj.a));
         for (const o of others) {
           if (opts.length >= 4) break;
           if (!opts.includes(o)) opts.push(o);
@@ -656,51 +1957,201 @@
       }
       opts = fisherYatesShuffle(opts);
 
-      const container = document.getElementById('optionsContainer');
-      const feedback = document.getElementById('quizFeedback');
-      const nextBtn = document.getElementById('nextQuestionBtn');
-      feedback.classList.add('hidden');
-      nextBtn.classList.add('hidden');
-      container.innerHTML = '';
-
-      opts.forEach(opt => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.textContent = opt;
-        btn.className = 'w-full text-right p-4 rounded-2xl bg-navy-800/90 hover:bg-navy-700 border border-slate-600/60 font-bold text-slate-100 transition';
-        btn.addEventListener('click', () => {
-          if (state.answered) return;
-          state.answered = true;
-          const isCorrect = opt === qObj.a;
-          if (isCorrect) {
-            state.score += 10;
-            btn.className = 'w-full text-right p-4 rounded-2xl bg-emerald-600/30 border border-emerald-400 font-extrabold text-emerald-200';
-            feedback.className = 'rounded-xl p-3.5 text-sm font-bold text-center border mb-4 bg-emerald-500/15 border-emerald-400/35 text-emerald-200';
-            feedback.textContent = 'إجابة صحيحة! أحسنت (+10 نقاط)';
-          } else {
-            btn.className = 'w-full text-right p-4 rounded-2xl bg-rose-600/30 border border-rose-400 font-extrabold text-rose-200';
-            feedback.className = 'rounded-xl p-3.5 text-sm font-bold text-center border mb-4 bg-rose-500/15 border-rose-400/35 text-rose-200';
-            feedback.textContent = `إجابة خاطئة! الإجابة الصحيحة هي: ${qObj.a}`;
-          }
-          feedback.classList.remove('hidden');
-          nextBtn.classList.remove('hidden');
-          document.getElementById('scoreDisplay').textContent = `النقاط: ${state.score}`;
-        });
-        container.appendChild(btn);
-      });
-    }
-
-    document.getElementById('startQuizBtn').addEventListener('click', () => startQuiz('teams'));
-    document.getElementById('quickSoloBtn').addEventListener('click', () => startQuiz('solo'));
-    document.getElementById('nextQuestionBtn').addEventListener('click', () => {
-      state.currentQuestionIdx++;
-      state.currentTeamIdx++;
-      renderCurrentQuestion();
+      const box = document.getElementById('bankOptionsBox');
+      box.innerHTML = opts.map(o => `<div class="p-3 rounded-xl bg-navy-800 border border-slate-600/70 font-bold text-sm">${o}</div>`).join('');
+      box.classList.remove('hidden');
+      box.classList.add('grid');
+      updateHUD();
     });
 
-    // بدء التشغيل التلقائي
+    document.getElementById('helpSwapBtn').addEventListener('click', () => {
+      const lf = state.lifelines[state.turnTeamIdx];
+      if (lf.swap) return;
+      lf.swap = true;
+      playSoundEffect('lifeline_use', true);
+      const nextQ = pickQuestion(state.selectedCat, state.selectedDiff);
+      renderBankQuestion(nextQ);
+    });
+
+    stealQuestionBtn.addEventListener('click', stealBankQuestion);
+    document.getElementById('correctAnsweredBtn').addEventListener('click', () => finishBankTurn(true));
+
+    document.getElementById('mimeBtn').addEventListener('click', () => openSpecialGame('mime'));
+    document.getElementById('challengeBtn').addEventListener('click', () => openSpecialGame('challenge'));
+    document.getElementById('lightningBtn').addEventListener('click', () => openSpecialGame('lightning'));
+
+    document.getElementById('svTeam1Btn').addEventListener('click', () => applySpecialVerdict('team1', false));
+    document.getElementById('svTeam2Btn').addEventListener('click', () => applySpecialVerdict('team2', false));
+    document.getElementById('svDrawBtn').addEventListener('click', () => applySpecialVerdict('draw', false));
+    document.getElementById('svNoneBtn').addEventListener('click', () => applySpecialVerdict('none', false));
+
+    document.getElementById('lettersBtn').addEventListener('click', () => {
+      if (state.lettersTimerInterval) { clearInterval(state.lettersTimerInterval); state.lettersTimerInterval = null; }
+      state.lettersActive = true;
+      state.isSpinningWheel = false;
+      state.lettersRemainingSec = 15;
+      state.wheelLetter = getLetterAtPointer(state.wheelRotationDeg);
+      document.getElementById('wheelCenterLetter').textContent = state.wheelLetter;
+      document.getElementById('lettersTimer').textContent = '00:15';
+      document.getElementById('lettersHint').textContent =
+        'اضغط على «تدوير العتلة» لتدور 5 ثوانٍ بتباطؤ تدريجي؛ وعند الوقوف يظهر الحرف ويبدأ العدّاد (15 ثانية).';
+      drawWheel28(state.wheelRotationDeg);
+      lettersModal.classList.remove('hidden');
+      publishBoardSnapshot();
+    });
+
+    document.getElementById('closeLettersBtn').addEventListener('click', () => {
+      if (state.lettersTimerInterval) { clearInterval(state.lettersTimerInterval); state.lettersTimerInterval = null; }
+      state.lettersActive = false;
+      state.isSpinningWheel = false;
+      lettersModal.classList.add('hidden');
+      publishBoardSnapshot();
+    });
+
+    document.getElementById('spinLeverBtn').addEventListener('click', () => {
+      if (state.isSpinningWheel) return;
+      state.isSpinningWheel = true;
+      state.lettersActive = true;
+      if (state.lettersTimerInterval) { clearInterval(state.lettersTimerInterval); state.lettersTimerInterval = null; }
+
+      const btn = document.getElementById('spinLeverBtn');
+      btn.disabled = true;
+      state.lettersRemainingSec = 15;
+      document.getElementById('lettersTimer').textContent = '00:15';
+      document.getElementById('lettersHint').textContent = 'العتلة تدور الآن...';
+      publishBoardSnapshot();
+
+      const durationMs = 5000;
+      const startRot = state.wheelRotationDeg;
+      const extraSpins = 6 * 360 + Math.floor(Math.random() * 360);
+      const startTime = performance.now();
+      const sliceDeg = 360 / ARABIC_LETTERS.length;
+      let lastSector = Math.floor((((startRot % 360) + 360) % 360) / sliceDeg);
+      let lastBroadcastMs = 0;
+
+      function easeOutQuint(t) {
+        return 1 - Math.pow(1 - t, 5);
+      }
+
+      function frame(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / durationMs);
+        const currentRot = startRot + extraSpins * easeOutQuint(t);
+        state.wheelRotationDeg = currentRot;
+        drawWheel28(currentRot);
+
+        const currentSector = Math.floor((((currentRot % 360) + 360) % 360) / sliceDeg);
+        if (currentSector !== lastSector) {
+          lastSector = currentSector;
+          playSoundEffect('wheel_tick', false);
+          state.wheelLetter = getLetterAtPointer(currentRot);
+          document.getElementById('wheelCenterLetter').textContent = state.wheelLetter;
+        }
+
+        if (now - lastBroadcastMs >= 65 || t >= 1) {
+          lastBroadcastMs = now;
+          publishBoardSnapshot();
+        }
+
+        if (t < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          state.isSpinningWheel = false;
+          btn.disabled = false;
+          const chosen = getLetterAtPointer(state.wheelRotationDeg);
+          state.wheelLetter = chosen;
+          document.getElementById('wheelCenterLetter').textContent = chosen;
+          document.getElementById('lettersHint').textContent = `توقفت العتلة على الحرف «${chosen}» — بدأ العدّاد (15 ثانية).`;
+          playSoundEffect('wheel_stop', true);
+
+          state.lettersRemainingSec = 15;
+          document.getElementById('lettersTimer').textContent = fmtClock(state.lettersRemainingSec);
+          publishBoardSnapshot();
+
+          state.lettersTimerInterval = setInterval(() => {
+            state.lettersRemainingSec -= 1;
+            document.getElementById('lettersTimer').textContent = fmtClock(state.lettersRemainingSec);
+            if (state.lettersRemainingSec <= 10 && state.lettersRemainingSec > 0) {
+              playSoundEffect('tick_final_10s', true);
+            }
+            publishBoardSnapshot();
+            if (state.lettersRemainingSec <= 0) {
+              clearInterval(state.lettersTimerInterval);
+              state.lettersTimerInterval = null;
+              playSoundEffect('time_up', true);
+            }
+          }, 1000);
+        }
+      }
+
+      requestAnimationFrame(frame);
+    });
+
+    document.getElementById('lvTeam1Btn').addEventListener('click', () => applySpecialVerdict('team1', true));
+    document.getElementById('lvTeam2Btn').addEventListener('click', () => applySpecialVerdict('team2', true));
+    document.getElementById('lvDrawBtn').addEventListener('click', () => applySpecialVerdict('draw', true));
+    document.getElementById('lvNoneBtn').addEventListener('click', () => applySpecialVerdict('none', true));
+
+    document.getElementById('winnerBtn').addEventListener('click', () => {
+      const [s1, s2] = state.scores;
+      const titleEl = document.getElementById('winnerTitle');
+      const scoresEl = document.getElementById('winnerScoresText');
+
+      if (s1 === s2) {
+        titleEl.textContent = 'تعادل مشرف!';
+        scoresEl.textContent = `${state.team1Name} (${s1}) — ${state.team2Name} (${s2})`;
+        playSoundEffect('neutral_or_miss', true);
+      } else {
+        const winName = s1 > s2 ? state.team1Name : state.team2Name;
+        titleEl.textContent = `الفائز: ${winName}`;
+        scoresEl.textContent = `${state.team1Name}: ${s1} • ${state.team2Name}: ${s2}`;
+        playSoundEffect('winner_fanfare', true);
+      }
+      showScreen('winner');
+    });
+
+    document.getElementById('winnerBackToModesBtn').addEventListener('click', () => showScreen('modes'));
+    document.getElementById('resetMatchBtn').addEventListener('click', () => {
+      state.scores = [0, 0];
+      state.history = [];
+      state.mimeExhausted = false;
+      state.currentMimeCard = null;
+      state.mimeTurnIndex = 0;
+      state.turnTeamIdx = 0;
+      state.lettersActive = false;
+      state.isSpinningWheel = false;
+      state.lifelines = [{ options: false, swap: false }, { options: false, swap: false }];
+      Object.keys(state.spentSec).forEach(k => { state.spentSec[k] = 0; });
+      showScreen('modes');
+    });
+
+    if (boardChannel) {
+      boardChannel.onmessage = (ev) => {
+        if (isBoardViewMode()) renderBoardView(ev.data);
+      };
+    }
+    window.addEventListener('storage', (ev) => {
+      if (isBoardViewMode() && ev.key === BOARD_STORAGE_KEY && ev.newValue) {
+        try { renderBoardView(JSON.parse(ev.newValue)); } catch (_) {}
+      }
+    });
+
     window.addEventListener('DOMContentLoaded', () => {
+      loadUsedSetsFromStorage();
+      drawWheel28(0);
+      drawWheelOnCanvas(boardWheelCanvas, 0);
+      if (isBoardViewMode()) {
+        showScreen('board');
+        try {
+          const saved = JSON.parse(localStorage.getItem(BOARD_STORAGE_KEY) || 'null');
+          if (saved) renderBoardView(saved);
+        } catch (_) {}
+        return;
+      }
+      updateHUD();
       loadQuestionsAuto();
+      loadMimeAuto();
+      loadChallengesAuto();
     });
   </script>
 </body>
