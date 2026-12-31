@@ -250,7 +250,6 @@
 
         <h1 class="text-3xl sm:text-5xl font-black text-gold-300 mb-7">مسابقات السيد</h1>
 
-        <!-- بطاقات الفرق مع الكابتن والمتسابقين والنقاط -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-7">
           <div id="boardT1Card" class="rounded-2xl bg-navy-900/90 border-2 border-slate-700/80 p-6 text-right transition-all">
             <div class="flex items-center justify-between gap-3 mb-3">
@@ -281,7 +280,6 @@
           </div>
         </div>
 
-        <!-- بث العجلة في حروف وأسماء -->
         <div id="boardLettersStage" class="hidden rounded-2xl bg-navy-950/80 border border-amber-400/40 p-6 mb-7">
           <div class="text-sm font-extrabold text-amber-300 mb-3">حروف وأسماء — بث مباشر للعجلة</div>
           <div class="flex flex-col md:flex-row items-center justify-center gap-8">
@@ -297,7 +295,6 @@
           </div>
         </div>
 
-        <!-- فقرة الاحتفال ونجم السهرة على شاشة العرض -->
         <div id="boardWinnerBanner" class="hidden rounded-2xl bg-gradient-to-l from-amber-500/20 via-emerald-500/15 to-amber-500/20 border-2 border-gold-400/60 p-6 mb-7">
           <div class="text-4xl mb-2">🏆✨🎉</div>
           <div id="boardWinnerTitle" class="text-3xl sm:text-4xl font-black text-gold-300 mb-2">الفائز</div>
@@ -307,7 +304,6 @@
           </div>
         </div>
 
-        <!-- عدّاد المسابقة الحالية -->
         <div class="rounded-2xl bg-navy-950/75 border border-amber-400/30 p-6">
           <div id="boardTimerLabel" class="text-sm font-bold text-amber-200 mb-1">عدّاد المسابقة الحالية</div>
           <div id="boardTimer" dir="ltr" class="text-7xl font-black text-gold-300">00:30</div>
@@ -515,6 +511,9 @@
             </button>
             <button id="modesBackToTeamsBtn" type="button" class="px-3.5 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 border border-slate-600/60 text-slate-200 font-bold text-xs sm:text-sm transition">
               إعداد الفرق
+            </button>
+            <button id="exitClearCacheBtn" type="button" class="px-3.5 py-2 rounded-xl bg-rose-700/35 hover:bg-rose-700/55 border border-rose-400/60 text-rose-100 font-bold text-xs sm:text-sm transition">
+              خروج ومسح الكاش
             </button>
           </div>
         </div>
@@ -990,6 +989,36 @@
         localStorage.removeItem(USED_MIME_STORAGE_KEY);
         localStorage.removeItem(USED_CHALLENGES_STORAGE_KEY);
       } catch (_) {}
+    }
+
+    async function exitAndClearSessionCache() {
+      const keysToRemove = [
+        BOARD_STORAGE_KEY,
+        USED_QUESTIONS_STORAGE_KEY,
+        USED_MIME_STORAGE_KEY,
+        USED_CHALLENGES_STORAGE_KEY
+      ];
+      keysToRemove.forEach((k) => {
+        try { localStorage.removeItem(k); } catch (_) {}
+      });
+      try { sessionStorage.clear(); } catch (_) {}
+
+      if (boardChannel) {
+        try {
+          boardChannel.postMessage({ type: 'session_reset', at: Date.now() });
+          boardChannel.close();
+        } catch (_) {}
+      }
+
+      if ('caches' in window) {
+        try {
+          const names = await caches.keys();
+          await Promise.all(names.map((n) => caches.delete(n)));
+        } catch (_) {}
+      }
+
+      const cleanUrl = `${window.location.origin}${window.location.pathname}?v=${Date.now()}`;
+      window.location.replace(cleanUrl);
     }
 
     let audioCtx = null;
@@ -2158,6 +2187,10 @@
       showScreen('modes');
     });
     document.getElementById('modesBackToTeamsBtn').addEventListener('click', () => showScreen('teams'));
+    document.getElementById('exitClearCacheBtn').addEventListener('click', () => {
+      if (!confirm('هل تريد الخروج ومسح الكاش وفض الارتباطات في هذا المتصفح؟')) return;
+      exitAndClearSessionCache();
+    });
     document.getElementById('questionBankBtn').addEventListener('click', () => showScreen('bankCats'));
     document.getElementById('bankHomeBtn').addEventListener('click', () => showScreen('modes'));
     document.getElementById('bankBackToModesBtn').addEventListener('click', () => showScreen('modes'));
@@ -2203,7 +2236,7 @@
 
     document.getElementById('copyBoardLinkBtn').addEventListener('click', async (e) => {
       publishBoardSnapshot();
-      const url = `${window.location.origin}${window.location.pathname}?view=board`;
+      const url = `${window.location.origin}${window.location.pathname}?view=board&v=${Date.now()}`;
       try {
         await navigator.clipboard.writeText(url);
         e.target.textContent = 'تم نسخ الرابط ✓';
@@ -2476,6 +2509,13 @@
 
     if (boardChannel) {
       boardChannel.onmessage = (ev) => {
+        if (ev.data?.type === 'session_reset') {
+          try { localStorage.removeItem(BOARD_STORAGE_KEY); } catch (_) {}
+          if (isBoardViewMode()) {
+            window.location.replace(`${window.location.origin}${window.location.pathname}?view=board&v=${Date.now()}`);
+          }
+          return;
+        }
         if (isBoardViewMode()) renderBoardView(ev.data);
       };
     }
