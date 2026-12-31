@@ -726,23 +726,31 @@
   <!-- نافذة لعبة حروف وأسماء (عجلة 28 قسماً) -->
   <div id="lettersModal" class="hidden fixed inset-0 z-50 bg-navy-950/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card rounded-3xl p-6 sm:p-8 w-full max-w-lg">
-      <div class="flex items-center justify-between gap-2 mb-4">
-        <h3 class="text-xl font-black text-gold-300">حروف وأسماء — عجلة الـ 28 حرفاً</h3>
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <div>
+          <h3 class="text-xl font-black text-gold-300">حروف وأسماء — عجلة الـ 28 حرفاً</h3>
+          <p id="lettersTurnInfo" class="text-xs font-bold text-emerald-300 mt-0.5">الدور الحالي: الفريق الأول • المتبقي: 28 حرفاً</p>
+        </div>
         <button id="closeLettersBtn" type="button" class="px-3 py-1.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-slate-600/60 text-slate-200 font-bold text-sm">إغلاق</button>
       </div>
 
       <div id="lettersTimer" dir="ltr" class="text-center text-5xl font-black text-gold-300 mb-4">00:15</div>
 
-      <div class="flex flex-col items-center gap-4 mb-5">
+      <div class="flex flex-col items-center gap-3 mb-5">
         <div class="wheel-wrap">
           <div class="wheel-pointer"></div>
           <canvas id="wheelCanvas" width="290" height="290" class="wheel-canvas-el w-[290px] h-[290px]"></canvas>
           <div class="wheel-center-badge" id="wheelCenterLetter">أ</div>
         </div>
 
-        <button id="spinLeverBtn" type="button" class="btn-gold px-7 py-3 rounded-full text-navy-950 font-black text-base">
-          تدوير العتلة (5 ثوانٍ)
-        </button>
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <button id="spinLeverBtn" type="button" class="btn-gold px-7 py-3 rounded-full text-navy-950 font-black text-base">
+            تدوير العتلة (5 ثوانٍ)
+          </button>
+          <button id="resetLettersBtn" type="button" class="hidden px-4 py-2.5 rounded-full bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 font-bold text-sm">
+            إعادة تدوير الأحرف
+          </button>
+        </div>
         <p id="lettersHint" class="text-xs sm:text-sm text-slate-300 text-center">
           اضغط على «تدوير العتلة» لتدور 5 ثوانٍ بتباطؤ تدريجي؛ وعند الوقوف يظهر الحرف ويبدأ العدّاد (15 ثانية).
         </p>
@@ -832,6 +840,7 @@
       lightningQueue: [],
       lightningIndex: 0,
       lightningExhausted: false,
+      usedLetters: new Set(),
       mimeCards: [...FALLBACK_MIME_CARDS],
       usedMimeTitles: new Set(),
       mimeExhausted: false,
@@ -914,6 +923,7 @@
       state.usedQuestions.clear();
       state.usedMimeTitles.clear();
       state.usedChallenges.clear();
+      state.usedLetters.clear();
       state.lightningQueue = [];
       state.lightningIndex = 0;
       state.lightningExhausted = false;
@@ -1035,15 +1045,17 @@
       for (let i = 0; i < count; i++) {
         const startAngle = -Math.PI / 2 + i * sliceRad + rotRad;
         const endAngle = startAngle + sliceRad;
+        const letter = ARABIC_LETTERS[i];
+        const isUsed = state.usedLetters.has(letter);
 
         ctx.beginPath();
         ctx.moveTo(cx, cy);
         ctx.arc(cx, cy, radius, startAngle, endAngle);
         ctx.closePath();
-        ctx.fillStyle = i % 2 === 0 ? '#123152' : '#1b4978';
+        ctx.fillStyle = isUsed ? '#1e293b' : (i % 2 === 0 ? '#123152' : '#1b4978');
         ctx.fill();
         ctx.lineWidth = 1.4;
-        ctx.strokeStyle = 'rgba(243, 207, 122, 0.55)';
+        ctx.strokeStyle = isUsed ? 'rgba(148, 163, 184, 0.35)' : 'rgba(243, 207, 122, 0.55)';
         ctx.stroke();
 
         ctx.save();
@@ -1051,9 +1063,9 @@
         ctx.rotate(startAngle + sliceRad / 2);
         ctx.textAlign = 'right';
         ctx.textBaseline = 'middle';
-        ctx.fillStyle = '#fde68a';
+        ctx.fillStyle = isUsed ? '#64748b' : '#fde68a';
         ctx.font = '800 13px Cairo, Tajawal, sans-serif';
-        ctx.fillText(ARABIC_LETTERS[i], radius - 10, 0);
+        ctx.fillText(letter, radius - 10, 0);
         ctx.restore();
       }
     }
@@ -1069,6 +1081,42 @@
       const pointerAngleInWheel = (360 - normalized) % 360;
       const idx = Math.floor(pointerAngleInWheel / sliceDeg) % count;
       return ARABIC_LETTERS[idx];
+    }
+
+    function computeTargetRotationForUnusedLetter(startRot) {
+      const count = ARABIC_LETTERS.length;
+      const sliceDeg = 360 / count;
+      const unusedIndices = [];
+      for (let i = 0; i < count; i++) {
+        if (!state.usedLetters.has(ARABIC_LETTERS[i])) unusedIndices.push(i);
+      }
+      if (!unusedIndices.length) return null;
+
+      const targetIdx = unusedIndices[Math.floor(Math.random() * unusedIndices.length)];
+      const centerAngleInWheel = targetIdx * sliceDeg + sliceDeg / 2;
+      const desiredNormalized = (360 - centerAngleInWheel + 360) % 360;
+      const currentNormalized = ((startRot % 360) + 360) % 360;
+      let deltaMod = (desiredNormalized - currentNormalized + 360) % 360;
+      if (deltaMod < sliceDeg * 0.25) deltaMod += 360;
+      return 6 * 360 + deltaMod;
+    }
+
+    function updateLettersModalUI() {
+      const remaining = Math.max(0, ARABIC_LETTERS.length - state.usedLetters.size);
+      document.getElementById('lettersTurnInfo').textContent =
+        `الدور الحالي: ${currentTeamName()} • المتبقي: ${remaining} من ${ARABIC_LETTERS.length} حرفاً`;
+
+      const spinBtn = document.getElementById('spinLeverBtn');
+      const resetBtn = document.getElementById('resetLettersBtn');
+      if (remaining === 0 && !state.isSpinningWheel) {
+        spinBtn.disabled = true;
+        resetBtn.classList.remove('hidden');
+        document.getElementById('lettersHint').textContent =
+          'انتهت جميع الأحرف الـ 28 في هذه الجولة! اضغط «إعادة تدوير الأحرف» للبدء من جديد أو «إغلاق».';
+      } else {
+        spinBtn.disabled = state.isSpinningWheel;
+        resetBtn.classList.add('hidden');
+      }
     }
 
     const screens = {
@@ -1246,6 +1294,7 @@
         if (el) el.textContent = `${fmtSec(state.spentSec[k])}/${fmtSec(state.limitsSec[k])}`;
       });
 
+      if (state.lettersActive) updateLettersModalUI();
       publishBoardSnapshot();
     }
 
@@ -1915,9 +1964,13 @@
 
       if (isLetters) {
         if (state.lettersTimerInterval) { clearInterval(state.lettersTimerInterval); state.lettersTimerInterval = null; }
-        state.lettersActive = false;
+        state.lettersRemainingSec = 15;
         state.isSpinningWheel = false;
-        lettersModal.classList.add('hidden');
+        state.turnTeamIdx = state.turnTeamIdx === 0 ? 1 : 0;
+        document.getElementById('lettersTimer').textContent = '00:15';
+        updateLettersModalUI();
+        document.getElementById('lettersHint').textContent =
+          `تم إسناد النقاط • الدور الآن لـ «${currentTeamName()}». اضغط «تدوير العتلة» لاختيار حرف جديد.`;
         updateHUD();
         return;
       }
@@ -1957,8 +2010,10 @@
     document.getElementById('specialBackBtn').addEventListener('click', () => showScreen('modes'));
 
     resetUsedQuestionsBtn.addEventListener('click', () => {
-      if (!confirm('هل تريد مسح سجل الأسئلة والتحديات وبطاقات «من غير كلام» المستخدمة وإتاحتها من جديد؟')) return;
+      if (!confirm('هل تريد مسح سجل الأسئلة والتحديات والأحرف وبطاقات «من غير كلام» المستخدمة وإتاحتها من جديد؟')) return;
       clearUsedQuestionsStorage();
+      drawWheel28(state.wheelRotationDeg);
+      drawWheelOnCanvas(boardWheelCanvas, state.wheelRotationDeg);
       updateHUD();
     });
 
@@ -2086,13 +2141,26 @@
       state.lettersActive = true;
       state.isSpinningWheel = false;
       state.lettersRemainingSec = 15;
-      state.wheelLetter = getLetterAtPointer(state.wheelRotationDeg);
       document.getElementById('wheelCenterLetter').textContent = state.wheelLetter;
       document.getElementById('lettersTimer').textContent = '00:15';
-      document.getElementById('lettersHint').textContent =
-        'اضغط على «تدوير العتلة» لتدور 5 ثوانٍ بتباطؤ تدريجي؛ وعند الوقوف يظهر الحرف ويبدأ العدّاد (15 ثانية).';
+      updateLettersModalUI();
+      if (ARABIC_LETTERS.length - state.usedLetters.size > 0) {
+        document.getElementById('lettersHint').textContent =
+          'اضغط على «تدوير العتلة» لتدور 5 ثوانٍ بتباطؤ تدريجي؛ وعند الوقوف يظهر الحرف ويبدأ العدّاد (15 ثانية).';
+      }
       drawWheel28(state.wheelRotationDeg);
       lettersModal.classList.remove('hidden');
+      publishBoardSnapshot();
+    });
+
+    document.getElementById('resetLettersBtn').addEventListener('click', () => {
+      state.usedLetters.clear();
+      state.lettersRemainingSec = 15;
+      document.getElementById('lettersTimer').textContent = '00:15';
+      drawWheel28(state.wheelRotationDeg);
+      drawWheelOnCanvas(boardWheelCanvas, state.wheelRotationDeg);
+      updateLettersModalUI();
+      document.getElementById('lettersHint').textContent = 'تمت إعادة تدوير جميع الأحرف الـ 28 بنجاح.';
       publishBoardSnapshot();
     });
 
@@ -2106,6 +2174,12 @@
 
     document.getElementById('spinLeverBtn').addEventListener('click', () => {
       if (state.isSpinningWheel) return;
+      const totalDelta = computeTargetRotationForUnusedLetter(state.wheelRotationDeg);
+      if (totalDelta === null) {
+        updateLettersModalUI();
+        return;
+      }
+
       state.isSpinningWheel = true;
       state.lettersActive = true;
       if (state.lettersTimerInterval) { clearInterval(state.lettersTimerInterval); state.lettersTimerInterval = null; }
@@ -2119,7 +2193,6 @@
 
       const durationMs = 5000;
       const startRot = state.wheelRotationDeg;
-      const extraSpins = 6 * 360 + Math.floor(Math.random() * 360);
       const startTime = performance.now();
       const sliceDeg = 360 / ARABIC_LETTERS.length;
       let lastSector = Math.floor((((startRot % 360) + 360) % 360) / sliceDeg);
@@ -2132,7 +2205,7 @@
       function frame(now) {
         const elapsed = now - startTime;
         const t = Math.min(1, elapsed / durationMs);
-        const currentRot = startRot + extraSpins * easeOutQuint(t);
+        const currentRot = startRot + totalDelta * easeOutQuint(t);
         state.wheelRotationDeg = currentRot;
         drawWheel28(currentRot);
 
@@ -2153,10 +2226,13 @@
           requestAnimationFrame(frame);
         } else {
           state.isSpinningWheel = false;
-          btn.disabled = false;
           const chosen = getLetterAtPointer(state.wheelRotationDeg);
+          state.usedLetters.add(chosen);
           state.wheelLetter = chosen;
+          drawWheel28(state.wheelRotationDeg);
+          drawWheelOnCanvas(boardWheelCanvas, state.wheelRotationDeg);
           document.getElementById('wheelCenterLetter').textContent = chosen;
+          updateLettersModalUI();
           document.getElementById('lettersHint').textContent = `توقفت العتلة على الحرف «${chosen}» — بدأ العدّاد (15 ثانية).`;
           playSoundEffect('wheel_stop', true);
 
@@ -2213,6 +2289,7 @@
       state.lightningQueue = [];
       state.lightningIndex = 0;
       state.lightningExhausted = false;
+      state.usedLetters.clear();
       state.mimeExhausted = false;
       state.currentMimeCard = null;
       state.mimeTurnIndex = 0;
@@ -2221,6 +2298,8 @@
       state.isSpinningWheel = false;
       state.lifelines = [{ options: false, swap: false }, { options: false, swap: false }];
       Object.keys(state.spentSec).forEach(k => { state.spentSec[k] = 0; });
+      drawWheel28(state.wheelRotationDeg);
+      drawWheelOnCanvas(boardWheelCanvas, state.wheelRotationDeg);
       showScreen('modes');
     });
 
