@@ -1335,10 +1335,15 @@
       } catch (_) {}
     }
 
-    function pickChallengeCard() {
+    function pickChallengeCard(allowResetIfEmpty = false) {
       const unused = state.challenges.filter(c => !state.usedChallenges.has(c));
-      if (!unused.length) state.usedChallenges.clear();
+      if (!unused.length) {
+        if (!allowResetIfEmpty) return null;
+        state.usedChallenges.clear();
+        saveUsedChallengesToStorage();
+      }
       const pool = state.challenges.filter(c => !state.usedChallenges.has(c));
+      if (!pool.length) return null;
       const chosen = fisherYatesShuffle(pool)[0];
       state.usedChallenges.add(chosen);
       saveUsedChallengesToStorage();
@@ -1598,6 +1603,62 @@
       }, 1000);
     }
 
+    function startSpecialCountdown(modeKey, sec) {
+      if (state.specialTimerInterval) clearInterval(state.specialTimerInterval);
+      state.specialTotalSec = sec;
+      state.specialRemainingSec = sec;
+      document.getElementById('specialTimer').textContent = fmtClock(sec);
+      playSoundEffect('round_start', true);
+      publishBoardSnapshot();
+
+      state.specialTimerInterval = setInterval(() => {
+        state.specialRemainingSec -= 1;
+        state.spentSec[modeKey] = (state.spentSec[modeKey] || 0) + 1;
+        document.getElementById('specialTimer').textContent = fmtClock(state.specialRemainingSec);
+        if (state.specialRemainingSec <= 10 && state.specialRemainingSec > 0) {
+          playSoundEffect('tick_final_10s', true);
+        }
+        publishBoardSnapshot();
+        if (state.specialRemainingSec <= 0) {
+          clearInterval(state.specialTimerInterval);
+          state.specialTimerInterval = null;
+          playSoundEffect('time_up', true);
+        }
+      }, 1000);
+    }
+
+    function renderNextChallengeCard() {
+      const nextCard = pickChallengeCard(false);
+      const remaining = Math.max(0, state.challenges.length - state.usedChallenges.size);
+
+      if (!nextCard) {
+        if (state.specialTimerInterval) {
+          clearInterval(state.specialTimerInterval);
+          state.specialTimerInterval = null;
+        }
+        document.getElementById('specialSubtitle').textContent = 'انتهت جميع بطاقات التحديات';
+        document.getElementById('specialBody').innerHTML = `
+          <div class="text-xl font-black text-amber-300 mb-2">انتهت جميع التحديات!</div>
+          <div class="text-sm text-slate-300">اضغط «رجوع» للعودة إلى الواجهة الرئيسية، أو استخدم زر «إعادة تدوير الأسئلة» لإتاحتها من جديد.</div>
+        `;
+        document.getElementById('otherVerdictRow').classList.add('hidden');
+        document.getElementById('otherVerdictRow').classList.remove('grid');
+        updateHUD();
+        return;
+      }
+
+      document.getElementById('specialBadge').textContent = 'ألعاب التحدي';
+      document.getElementById('specialSubtitle').textContent =
+        `بطاقة تحدٍ • الدور الحالي: ${currentTeamName()} • المتبقي: ${remaining}`;
+      document.getElementById('specialBody').innerHTML = nextCard;
+      document.getElementById('specialVerdictPrompt').textContent =
+        'تحكيم الأدمن (3 نقاط للفائز / 3 لكل فريق في التعادل):';
+      document.getElementById('otherVerdictRow').classList.remove('hidden');
+      document.getElementById('otherVerdictRow').classList.add('grid');
+      startSpecialCountdown('challenge', 60);
+      updateHUD();
+    }
+
     function pickQuestion(catKey, diffKey) {
       let pool = state.questions.filter(x => x.cat === catKey && x.diff === diffKey);
       if (!pool.length) pool = state.questions.filter(x => x.cat === catKey);
@@ -1747,47 +1808,25 @@
       otherVerdict.classList.remove('hidden');
       otherVerdict.classList.add('grid');
 
-      let sec = 60;
-      let title = 'ألعاب التحدي';
-      let sub = `بطاقة تحدٍ • الدور الحالي: ${currentTeamName()}`;
-      let body = pickChallengeCard();
-      let prompt = 'تحكيم الأدمن (3 نقاط للفائز / 3 لكل فريق في التعادل):';
-
-      if (modeKey === 'lightning') {
-        sec = 45;
-        title = '⚡ جولة البرق';
-        sub = '3 أسئلة سريعة متتالية';
-        const batch = fisherYatesShuffle(state.questions).slice(0, 3);
-        body = batch.map((b, i) => `<div class="mb-2">${i + 1}. ${b.q} <span class="text-emerald-300 text-sm">(${b.a})</span></div>`).join('');
+      if (modeKey === 'challenge') {
+        showScreen('special');
+        renderNextChallengeCard();
+        return;
       }
+
+      const sec = 45;
+      const title = '⚡ جولة البرق';
+      const sub = '3 أسئلة سريعة متتالية';
+      const batch = fisherYatesShuffle(state.questions).slice(0, 3);
+      const body = batch.map((b, i) => `<div class="mb-2">${i + 1}. ${b.q} <span class="text-emerald-300 text-sm">(${b.a})</span></div>`).join('');
+      const prompt = 'تحكيم الأدمن (3 نقاط للفائز / 3 لكل فريق في التعادل):';
 
       document.getElementById('specialBadge').textContent = title;
       document.getElementById('specialSubtitle').textContent = sub;
       document.getElementById('specialBody').innerHTML = body;
       document.getElementById('specialVerdictPrompt').textContent = prompt;
       showScreen('special');
-
-      if (state.specialTimerInterval) clearInterval(state.specialTimerInterval);
-      state.specialTotalSec = sec;
-      state.specialRemainingSec = sec;
-      document.getElementById('specialTimer').textContent = fmtClock(sec);
-      playSoundEffect('round_start', true);
-      publishBoardSnapshot();
-
-      state.specialTimerInterval = setInterval(() => {
-        state.specialRemainingSec -= 1;
-        state.spentSec[modeKey] = (state.spentSec[modeKey] || 0) + 1;
-        document.getElementById('specialTimer').textContent = fmtClock(state.specialRemainingSec);
-        if (state.specialRemainingSec <= 10 && state.specialRemainingSec > 0) {
-          playSoundEffect('tick_final_10s', true);
-        }
-        publishBoardSnapshot();
-        if (state.specialRemainingSec <= 0) {
-          clearInterval(state.specialTimerInterval);
-          state.specialTimerInterval = null;
-          playSoundEffect('time_up', true);
-        }
-      }, 1000);
+      startSpecialCountdown('lightning', sec);
     }
 
     function applyMimeVerdict(knew) {
@@ -1835,6 +1874,12 @@
         state.isSpinningWheel = false;
         lettersModal.classList.add('hidden');
         updateHUD();
+        return;
+      }
+
+      if (state.specialModeKey === 'challenge') {
+        state.turnTeamIdx = state.turnTeamIdx === 0 ? 1 : 0;
+        renderNextChallengeCard();
         return;
       }
 
