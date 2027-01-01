@@ -926,7 +926,7 @@
 
     function initFirebaseSync() {
       try {
-        if (!window.firebase || !FIREBASE_CONFIG.databaseURL) return;
+        if (!window.firebase || !FIREBASE_CONFIG.databaseURL) { updateSyncBadge('محلي فقط', 'amber'); return; }
         const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
         rtdb = app.database();
         firebaseReady = true;
@@ -2741,6 +2741,17 @@
   const params = new URLSearchParams(window.location.search);
   const isBoard = params.get("view") === "board" || document.body.dataset.view === "board";
   if (!isBoard) return;
+  const hasRoom = /^\d{4}$/.test((params.get("room") || "").trim()) || /^\d{4}$/.test((sessionStorage.getItem("lamma_tv_room_pin") || "").trim());
+  if (!hasRoom) {
+    const pin = (window.prompt("أدخل رمز الغرفة (4 أرقام):") || "").replace(/\D/g, "").slice(0, 4);
+    if (pin.length === 4) {
+      sessionStorage.setItem("lamma_tv_room_pin", pin);
+      const u = new URL(window.location.href);
+      u.searchParams.set("room", pin);
+      window.location.replace(u.toString());
+      return;
+    }
+  }
   document.body.classList.add("board-tv-mode");
   const board = document.querySelector("#boardViewScreen > .glass-card");
   if (board && !board.querySelector(".board-tv-credit")) {
