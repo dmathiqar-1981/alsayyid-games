@@ -217,7 +217,7 @@
       pointer-events: none;
       z-index: 0;
     }
-  </style>
+  <style>body.board-tv-mode{overflow-x:hidden!important;padding-inline:clamp(18px,3vw,44px)!important;box-sizing:border-box!important}body.board-tv-mode .board-tv-credit~.board-tv-credit,body.board-tv-mode [data-tv-credit]~[data-tv-credit],body.board-tv-mode #boardLettersTimerWrap+#boardLettersTimerWrap,body.board-tv-mode .board-timer-duplicate{display:none!important}body.board-tv-mode #boardTeamsGrid,body.board-tv-mode .board-teams-row{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px!important}body.board-tv-mode #boardT1Card,body.board-tv-mode #boardT2Card{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:14px!important;min-width:0!important;overflow:hidden!important}</style>
 <style id="tv-board-safezone">
   body.board-tv-mode {
     min-height: 100dvh;
@@ -2763,5 +2763,5 @@
 })();
 </script>
 
-</body>
+<script>(function(){function d(){if(!document.body||!document.body.classList.contains('board-tv-mode'))return;document.querySelectorAll('.board-tv-credit,[data-tv-credit]').forEach((e,i)=>{if(i>0)e.remove()});const t='جميع الحقوق محفوظة © سيد ضرغام العنبكي 2027';let seen=0;document.querySelectorAll('*').forEach(e=>{if(!e.children.length&&(e.textContent||'').trim()===t){if(seen++>0)(e.closest('footer,div,p')||e).remove()}})}window.addEventListener('DOMContentLoaded',()=>{d();new MutationObserver(d).observe(document.body,{childList:true,subtree:true})})})()</script></body>
 </html>
