@@ -3,11 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مسابقات السيد — تحدي الفرق والمعلومات</title>
+  <title>لمة حبايب — تحدي الفرق والمعلومات</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -243,12 +245,20 @@
           <span id="boardModeBadge" class="text-sm font-black px-4 py-1.5 rounded-full bg-gold-500/20 text-gold-300 border border-gold-400/40">
             في انتظار بداية المسابقة
           </span>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="boardRoomBadge" class="text-sm font-black px-4 py-1.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/40" dir="ltr">
+              PIN: ----
+            </span>
+            <span id="boardSyncBadge" class="text-xs font-extrabold px-3 py-1.5 rounded-full bg-slate-800 text-slate-300 border border-slate-600/60">
+              Firebase: جاري الاتصال
+            </span>
+          </div>
           <span id="boardTurnLabel" class="text-sm font-extrabold text-emerald-300">
             الدور الحالي: الفريق الأول
           </span>
         </div>
 
-        <h1 class="text-3xl sm:text-5xl font-black text-gold-300 mb-7">مسابقات السيد</h1>
+        <h1 class="text-3xl sm:text-5xl font-black text-gold-300 mb-7">لمة حبايب</h1>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-7">
           <div id="boardT1Card" class="rounded-2xl bg-navy-900/90 border-2 border-slate-700/80 p-6 text-right transition-all">
@@ -256,6 +266,7 @@
               <div>
                 <div id="boardT1Name" class="text-2xl font-black text-slate-100">الفريق الأول</div>
                 <div id="boardT1Cap" class="text-xs font-bold text-amber-300 mt-0.5">الكابتن: غير محدد</div>
+                <div id="boardT1Double" class="text-xs font-extrabold text-emerald-300 mt-1">دبل النقاط (2x): متاح</div>
               </div>
               <div id="boardT1Score" class="text-6xl font-black text-gold-300">0</div>
             </div>
@@ -270,6 +281,7 @@
               <div>
                 <div id="boardT2Name" class="text-2xl font-black text-slate-100">الفريق الثاني</div>
                 <div id="boardT2Cap" class="text-xs font-bold text-amber-300 mt-0.5">الكابتن: غير محدد</div>
+                <div id="boardT2Double" class="text-xs font-extrabold text-emerald-300 mt-1">دبل النقاط (2x): متاح</div>
               </div>
               <div id="boardT2Score" class="text-6xl font-black text-gold-300">0</div>
             </div>
@@ -280,8 +292,26 @@
           </div>
         </div>
 
+        <div id="boardBankCatsStage" class="hidden rounded-2xl bg-navy-950/80 border border-sky-400/40 p-6 mb-7">
+          <div class="text-base font-black text-gold-300 mb-4">بنك الأسئلة — اختر التصنيف</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 text-center font-extrabold">
+            <div class="p-3.5 rounded-xl bg-navy-900 border border-sky-400/40 text-sky-100">أسئلة عامة</div>
+            <div class="p-3.5 rounded-xl bg-navy-900 border border-sky-400/40 text-sky-100">أسئلة دينية</div>
+            <div class="p-3.5 rounded-xl bg-navy-900 border border-sky-400/40 text-sky-100">أسئلة فنية</div>
+            <div class="p-3.5 rounded-xl bg-navy-900 border border-sky-400/40 text-sky-100">رياضة</div>
+            <div class="p-3.5 rounded-xl bg-navy-900 border border-sky-400/40 text-sky-100 sm:col-span-2 md:col-span-1">ألغاز</div>
+          </div>
+        </div>
+
+        <!-- حاوية عرض السؤال المباشر على شاشة التلفاز (دون إظهار الإجابة) -->
+        <div id="boardQuestionStage" class="hidden rounded-2xl bg-navy-950/85 border-2 border-gold-400/50 p-6 sm:p-8 mb-7 text-right">
+          <div id="boardQuestionMeta" class="text-sm font-extrabold text-amber-300 mb-2">السؤال الحالي</div>
+          <div id="boardQuestionText" class="text-2xl sm:text-4xl font-black text-slate-50 leading-relaxed"></div>
+          <div id="boardQuestionOptions" class="hidden grid-cols-1 sm:grid-cols-2 gap-3 mt-5"></div>
+        </div>
+
         <div id="boardLettersStage" class="hidden rounded-2xl bg-navy-950/80 border border-amber-400/40 p-6 mb-7">
-          <div class="text-sm font-extrabold text-amber-300 mb-3">حروف وأسماء — بث مباشر للعجلة</div>
+          <div class="text-sm font-extrabold text-amber-300 mb-3">حروف وأسماء — بث مباشر للعجلة (ورقة وقلم: إنسان • حيوان • نبات • جماد • بلد)</div>
           <div class="flex flex-col md:flex-row items-center justify-center gap-8">
             <div class="wheel-wrap">
               <div class="wheel-pointer"></div>
@@ -290,7 +320,7 @@
             </div>
             <div class="text-center md:text-right">
               <div id="boardLettersStatus" class="text-lg font-bold text-emerald-300 mb-2">جاهز للتدوير</div>
-              <div id="boardLettersTimer" dir="ltr" class="text-7xl font-black text-gold-300">00:15</div>
+              <div id="boardLettersTimer" dir="ltr" class="text-7xl font-black text-gold-300">00:30</div>
             </div>
           </div>
         </div>
@@ -319,7 +349,7 @@
         <div class="flex flex-col items-center text-center mb-7">
           <div class="relative mb-4 animate-float">
             <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-gradient-to-br from-emerald-500/15 via-navy-800 to-navy-950 border border-gold-400/40 flex items-center justify-center shadow-2xl shadow-amber-500/10">
-              <svg class="w-16 h-16 sm:w-20 sm:h-20" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="شعار مسابقات السيد">
+              <svg class="w-16 h-16 sm:w-20 sm:h-20" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="شعار لمة حبايب">
                 <defs>
                   <linearGradient id="goldGrad" x1="15" y1="10" x2="85" y2="90" gradientUnits="userSpaceOnUse">
                     <stop offset="0%" stop-color="#fde68a"/>
@@ -342,7 +372,7 @@
           </div>
 
           <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-l from-gold-300 via-gold-400 to-amber-500">
-            مسابقات السيد
+            لمة حبايب
           </h1>
           <p class="text-slate-300/90 text-sm sm:text-base font-semibold mt-1">
             تحدي الفرق والمعلومات العامة
@@ -393,6 +423,12 @@
               </span>
               <span id="challengesCountPill" class="text-xs font-bold px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30">
                 التحديات: 0 تحدٍ
+              </span>
+              <span id="roomPinPill" class="text-xs font-black px-2.5 py-1 rounded-full bg-gold-500/15 text-gold-300 border border-gold-400/40" dir="ltr">
+                الغرفة: ----
+              </span>
+              <span id="firebaseStatusPill" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-600/60">
+                Firebase: جاري الاتصال
               </span>
             </div>
             <p class="text-slate-300/85 text-xs sm:text-sm mt-1">
@@ -490,10 +526,12 @@
             <div class="px-4 py-2 rounded-xl bg-navy-800 border border-slate-600/70 flex items-center gap-2 font-extrabold">
               <span id="hdrTeam1Name">الفريق الأول</span>
               <span id="score1" class="text-gold-300 text-lg">0</span>
+              <span id="doubleStatus1" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">2x متاح</span>
             </div>
             <div class="px-4 py-2 rounded-xl bg-navy-800 border border-slate-600/70 flex items-center gap-2 font-extrabold">
               <span id="hdrTeam2Name">الفريق الثاني</span>
               <span id="score2" class="text-gold-300 text-lg">0</span>
+              <span id="doubleStatus2" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">2x متاح</span>
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -533,22 +571,22 @@
 
           <button class="mode-btn-gold" id="mimeBtn" type="button">
             <span>من غير كلام</span>
-            <span class="text-base font-bold opacity-90" dir="ltr" id="t-mime">0:00/2:00</span>
+            <span class="text-base font-bold opacity-90" dir="ltr">2:00</span>
           </button>
 
           <button class="mode-btn-gold" id="challengeBtn" type="button">
             <span>ألعاب التحدي</span>
-            <span class="text-base font-bold opacity-90" dir="ltr" id="t-challenge">0:00/10:00</span>
+            <span class="text-base font-bold opacity-90" dir="ltr">2:00</span>
           </button>
 
           <button class="mode-btn-gold" id="lightningBtn" type="button">
             <span>⚡ جولة البرق</span>
-            <span class="text-base font-bold opacity-90" dir="ltr" id="t-lightning">0:00/5:00</span>
+            <span class="text-base font-bold opacity-90" dir="ltr">0:15</span>
           </button>
 
           <button class="mode-btn-gold" id="lettersBtn" type="button">
             <span>حروف وأسماء</span>
-            <span class="text-base font-bold opacity-90" dir="ltr">0:15</span>
+            <span class="text-base font-bold opacity-90" dir="ltr">0:30</span>
           </button>
 
           <button class="mode-btn-navy" id="winnerBtn" type="button">
@@ -579,23 +617,18 @@
         <div class="flex flex-col gap-3">
           <button class="mode-btn-navy" data-bank-cat="general" type="button">
             <span>أسئلة عامة</span>
-            <span class="text-base font-bold opacity-90" dir="ltr" id="t-general">0:00/5:00</span>
           </button>
           <button class="mode-btn-navy" data-bank-cat="religious" type="button">
             <span>أسئلة دينية</span>
-            <span class="text-base font-bold opacity-90" dir="ltr" id="t-religious">0:00/5:00</span>
           </button>
           <button class="mode-btn-navy" data-bank-cat="arts" type="button">
             <span>أسئلة فنية</span>
-            <span class="text-base font-bold opacity-90" dir="ltr" id="t-arts">0:00/5:00</span>
           </button>
           <button class="mode-btn-navy" data-bank-cat="sports" type="button">
             <span>رياضة</span>
-            <span class="text-base font-bold opacity-90" dir="ltr" id="t-sports">0:00/5:00</span>
           </button>
           <button class="mode-btn-navy" data-bank-cat="riddles" type="button">
             <span>ألغاز</span>
-            <span class="text-base font-bold opacity-90" dir="ltr" id="t-riddles">0:00/5:00</span>
           </button>
         </div>
       </div>
@@ -621,8 +654,8 @@
 
         <div class="rounded-2xl bg-amber-500/10 border border-amber-400/40 p-4 mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div class="font-black text-amber-300 text-sm sm:text-base">دبل النقاط (2x) قبل السؤال</div>
-            <div class="text-xs text-slate-300">يُفعّل قبل عرض السؤال ويبقى سارياً حتى لو تم تغيير السؤال (الخطأ = 0 بدون خصم).</div>
+            <div class="font-black text-amber-300 text-sm sm:text-base">دبل النقاط (2x) قبل السؤال — مرة واحدة فقط لكل فريق</div>
+            <div id="doubleHintText" class="text-xs text-slate-300">يُفعّل قبل عرض السؤال ويبقى سارياً حتى لو تم تغيير السؤال (الخطأ = 0 بدون خصم).</div>
           </div>
           <button id="toggleDoubleBtn" type="button" class="px-4 py-2 rounded-xl bg-navy-800 border border-amber-400/60 text-amber-300 font-black text-sm">
             تفعيل الدبل
@@ -720,13 +753,21 @@
               المتسابق التالي
             </button>
           </div>
+          <div id="challengeControlsRow" class="hidden flex-wrap justify-center gap-2.5 mt-3">
+            <button id="startChallengeTimerBtn" type="button" class="btn-gold px-6 py-2.5 rounded-xl text-navy-950 font-black text-sm whitespace-nowrap">
+              بدء التوقيت (120 ثانية)
+            </button>
+            <button id="nextChallengeCardBtn" type="button" class="px-5 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-sky-400/50 text-sky-200 font-bold text-sm whitespace-nowrap">
+              تحدي جديد
+            </button>
+          </div>
         </div>
 
         <div id="specialBody" class="rounded-2xl bg-navy-900/80 border border-slate-700/70 p-5 mb-5 text-lg font-bold text-slate-100"></div>
 
         <div class="rounded-2xl bg-navy-900/80 border border-slate-700/80 p-4">
           <p id="specialVerdictPrompt" class="text-xs sm:text-sm font-bold text-slate-200 mb-3 text-center">
-            تحكيم الأدمن (3 نقاط للفائز / 3 لكل فريق في التعادل):
+            تحكيم الأدمن:
           </p>
 
           <div id="mimeVerdictRow" class="hidden grid-cols-2 gap-3">
@@ -735,10 +776,10 @@
           </div>
 
           <div id="otherVerdictRow" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <button id="svTeam1Btn" type="button" class="py-2.5 px-3 rounded-xl bg-blue-700 hover:bg-blue-600 text-white font-bold text-xs sm:text-sm whitespace-nowrap">الفريق الأول (+3)</button>
-            <button id="svTeam2Btn" type="button" class="py-2.5 px-3 rounded-xl bg-teal-700 hover:bg-teal-600 text-white font-bold text-xs sm:text-sm whitespace-nowrap">الفريق الثاني (+3)</button>
-            <button id="svDrawBtn" type="button" class="py-2.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs sm:text-sm whitespace-nowrap">تعادل (+3)</button>
-            <button id="svNoneBtn" type="button" class="py-2.5 px-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs sm:text-sm whitespace-nowrap">لا إجابة (0)</button>
+            <button id="svTeam1Btn" type="button" class="py-2.5 px-3 rounded-xl bg-blue-700 hover:bg-blue-600 text-white font-bold text-xs sm:text-sm whitespace-nowrap">الفريق الأول (+5)</button>
+            <button id="svTeam2Btn" type="button" class="py-2.5 px-3 rounded-xl bg-teal-700 hover:bg-teal-600 text-white font-bold text-xs sm:text-sm whitespace-nowrap">الفريق الثاني (+5)</button>
+            <button id="svDrawBtn" type="button" class="py-2.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs sm:text-sm whitespace-nowrap">كلاهما (+5)</button>
+            <button id="svNoneBtn" type="button" class="py-2.5 px-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs sm:text-sm whitespace-nowrap">لم تُنفذ (0)</button>
           </div>
         </div>
       </div>
@@ -754,7 +795,7 @@
         <div class="confetti-piece" style="right:86%; background:#fde68a; animation-delay:0.6s;"></div>
 
         <div class="text-5xl mb-3">🏆✨🎉</div>
-        <div class="text-sm font-bold text-amber-300 mb-2">ختام المسابقة</div>
+        <div class="text-sm font-bold text-amber-300 mb-2">ختام لمة حبايب</div>
         <h2 id="winnerTitle" class="text-3xl sm:text-5xl font-black text-gold-300 mb-3">الفائز</h2>
         <p id="winnerScoresText" class="text-lg sm:text-xl font-bold text-slate-200 mb-4"></p>
         <div id="winnerStarPlayerCard" class="rounded-2xl bg-emerald-950/60 border border-emerald-400/50 px-5 py-3.5 mb-7 inline-block">
@@ -781,12 +822,12 @@
       <div class="flex items-center justify-between gap-2 mb-2">
         <div>
           <h3 class="text-xl font-black text-gold-300">حروف وأسماء — عجلة الـ 28 حرفاً</h3>
-          <p id="lettersTurnInfo" class="text-xs font-bold text-emerald-300 mt-0.5">الدور الحالي: الفريق الأول • المتبقي: 28 حرفاً</p>
+          <p id="lettersTurnInfo" class="text-xs font-bold text-emerald-300 mt-0.5">ورقة وقلم: إنسان • حيوان • نبات • جماد • بلد</p>
         </div>
         <button id="closeLettersBtn" type="button" class="px-3 py-1.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-slate-600/60 text-slate-200 font-bold text-sm">إغلاق</button>
       </div>
 
-      <div id="lettersTimer" dir="ltr" class="text-center text-5xl font-black text-gold-300 mb-4">00:15</div>
+      <div id="lettersTimer" dir="ltr" class="text-center text-5xl font-black text-gold-300 mb-4">00:30</div>
 
       <div class="flex flex-col items-center gap-3 mb-5">
         <div class="wheel-wrap">
@@ -804,16 +845,15 @@
           </button>
         </div>
         <p id="lettersHint" class="text-xs sm:text-sm text-slate-300 text-center">
-          اضغط على «تدوير العتلة» لتدور 5 ثوانٍ بتباطؤ تدريجي؛ وعند الوقوف يظهر الحرف ويبدأ العدّاد (15 ثانية).
+          اضغط على «تدوير العتلة» لاختيار حرف دون تكرار؛ وعند الوقوف يبدأ العدّاد (30 ثانية).
         </p>
       </div>
 
       <div class="rounded-2xl bg-navy-900/80 border border-slate-700/80 p-3.5">
-        <p class="text-xs font-bold text-slate-200 mb-2 text-center">إسناد نتيجة الجولة:</p>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          <button id="lvTeam1Btn" type="button" class="py-2 px-2 rounded-xl bg-blue-700 hover:bg-blue-600 text-white font-bold text-xs whitespace-nowrap">الفريق الأول (+3)</button>
-          <button id="lvTeam2Btn" type="button" class="py-2 px-2 rounded-xl bg-teal-700 hover:bg-teal-600 text-white font-bold text-xs whitespace-nowrap">الفريق الثاني (+3)</button>
-          <button id="lvDrawBtn" type="button" class="py-2 px-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs whitespace-nowrap">تعادل (+3)</button>
+        <p class="text-xs font-bold text-slate-200 mb-2 text-center">إسناد نتيجة الجولة (الأسرع = نقطة واحدة):</p>
+        <div class="grid grid-cols-3 gap-2">
+          <button id="lvTeam1Btn" type="button" class="py-2 px-2 rounded-xl bg-blue-700 hover:bg-blue-600 text-white font-bold text-xs whitespace-nowrap">الفريق الأول (+1)</button>
+          <button id="lvTeam2Btn" type="button" class="py-2 px-2 rounded-xl bg-teal-700 hover:bg-teal-600 text-white font-bold text-xs whitespace-nowrap">الفريق الثاني (+1)</button>
           <button id="lvNoneBtn" type="button" class="py-2 px-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs whitespace-nowrap">لا إجابة (0)</button>
         </div>
       </div>
@@ -822,29 +862,62 @@
 
   <footer class="relative z-10 w-full py-4 px-4 text-center border-t border-slate-800/70 bg-navy-950/40 backdrop-blur-sm">
     <p class="text-xs sm:text-sm font-bold text-slate-400 tracking-wide">
-      فكرة وبرمجة سيد ضرغام العنبكي 2026 (c)
+      جميع الحقوق محفوظة © سيد ضرغام العنبكي 2027
     </p>
   </footer>
 
   <script>
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCcbAPnjJsdZwyt8gMT9XKUxQcqt94m4Us",
+      authDomain: "lamma-habayeb.firebaseapp.com",
+      databaseURL: "https://lamma-habayeb-default-rtdb.firebaseio.com",
+      projectId: "lamma-habayeb",
+      storageBucket: "lamma-habayeb.firebasestorage.app",
+      messagingSenderId: "269431206615",
+      appId: "1:269431206615:web:e4b330652e3aa4cace3692"
+    };
+
+    let rtdb = null;
+    let firebaseReady = false;
+    let boardRefUnsubscribe = null;
+
+    function initFirebaseSync() {
+      try {
+        if (!window.firebase || !FIREBASE_CONFIG.databaseURL) return;
+        const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
+        rtdb = app.database();
+        firebaseReady = true;
+        updateSyncBadge('Firebase: متصل', 'emerald');
+      } catch (_) {
+        firebaseReady = false;
+        rtdb = null;
+        updateSyncBadge('محلي فقط', 'amber');
+      }
+    }
+
+    function updateSyncBadge(text, tone = 'slate') {
+      const clsMap = {
+        emerald: 'text-xs font-extrabold px-3 py-1.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40',
+        amber: 'text-xs font-extrabold px-3 py-1.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/40',
+        slate: 'text-xs font-extrabold px-3 py-1.5 rounded-full bg-slate-800 text-slate-300 border border-slate-600/60'
+      };
+      const boardBadge = document.getElementById('boardSyncBadge');
+      const pillBadge = document.getElementById('firebaseStatusPill');
+      if (boardBadge) { boardBadge.textContent = text; boardBadge.className = clsMap[tone] || clsMap.slate; }
+      if (pillBadge) { pillBadge.textContent = text; pillBadge.className = clsMap[tone] || clsMap.slate; }
+    }
+
+    function getRoomSyncRef(roomPin) {
+      if (!firebaseReady || !rtdb) return null;
+      return rtdb.ref(`lamma_rooms/${roomPin}/sync`);
+    }
+
     const ARABIC_LETTERS = [
       'أ','ب','ت','ث','ج','ح','خ','د','ذ','ر','ز','س','ش','ص','ض','ط','ظ','ع','غ','ف','ق','ك','ل','م','ن','هـ','و','ي'
     ];
 
-    const CATEGORY_MAP = {
-      '1': 'general',
-      '2': 'religious',
-      '3': 'arts',
-      '4': 'sports',
-      '5': 'riddles'
-    };
-
-    const DIFF_MAP = {
-      '1': 'easy',
-      '2': 'medium',
-      '3': 'hard'
-    };
-
+    const CATEGORY_MAP = { '1': 'general', '2': 'religious', '3': 'arts', '4': 'sports', '5': 'riddles' };
+    const DIFF_MAP = { '1': 'easy', '2': 'medium', '3': 'hard' };
     const CATEGORY_TITLES = {
       general: 'أسئلة عامة',
       religious: 'أسئلة دينية',
@@ -879,20 +952,41 @@
       'تحدي التوازن: الوقوف على قدم واحدة مع إبقاء كتاب فوق الرأس لأطول وقت.'
     ];
 
-    const BOARD_CHANNEL = 'alsayyid_board_channel';
-    const BOARD_STORAGE_KEY = 'alsayyid_board_state';
-    const USED_QUESTIONS_STORAGE_KEY = 'alsayyid_used_questions_v1';
-    const USED_MIME_STORAGE_KEY = 'alsayyid_used_mime_v1';
-    const USED_CHALLENGES_STORAGE_KEY = 'alsayyid_used_challenges_v1';
+    const BOARD_CHANNEL = 'lamma_habayeb_board_channel';
+    const BOARD_STORAGE_KEY = 'lamma_habayeb_board_state';
+    const USED_QUESTIONS_STORAGE_KEY = 'lamma_habayeb_used_questions_v1';
+    const USED_MIME_STORAGE_KEY = 'lamma_habayeb_used_mime_v1';
+    const USED_CHALLENGES_STORAGE_KEY = 'lamma_habayeb_used_challenges_v1';
+    const ROOM_PIN_STORAGE_KEY = 'lamma_habayeb_room_pin_v1';
     const boardChannel = ('BroadcastChannel' in window) ? new BroadcastChannel(BOARD_CHANNEL) : null;
 
+    function generateRoomPin4() {
+      return String(Math.floor(1000 + Math.random() * 9000));
+    }
+
+    function getOrCreateRoomPin() {
+      const fromUrl = new URLSearchParams(window.location.search).get('room');
+      if (fromUrl && /^\d{4}$/.test(fromUrl)) return fromUrl;
+      try {
+        const saved = localStorage.getItem(ROOM_PIN_STORAGE_KEY);
+        if (saved && /^\d{4}$/.test(saved)) return saved;
+        const fresh = generateRoomPin4();
+        localStorage.setItem(ROOM_PIN_STORAGE_KEY, fresh);
+        return fresh;
+      } catch (_) {
+        return generateRoomPin4();
+      }
+    }
+
     const state = {
+      roomPin: getOrCreateRoomPin(),
       screenKey: 'welcome',
       questions: [],
       usedQuestions: new Set(),
       lightningQueue: [],
       lightningIndex: 0,
       lightningExhausted: false,
+      currentLightningQuestion: null,
       usedLetters: new Set(),
       mimeCards: [...FALLBACK_MIME_CARDS],
       usedMimeTitles: new Set(),
@@ -901,6 +995,7 @@
       mimeTurnIndex: 0,
       challenges: [...FALLBACK_CHALLENGES],
       usedChallenges: new Set(),
+      currentChallengeCard: null,
       team1Name: 'الفريق الأول',
       team2Name: 'الفريق الثاني',
       captain1: '',
@@ -908,6 +1003,7 @@
       team1Members: [],
       team2Members: [],
       scores: [0, 0],
+      doubleUsed: [false, false],
       history: [],
       playerPoints: {},
       turnTeamIdx: 0,
@@ -915,6 +1011,8 @@
       soundSeq: 0,
       lastSoundEvent: null,
       lastPlayedBoardSeq: 0,
+      resetSeq: 0,
+      lastHandledResetSeq: 0,
       adminAnswerVisible: true,
       lifelines: [
         { options: false, swap: false },
@@ -924,23 +1022,16 @@
       selectedDiff: 'easy',
       doubleActive: false,
       currentBankQuestion: null,
+      currentBankOptions: [],
       specialModeKey: 'mime',
       winnerInfo: null,
-      spentSec: {
-        general: 0, religious: 0, arts: 0, sports: 0, riddles: 0,
-        mime: 0, challenge: 0, lightning: 0
-      },
-      limitsSec: {
-        general: 300, religious: 300, arts: 300, sports: 300, riddles: 300,
-        mime: 120, challenge: 600, lightning: 300
-      },
       bankTimerInterval: null,
       bankRemainingSec: 30,
       specialTimerInterval: null,
       specialRemainingSec: 120,
       specialTotalSec: 120,
       lettersTimerInterval: null,
-      lettersRemainingSec: 15,
+      lettersRemainingSec: 30,
       lettersActive: false,
       wheelRotationDeg: 0,
       wheelLetter: 'أ',
@@ -965,11 +1056,9 @@
     function saveUsedQuestionsToStorage() {
       try { localStorage.setItem(USED_QUESTIONS_STORAGE_KEY, JSON.stringify([...state.usedQuestions])); } catch (_) {}
     }
-
     function saveUsedMimeToStorage() {
       try { localStorage.setItem(USED_MIME_STORAGE_KEY, JSON.stringify([...state.usedMimeTitles])); } catch (_) {}
     }
-
     function saveUsedChallengesToStorage() {
       try { localStorage.setItem(USED_CHALLENGES_STORAGE_KEY, JSON.stringify([...state.usedChallenges])); } catch (_) {}
     }
@@ -982,8 +1071,10 @@
       state.lightningQueue = [];
       state.lightningIndex = 0;
       state.lightningExhausted = false;
+      state.currentLightningQuestion = null;
       state.mimeExhausted = false;
       state.currentMimeCard = null;
+      state.currentChallengeCard = null;
       try {
         localStorage.removeItem(USED_QUESTIONS_STORAGE_KEY);
         localStorage.removeItem(USED_MIME_STORAGE_KEY);
@@ -992,11 +1083,26 @@
     }
 
     async function exitAndClearSessionCache() {
+      const resetSeq = Date.now();
+      state.resetSeq = resetSeq;
+      const roomRef = getRoomSyncRef(state.roomPin);
+      if (roomRef) {
+        try {
+          await roomRef.set({
+            type: 'session_reset',
+            roomPin: state.roomPin,
+            resetSeq,
+            updatedAt: resetSeq
+          });
+        } catch (_) {}
+      }
+
       const keysToRemove = [
         BOARD_STORAGE_KEY,
         USED_QUESTIONS_STORAGE_KEY,
         USED_MIME_STORAGE_KEY,
-        USED_CHALLENGES_STORAGE_KEY
+        USED_CHALLENGES_STORAGE_KEY,
+        ROOM_PIN_STORAGE_KEY
       ];
       keysToRemove.forEach((k) => {
         try { localStorage.removeItem(k); } catch (_) {}
@@ -1005,7 +1111,7 @@
 
       if (boardChannel) {
         try {
-          boardChannel.postMessage({ type: 'session_reset', at: Date.now() });
+          boardChannel.postMessage({ type: 'session_reset', roomPin: state.roomPin, resetSeq, at: resetSeq });
           boardChannel.close();
         } catch (_) {}
       }
@@ -1028,9 +1134,7 @@
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === 'suspended') audioCtx.resume();
         return audioCtx;
-      } catch (_) {
-        return null;
-      }
+      } catch (_) { return null; }
     }
 
     function playTone(freq, durationSec, type = 'sine', gainVal = 0.09, delaySec = 0) {
@@ -1055,16 +1159,12 @@
     function playSoundEffect(eventName, broadcast = false) {
       if (!state.soundEnabled) return;
       switch (eventName) {
-        case 'tick_final_10s':
-          playTone(880, 0.11, 'sine', 0.08);
-          break;
+        case 'tick_final_10s': playTone(880, 0.11, 'sine', 0.08); break;
         case 'time_up':
           playTone(520, 0.18, 'sawtooth', 0.08, 0);
           playTone(390, 0.34, 'sawtooth', 0.08, 0.18);
           break;
-        case 'wheel_tick':
-          playTone(1150, 0.045, 'triangle', 0.09);
-          break;
+        case 'wheel_tick': playTone(1150, 0.045, 'triangle', 0.09); break;
         case 'wheel_stop':
           playTone(660, 0.12, 'triangle', 0.1, 0);
           playTone(990, 0.22, 'triangle', 0.1, 0.11);
@@ -1156,17 +1256,14 @@
       }
     }
 
-    function drawWheel28(rotationDeg = 0) {
-      drawWheelOnCanvas(wheelCanvas, rotationDeg);
-    }
+    function drawWheel28(rotationDeg = 0) { drawWheelOnCanvas(wheelCanvas, rotationDeg); }
 
     function getLetterAtPointer(rotationDeg) {
       const count = ARABIC_LETTERS.length;
       const sliceDeg = 360 / count;
       const normalized = ((rotationDeg % 360) + 360) % 360;
       const pointerAngleInWheel = (360 - normalized) % 360;
-      const idx = Math.floor(pointerAngleInWheel / sliceDeg) % count;
-      return ARABIC_LETTERS[idx];
+      return ARABIC_LETTERS[Math.floor(pointerAngleInWheel / sliceDeg) % count];
     }
 
     function computeTargetRotationForUnusedLetter(startRot) {
@@ -1190,7 +1287,7 @@
     function updateLettersModalUI() {
       const remaining = Math.max(0, ARABIC_LETTERS.length - state.usedLetters.size);
       document.getElementById('lettersTurnInfo').textContent =
-        `الدور الحالي: ${currentTeamName()} • المتبقي: ${remaining} من ${ARABIC_LETTERS.length} حرفاً`;
+        `ورقة وقلم: إنسان • حيوان • نبات • جماد • بلد • المتبقي: ${remaining} حرفاً`;
 
       const spinBtn = document.getElementById('spinLeverBtn');
       const resetBtn = document.getElementById('resetLettersBtn');
@@ -1244,6 +1341,7 @@
       if (state.specialTimerInterval) return state.specialRemainingSec;
       if (state.lettersTimerInterval) return state.lettersRemainingSec;
       if (state.screenKey === 'special' && state.specialModeKey === 'mime') return state.specialRemainingSec;
+      if (state.screenKey === 'special' && state.specialModeKey === 'challenge') return state.specialRemainingSec;
       return state.bankRemainingSec;
     }
 
@@ -1251,13 +1349,13 @@
       if (state.lettersActive) return 'حروف وأسماء';
       if (state.screenKey === 'bankQuiz') return `${CATEGORY_TITLES[state.selectedCat]} • ${DIFF_LABELS[state.selectedDiff]}`;
       if (state.screenKey === 'diff') return `بنك الأسئلة — ${CATEGORY_TITLES[state.selectedCat]}`;
-      if (state.screenKey === 'bankCats') return 'بنك الأسئلة';
+      if (state.screenKey === 'bankCats') return 'بنك الأسئلة — اختر التصنيف';
       if (state.screenKey === 'special') {
         if (state.specialModeKey === 'mime') return 'من غير كلام';
-        if (state.specialModeKey === 'challenge') return 'ألعاب التحدي';
+        if (state.specialModeKey === 'challenge') return 'ألعاب التحدي (جماعي)';
         return '⚡ جولة البرق';
       }
-      if (state.screenKey === 'winner') return 'ختام المسابقة والاحتفال';
+      if (state.screenKey === 'winner') return 'ختام لمة حبايب والاحتفال';
       if (state.screenKey === 'teams') return 'بناء الفرق';
       if (state.screenKey === 'modes') return 'لوحة التصنيفات والألعاب';
       return 'في انتظار بداية المسابقة';
@@ -1267,14 +1365,9 @@
       let bestName = '';
       let bestPts = 0;
       for (const [name, pts] of Object.entries(state.playerPoints)) {
-        if (pts > bestPts) {
-          bestPts = pts;
-          bestName = name;
-        }
+        if (pts > bestPts) { bestPts = pts; bestName = name; }
       }
-      if (bestName && bestPts > 0) {
-        return { name: bestName, points: bestPts, isFallback: false };
-      }
+      if (bestName && bestPts > 0) return { name: bestName, points: bestPts, isFallback: false };
       const cap = state.scores[0] >= state.scores[1]
         ? (state.captain1 || state.team1Members[0] || state.team1Name)
         : (state.captain2 || state.team2Members[0] || state.team2Name);
@@ -1291,18 +1384,47 @@
       state.playerPoints[candidate] = (state.playerPoints[candidate] || 0) + pts;
     }
 
-    function fmtSec(sec) {
-      const s = Math.max(0, Math.floor(sec));
-      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-    }
-
     function fmtClock(sec) {
       const s = Math.max(0, Math.floor(sec));
       return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
     }
 
+    function buildBoardQuestionPayload() {
+      if (state.screenKey === 'bankQuiz' && state.currentBankQuestion) {
+        const basePts = DIFF_POINTS[state.selectedDiff] || 2;
+        const finalPts = state.doubleActive ? basePts * 2 : basePts;
+        return {
+          visible: true,
+          meta: `${CATEGORY_TITLES[state.selectedCat]} • ${DIFF_LABELS[state.selectedDiff]} • ${state.doubleActive ? `دبل 2x (${finalPts} نقاط)` : `${finalPts} نقاط`}`,
+          text: state.currentBankQuestion.q,
+          options: Array.isArray(state.currentBankOptions) ? state.currentBankOptions : []
+        };
+      }
+      if (state.screenKey === 'special' && state.specialModeKey === 'challenge' && state.currentChallengeCard) {
+        return {
+          visible: true,
+          meta: 'ألعاب التحدي (مشاركة جماعية لكلا الفريقين)',
+          text: state.currentChallengeCard,
+          options: []
+        };
+      }
+      if (state.screenKey === 'special' && state.specialModeKey === 'lightning' && state.currentLightningQuestion) {
+        return {
+          visible: true,
+          meta: '⚡ جولة البرق (الأسرع = نقطة واحدة)',
+          text: state.currentLightningQuestion.q,
+          options: []
+        };
+      }
+      return { visible: false, meta: '', text: '', options: [] };
+    }
+
     function publishBoardSnapshot() {
       const payload = {
+        type: 'board_snapshot',
+        roomPin: state.roomPin,
+        updatedAt: Date.now(),
+        resetSeq: state.resetSeq,
         screenKey: state.screenKey,
         modeLabel: currentModeLabel(),
         team1Name: state.team1Name,
@@ -1311,11 +1433,13 @@
         captain2: state.captain2,
         team1Members: state.team1Members,
         team2Members: state.team2Members,
+        doubleUsed: state.doubleUsed,
         usedLetters: [...state.usedLetters],
         scores: state.scores,
         turnTeamIdx: state.turnTeamIdx,
         turnTeamName: state.turnTeamIdx === 0 ? state.team1Name : state.team2Name,
         timerSec: activeTimerSeconds(),
+        boardQuestion: buildBoardQuestionPayload(),
         lettersActive: state.lettersActive,
         isSpinningWheel: state.isSpinningWheel,
         wheelRotationDeg: state.wheelRotationDeg,
@@ -1328,24 +1452,43 @@
       };
       try { localStorage.setItem(BOARD_STORAGE_KEY, JSON.stringify(payload)); } catch (_) {}
       if (boardChannel) boardChannel.postMessage(payload);
+
+      const roomRef = getRoomSyncRef(state.roomPin);
+      if (roomRef && !isBoardViewMode()) {
+        roomRef.set(payload).then(() => {
+          updateSyncBadge('Firebase: متصل', 'emerald');
+        }).catch(() => {
+          updateSyncBadge('محلي فقط', 'amber');
+        });
+      }
     }
 
     function renderBoardView(payload) {
       if (!payload) return;
-      if (Array.isArray(payload.usedLetters)) {
-        state.usedLetters = new Set(payload.usedLetters);
+      if (payload.type === 'session_reset' && payload.resetSeq && payload.resetSeq > state.lastHandledResetSeq) {
+        state.lastHandledResetSeq = payload.resetSeq;
+        try { localStorage.removeItem(BOARD_STORAGE_KEY); } catch (_) {}
+        if (isBoardViewMode()) {
+          window.location.replace(`${window.location.origin}${window.location.pathname}?view=board&v=${Date.now()}`);
+        }
+        return;
       }
+
+      if (Array.isArray(payload.usedLetters)) state.usedLetters = new Set(payload.usedLetters);
 
       const t1Name = payload.team1Name || 'الفريق الأول';
       const t2Name = payload.team2Name || 'الفريق الثاني';
       const s1 = payload.scores?.[0] ?? 0;
       const s2 = payload.scores?.[1] ?? 0;
 
+      document.getElementById('boardRoomBadge').textContent = `PIN: ${payload.roomPin || state.roomPin || '----'}`;
       document.getElementById('boardModeBadge').textContent = payload.modeLabel || 'المسابقة';
       document.getElementById('boardT1Name').textContent = t1Name;
       document.getElementById('boardT2Name').textContent = t2Name;
       document.getElementById('boardT1Cap').textContent = `الكابتن: ${payload.captain1 || 'غير محدد'}`;
       document.getElementById('boardT2Cap').textContent = `الكابتن: ${payload.captain2 || 'غير محدد'}`;
+      document.getElementById('boardT1Double').textContent = payload.doubleUsed?.[0] ? 'دبل النقاط (2x): مستخدم' : 'دبل النقاط (2x): متاح';
+      document.getElementById('boardT2Double').textContent = payload.doubleUsed?.[1] ? 'دبل النقاط (2x): مستخدم' : 'دبل النقاط (2x): متاح';
       document.getElementById('boardT1Members').textContent =
         (payload.team1Members && payload.team1Members.length) ? payload.team1Members.join(' • ') : 'لم يتم توزيع المتسابقين بعد';
       document.getElementById('boardT2Members').textContent =
@@ -1357,18 +1500,37 @@
       document.getElementById('boardTimerLabel').textContent = `عدّاد: ${payload.modeLabel || 'المسابقة الحالية'}`;
       document.getElementById('boardTimer').textContent = fmtClock(payload.timerSec ?? 30);
 
-      const t1Card = document.getElementById('boardT1Card');
-      const t2Card = document.getElementById('boardT2Card');
-      t1Card.classList.toggle('border-gold-400', payload.turnTeamIdx === 0);
-      t2Card.classList.toggle('border-gold-400', payload.turnTeamIdx === 1);
+      document.getElementById('boardT1Card').classList.toggle('border-gold-400', payload.turnTeamIdx === 0);
+      document.getElementById('boardT2Card').classList.toggle('border-gold-400', payload.turnTeamIdx === 1);
+
+      document.getElementById('boardBankCatsStage').classList.toggle('hidden', payload.screenKey !== 'bankCats');
+
+      const qStage = document.getElementById('boardQuestionStage');
+      const bq = payload.boardQuestion;
+      if (bq && bq.visible && bq.text) {
+        qStage.classList.remove('hidden');
+        document.getElementById('boardQuestionMeta').textContent = bq.meta || 'السؤال الحالي';
+        document.getElementById('boardQuestionText').textContent = bq.text;
+        const optBox = document.getElementById('boardQuestionOptions');
+        if (Array.isArray(bq.options) && bq.options.length > 0) {
+          optBox.innerHTML = bq.options.map(o => `<div class="p-3.5 rounded-xl bg-navy-900 border border-gold-400/40 font-extrabold text-base sm:text-xl text-slate-100">${o}</div>`).join('');
+          optBox.classList.remove('hidden');
+          optBox.classList.add('grid');
+        } else {
+          optBox.innerHTML = '';
+          optBox.classList.add('hidden');
+          optBox.classList.remove('grid');
+        }
+      } else {
+        qStage.classList.add('hidden');
+      }
 
       const stage = document.getElementById('boardLettersStage');
       if (payload.lettersActive) {
         stage.classList.remove('hidden');
-        const rot = Number(payload.wheelRotationDeg || 0);
-        drawWheelOnCanvas(boardWheelCanvas, rot);
+        drawWheelOnCanvas(boardWheelCanvas, Number(payload.wheelRotationDeg || 0));
         document.getElementById('boardWheelLetter').textContent = payload.wheelLetter || 'أ';
-        document.getElementById('boardLettersTimer').textContent = fmtClock(payload.lettersTimerSec ?? 15);
+        document.getElementById('boardLettersTimer').textContent = fmtClock(payload.lettersTimerSec ?? 30);
         document.getElementById('boardLettersStatus').textContent = payload.isSpinningWheel
           ? 'العتلة تدور الآن...'
           : `الحرف المختار: «${payload.wheelLetter || 'أ'}»`;
@@ -1397,6 +1559,27 @@
         state.lastPlayedBoardSeq = payload.soundSeq;
         playSoundEffect(payload.lastSoundEvent, false);
       }
+    }
+
+    function subscribeBoardFirebaseListener() {
+      if (!isBoardViewMode() || !firebaseReady || !rtdb) return;
+      if (boardRefUnsubscribe) {
+        try { boardRefUnsubscribe(); } catch (_) {}
+        boardRefUnsubscribe = null;
+      }
+      const roomRef = getRoomSyncRef(state.roomPin);
+      if (!roomRef) return;
+
+      const onVal = (snap) => {
+        updateSyncBadge('Firebase: متصل', 'emerald');
+        const val = snap.val();
+        if (val) {
+          try { localStorage.setItem(BOARD_STORAGE_KEY, JSON.stringify(val)); } catch (_) {}
+          renderBoardView(val);
+        }
+      };
+      roomRef.on('value', onVal, () => updateSyncBadge('محلي فقط', 'amber'));
+      boardRefUnsubscribe = () => roomRef.off('value', onVal);
     }
 
     function stopAllTimers() {
@@ -1444,11 +1627,32 @@
       btn.textContent = isUsed ? `${baseLabel} (مستخدمة)` : baseLabel;
     }
 
+    function syncDoubleButtonUI() {
+      const btn = document.getElementById('toggleDoubleBtn');
+      const hint = document.getElementById('doubleHintText');
+      const used = !!state.doubleUsed[state.turnTeamIdx];
+      if (used) {
+        state.doubleActive = false;
+        btn.disabled = true;
+        btn.classList.add('lifeline-used');
+        btn.textContent = 'مستخدم (2x)';
+        hint.textContent = `استهلك ${currentTeamName()} دبل النقاط (2x) مسبقاً في هذه المسابقة.`;
+      } else {
+        btn.disabled = false;
+        btn.classList.remove('lifeline-used');
+        btn.textContent = state.doubleActive ? 'الدبل مفعل (2x)' : 'تفعيل الدبل';
+        hint.textContent = 'يُفعّل قبل عرض السؤال ويبقى سارياً حتى لو تم تغيير السؤال (الخطأ = 0 بدون خصم).';
+      }
+    }
+
     function updateHUD() {
+      document.getElementById('roomPinPill').textContent = `الغرفة: ${state.roomPin}`;
       document.getElementById('hdrTeam1Name').textContent = state.team1Name;
       document.getElementById('hdrTeam2Name').textContent = state.team2Name;
       document.getElementById('score1').textContent = state.scores[0];
       document.getElementById('score2').textContent = state.scores[1];
+      document.getElementById('doubleStatus1').textContent = state.doubleUsed[0] ? '2x مستخدم' : '2x متاح';
+      document.getElementById('doubleStatus2').textContent = state.doubleUsed[1] ? '2x مستخدم' : '2x متاح';
       mimeCountPill.textContent = `من غير كلام: ${state.mimeCards.length} بطاقة`;
       challengesCountPill.textContent = `التحديات: ${state.challenges.length} تحدٍ`;
       resetUsedQuestionsBtn.textContent = `إعادة تدوير الأسئلة (${state.usedQuestions.size})`;
@@ -1464,16 +1668,12 @@
 
       setLifelineButtonState(document.getElementById('helpOptionsBtn'), lf.options, 'مساعدة: اختيارات');
       setLifelineButtonState(document.getElementById('helpSwapBtn'), lf.swap, 'مساعدة: تغيير السؤال');
+      syncDoubleButtonUI();
 
-      document.getElementById('svTeam1Btn').textContent = `${state.team1Name} (+3)`;
-      document.getElementById('svTeam2Btn').textContent = `${state.team2Name} (+3)`;
-      document.getElementById('lvTeam1Btn').textContent = `${state.team1Name} (+3)`;
-      document.getElementById('lvTeam2Btn').textContent = `${state.team2Name} (+3)`;
-
-      Object.keys(state.limitsSec).forEach((k) => {
-        const el = document.getElementById(`t-${k}`);
-        if (el) el.textContent = `${fmtSec(state.spentSec[k])}/${fmtSec(state.limitsSec[k])}`;
-      });
+      document.getElementById('svTeam1Btn').textContent = `${state.team1Name} (+5)`;
+      document.getElementById('svTeam2Btn').textContent = `${state.team2Name} (+5)`;
+      document.getElementById('lvTeam1Btn').textContent = `${state.team1Name} (+1)`;
+      document.getElementById('lvTeam2Btn').textContent = `${state.team2Name} (+1)`;
 
       if (state.lettersActive) updateLettersModalUI();
       publishBoardSnapshot();
@@ -1512,16 +1712,9 @@
 
           parsed.push({ cat, diff, q, a: answer, options });
         } else if (parts.length >= 2) {
-          parsed.push({
-            cat: cat || 'general',
-            diff: diff || 'easy',
-            q: parts[0],
-            a: parts[1],
-            options: parts.slice(1, 5)
-          });
+          parsed.push({ cat: cat || 'general', diff: diff || 'easy', q: parts[0], a: parts[1], options: parts.slice(1, 5) });
         }
       }
-
       return parsed;
     }
 
@@ -1540,10 +1733,7 @@
     }
 
     function parseChallengesText(rawText) {
-      return rawText
-        .split(/\r?\n/)
-        .map(l => l.trim())
-        .filter(l => l && !l.startsWith('#'));
+      return rawText.split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith('#'));
     }
 
     async function loadMimeAuto() {
@@ -1551,11 +1741,7 @@
         const res = await fetch(`mime.txt?v=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) return;
         const parsed = parseMimeText(await res.text());
-        if (parsed.length) {
-          state.mimeCards = parsed;
-          state.mimeExhausted = false;
-          updateHUD();
-        }
+        if (parsed.length) { state.mimeCards = parsed; state.mimeExhausted = false; updateHUD(); }
       } catch (_) {}
     }
 
@@ -1564,10 +1750,7 @@
         const res = await fetch(`challenges.txt?v=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) return;
         const parsed = parseChallengesText(await res.text());
-        if (parsed.length) {
-          state.challenges = parsed;
-          updateHUD();
-        }
+        if (parsed.length) { state.challenges = parsed; updateHUD(); }
       } catch (_) {}
     }
 
@@ -1583,6 +1766,7 @@
       const chosen = fisherYatesShuffle(pool)[0];
       state.usedChallenges.add(chosen);
       saveUsedChallengesToStorage();
+      state.currentChallengeCard = chosen;
       return chosen;
     }
 
@@ -1596,19 +1780,12 @@
           </div>
           <div class="text-right flex-1">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="text-emerald-300 font-extrabold text-sm sm:text-base">
-                تم ربط ${count} سؤالاً بنجاح من ${source}
-              </h2>
-              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/25">
-                جاهز للعب
-              </span>
+              <h2 class="text-emerald-300 font-extrabold text-sm sm:text-base">تم ربط ${count} سؤالاً بنجاح من ${source}</h2>
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/25">جاهز للعب</span>
             </div>
-            <p class="text-emerald-100/75 text-xs mt-1">
-              اضغط «ابدأ المسابقة / بناء الفرق» للدخول وتجهيز الفرق والكابتن.
-            </p>
+            <p class="text-emerald-100/75 text-xs mt-1">اضغط «ابدأ المسابقة / بناء الفرق» للدخول وتجهيز الفرق والكابتن.</p>
           </div>
-        </div>
-      `;
+        </div>`;
       startToTeamsBtn.disabled = false;
     }
 
@@ -1631,8 +1808,7 @@
           <button id="inlineUploadBtn" type="button" class="shrink-0 bg-amber-500 hover:bg-amber-400 text-navy-950 font-extrabold text-xs sm:text-sm py-2.5 px-4 rounded-xl transition">
             رفع ملف الأسئلة .txt
           </button>
-        </div>
-      `;
+        </div>`;
       const btn = document.getElementById('inlineUploadBtn');
       if (btn) btn.addEventListener('click', () => questionsFileInput.click());
       startToTeamsBtn.disabled = true;
@@ -1642,12 +1818,8 @@
       try {
         const res = await fetch(`questions.txt?v=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const text = await res.text();
-        const parsed = parseQuestionsText(text);
-        if (parsed.length === 0) {
-          renderErrorStatus('الملف questions.txt فارغ أو لا يحتوي على أسئلة صالحة.');
-          return;
-        }
+        const parsed = parseQuestionsText(await res.text());
+        if (!parsed.length) { renderErrorStatus('الملف questions.txt فارغ أو لا يحتوي على أسئلة صالحة.'); return; }
         state.questions = parsed;
         state.lightningQueue = [];
         state.lightningIndex = 0;
@@ -1666,11 +1838,7 @@
       const reader = new FileReader();
       reader.onload = () => {
         const parsed = parseQuestionsText(String(reader.result || ''));
-        if (parsed.length === 0) {
-          renderErrorStatus('الملف المرفوع فارغ.');
-          showWelcomeToast('الملف فارغ.', 'error');
-          return;
-        }
+        if (!parsed.length) { renderErrorStatus('الملف المرفوع فارغ.'); showWelcomeToast('الملف فارغ.', 'error'); return; }
         state.questions = parsed;
         state.lightningQueue = [];
         state.lightningIndex = 0;
@@ -1689,12 +1857,7 @@
       const reader = new FileReader();
       reader.onload = () => {
         const parsed = parseMimeText(String(reader.result || ''));
-        if (parsed.length) {
-          state.mimeCards = parsed;
-          state.mimeExhausted = false;
-          teamsToast.textContent = `تم تحميل ${parsed.length} بطاقة من ${file.name}`;
-          updateHUD();
-        }
+        if (parsed.length) { state.mimeCards = parsed; state.mimeExhausted = false; teamsToast.textContent = `تم تحميل ${parsed.length} بطاقة من ${file.name}`; updateHUD(); }
       };
       reader.readAsText(file, 'utf-8');
     });
@@ -1706,18 +1869,12 @@
       const reader = new FileReader();
       reader.onload = () => {
         const parsed = parseChallengesText(String(reader.result || ''));
-        if (parsed.length) {
-          state.challenges = parsed;
-          teamsToast.textContent = `تم تحميل ${parsed.length} تحدياً من ${file.name}`;
-          updateHUD();
-        }
+        if (parsed.length) { state.challenges = parsed; teamsToast.textContent = `تم تحميل ${parsed.length} تحدياً من ${file.name}`; updateHUD(); }
       };
       reader.readAsText(file, 'utf-8');
     });
 
-    function getNamesList() {
-      return namesListInput.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-    }
+    function getNamesList() { return namesListInput.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean); }
 
     function syncCaptainSelects() {
       const names = getNamesList();
@@ -1725,10 +1882,7 @@
       const prev2 = cap2Select.value;
       cap1Select.innerHTML = '<option value="">-- اختر كابتن الفريق الأول --</option>';
       cap2Select.innerHTML = '<option value="">-- اختر كابتن الفريق الثاني --</option>';
-      names.forEach((n) => {
-        cap1Select.add(new Option(n, n));
-        cap2Select.add(new Option(n, n));
-      });
+      names.forEach((n) => { cap1Select.add(new Option(n, n)); cap2Select.add(new Option(n, n)); });
       if (names.includes(prev1)) cap1Select.value = prev1;
       if (names.includes(prev2)) cap2Select.value = prev2;
     }
@@ -1751,10 +1905,7 @@
       const shuffled = fisherYatesShuffle(remaining);
       const t1 = state.captain1 ? [state.captain1] : [];
       const t2 = state.captain2 && state.captain2 !== state.captain1 ? [state.captain2] : [];
-      shuffled.forEach((person, i) => {
-        if (i % 2 === 0) t1.push(person);
-        else t2.push(person);
-      });
+      shuffled.forEach((person, i) => { if (i % 2 === 0) t1.push(person); else t2.push(person); });
 
       state.team1Members = t1;
       state.team2Members = t2;
@@ -1766,7 +1917,6 @@
       document.getElementById('previewT2Cap').textContent = `الكابتن: ${state.captain2 || 'غير محدد'}`;
       document.getElementById('previewT1Members').textContent = t1.join(' • ') || 'لا يوجد أعضاء';
       document.getElementById('previewT2Members').textContent = t2.join(' • ') || 'لا يوجد أعضاء';
-
       teamsToast.textContent = 'تم خلط الأسماء وتوزيع الفريقين مع استثناء الكابتنين.';
       updateHUD();
     }
@@ -1776,17 +1926,13 @@
       const teamLabel = teamIdx === 0 ? state.team1Name : state.team2Name;
       const pool = teamIdx === 0 ? state.team1Members : state.team2Members;
       const memberIdx = Math.floor(state.mimeTurnIndex / 2);
-      const playerName = pool.length ? pool[memberIdx % pool.length] : 'لم تُدخل أسماء';
-      return { teamIdx, teamLabel, playerName };
+      return { teamIdx, teamLabel, playerName: pool.length ? pool[memberIdx % pool.length] : 'لم تُدخل أسماء' };
     }
 
     function pickRandomMimeCard(allowResetIfEmpty = false) {
       const unused = state.mimeCards.filter(c => !state.usedMimeTitles.has(c.title));
       if (!unused.length) {
-        if (!allowResetIfEmpty) {
-          state.mimeExhausted = true;
-          return null;
-        }
+        if (!allowResetIfEmpty) { state.mimeExhausted = true; return null; }
         state.usedMimeTitles.clear();
         saveUsedMimeToStorage();
         state.mimeExhausted = false;
@@ -1809,8 +1955,7 @@
       if (state.mimeExhausted || !state.currentMimeCard) {
         document.getElementById('specialBody').innerHTML = `
           <div class="text-xl font-black text-amber-300 mb-2">انتهت جميع بطاقات «من غير كلام»</div>
-          <div class="text-sm text-slate-300">يمكنك الضغط على «بطاقة جديدة» لإعادة تدوير القائمة، أو «رجوع» للعودة إلى النافذة الرئيسية.</div>
-        `;
+          <div class="text-sm text-slate-300">يمكنك الضغط على «بطاقة جديدة» لإعادة تدوير القائمة.</div>`;
         return;
       }
 
@@ -1818,8 +1963,7 @@
       document.getElementById('specialBody').innerHTML = `
         <div class="text-xs font-bold text-amber-300 mb-1">${card.meta}</div>
         <div class="text-2xl sm:text-3xl font-black text-gold-300">${card.title}</div>
-        <div class="text-xs text-slate-300 mt-3">العدّاد متوقف حتى تضغط «بدء التوقيت». الدقيقة الأولى = 3 نقاط • الثانية = نقطتان (آخر 10 ثوانٍ: تنبيه صوتي بكل ثانية).</div>
-      `;
+        <div class="text-xs text-slate-300 mt-3">العدّاد متوقف حتى تضغط «بدء التوقيت». الدقيقة الأولى = 3 نقاط • الثانية = نقطتان.</div>`;
     }
 
     function startMimeCountdown() {
@@ -1831,11 +1975,8 @@
       playSoundEffect('round_start', true);
       state.specialTimerInterval = setInterval(() => {
         state.specialRemainingSec -= 1;
-        state.spentSec.mime = (state.spentSec.mime || 0) + 1;
         document.getElementById('specialTimer').textContent = fmtClock(state.specialRemainingSec);
-        if (state.specialRemainingSec <= 10 && state.specialRemainingSec > 0) {
-          playSoundEffect('tick_final_10s', true);
-        }
+        if (state.specialRemainingSec <= 10 && state.specialRemainingSec > 0) playSoundEffect('tick_final_10s', true);
         publishBoardSnapshot();
         if (state.specialRemainingSec <= 0) {
           clearInterval(state.specialTimerInterval);
@@ -1845,21 +1986,18 @@
       }, 1000);
     }
 
-    function startSpecialCountdown(modeKey, sec) {
+    function startChallengeCountdown() {
       if (state.specialTimerInterval) clearInterval(state.specialTimerInterval);
-      state.specialTotalSec = sec;
-      state.specialRemainingSec = sec;
-      document.getElementById('specialTimer').textContent = fmtClock(sec);
+      state.specialTotalSec = 120;
+      state.specialRemainingSec = 120;
+      document.getElementById('specialTimer').textContent = '02:00';
       playSoundEffect('round_start', true);
       publishBoardSnapshot();
 
       state.specialTimerInterval = setInterval(() => {
         state.specialRemainingSec -= 1;
-        state.spentSec[modeKey] = (state.spentSec[modeKey] || 0) + 1;
         document.getElementById('specialTimer').textContent = fmtClock(state.specialRemainingSec);
-        if (state.specialRemainingSec <= 10 && state.specialRemainingSec > 0) {
-          playSoundEffect('tick_final_10s', true);
-        }
+        if (state.specialRemainingSec <= 10 && state.specialRemainingSec > 0) playSoundEffect('tick_final_10s', true);
         publishBoardSnapshot();
         if (state.specialRemainingSec <= 0) {
           clearInterval(state.specialTimerInterval);
@@ -1869,36 +2007,55 @@
       }, 1000);
     }
 
-    function renderNextChallengeCard() {
-      const nextCard = pickChallengeCard(false);
+    function renderChallengeStage(pickNew = false) {
+      if (state.specialTimerInterval) { clearInterval(state.specialTimerInterval); state.specialTimerInterval = null; }
+      state.specialTotalSec = 120;
+      state.specialRemainingSec = 120;
+      document.getElementById('specialTimer').textContent = '02:00';
+
+      const card = (pickNew || !state.currentChallengeCard) ? pickChallengeCard(false) : state.currentChallengeCard;
       const remaining = Math.max(0, state.challenges.length - state.usedChallenges.size);
 
-      if (!nextCard) {
-        if (state.specialTimerInterval) {
-          clearInterval(state.specialTimerInterval);
-          state.specialTimerInterval = null;
-        }
+      document.getElementById('specialBadge').textContent = 'ألعاب التحدي';
+      document.getElementById('specialVerdictPrompt').textContent = 'تحكيم الأدمن (5 نقاط للفريق المنفّذ أو 5 لكل فريق):';
+      document.getElementById('otherVerdictRow').classList.remove('hidden');
+      document.getElementById('otherVerdictRow').classList.add('grid');
+
+      if (!card) {
         document.getElementById('specialSubtitle').textContent = 'انتهت جميع بطاقات التحديات';
         document.getElementById('specialBody').innerHTML = `
           <div class="text-xl font-black text-amber-300 mb-2">انتهت جميع التحديات!</div>
-          <div class="text-sm text-slate-300">اضغط «رجوع» للعودة إلى الواجهة الرئيسية، أو استخدم زر «إعادة تدوير الأسئلة» لإتاحتها من جديد.</div>
-        `;
-        document.getElementById('otherVerdictRow').classList.add('hidden');
-        document.getElementById('otherVerdictRow').classList.remove('grid');
+          <div class="text-sm text-slate-300">استخدم «إعادة تدوير الأسئلة» لإتاحتها من جديد.</div>`;
         updateHUD();
         return;
       }
 
-      document.getElementById('specialBadge').textContent = 'ألعاب التحدي';
-      document.getElementById('specialSubtitle').textContent =
-        `بطاقة تحدٍ • الدور الحالي: ${currentTeamName()} • المتبقي: ${remaining}`;
-      document.getElementById('specialBody').innerHTML = nextCard;
-      document.getElementById('specialVerdictPrompt').textContent =
-        'تحكيم الأدمن (3 نقاط للفائز / 3 لكل فريق في التعادل):';
-      document.getElementById('otherVerdictRow').classList.remove('hidden');
-      document.getElementById('otherVerdictRow').classList.add('grid');
-      startSpecialCountdown('challenge', 60);
+      document.getElementById('specialSubtitle').textContent = `مشاركة جماعية لكلا الفريقين • المتبقي: ${remaining}`;
+      document.getElementById('specialBody').innerHTML = `
+        <div class="text-xl sm:text-2xl font-black text-gold-300 mb-2">${card}</div>
+        <div class="text-xs text-slate-300">اضغط «بدء التوقيت (120 ثانية)» عند جاهزية الفريقين.</div>`;
       updateHUD();
+    }
+
+    function startLightningCountdown() {
+      if (state.specialTimerInterval) clearInterval(state.specialTimerInterval);
+      state.specialTotalSec = 15;
+      state.specialRemainingSec = 15;
+      document.getElementById('specialTimer').textContent = '00:15';
+      playSoundEffect('round_start', true);
+      publishBoardSnapshot();
+
+      state.specialTimerInterval = setInterval(() => {
+        state.specialRemainingSec -= 1;
+        document.getElementById('specialTimer').textContent = fmtClock(state.specialRemainingSec);
+        if (state.specialRemainingSec <= 10 && state.specialRemainingSec > 0) playSoundEffect('tick_final_10s', true);
+        publishBoardSnapshot();
+        if (state.specialRemainingSec <= 0) {
+          clearInterval(state.specialTimerInterval);
+          state.specialTimerInterval = null;
+          playSoundEffect('time_up', true);
+        }
+      }, 1000);
     }
 
     function renderNextLightningRound(resetQueue = false) {
@@ -1908,40 +2065,30 @@
         state.lightningExhausted = false;
       }
 
-      const batch = state.lightningQueue.slice(state.lightningIndex, state.lightningIndex + 3);
-      if (!batch.length) {
-        if (state.specialTimerInterval) {
-          clearInterval(state.specialTimerInterval);
-          state.specialTimerInterval = null;
-        }
+      const item = state.lightningQueue[state.lightningIndex];
+      if (!item) {
+        if (state.specialTimerInterval) { clearInterval(state.specialTimerInterval); state.specialTimerInterval = null; }
         state.lightningExhausted = true;
+        state.currentLightningQuestion = null;
         document.getElementById('specialBadge').textContent = '⚡ جولة البرق';
         document.getElementById('specialSubtitle').textContent = 'انتهت جميع أسئلة جولة البرق';
-        document.getElementById('specialBody').innerHTML = `
-          <div class="text-xl font-black text-amber-300 mb-2">انتهت جميع أسئلة جولة البرق!</div>
-          <div class="text-sm text-slate-300">اضغط «رجوع» للعودة إلى النافذة الرئيسية أو استخدم «إعادة تدوير الأسئلة» للبدء من جديد.</div>
-        `;
-        document.getElementById('otherVerdictRow').classList.add('hidden');
-        document.getElementById('otherVerdictRow').classList.remove('grid');
+        document.getElementById('specialBody').innerHTML = `<div class="text-xl font-black text-amber-300">انتهت جميع أسئلة جولة البرق!</div>`;
         updateHUD();
         return;
       }
 
-      state.lightningIndex += batch.length;
+      state.currentLightningQuestion = item;
+      state.lightningIndex += 1;
       const remaining = Math.max(0, state.lightningQueue.length - state.lightningIndex);
-      const body = batch
-        .map((b, i) => `<div class="mb-2">${i + 1}. ${b.q} <span class="text-emerald-300 text-sm">(${b.a})</span></div>`)
-        .join('');
-
       document.getElementById('specialBadge').textContent = '⚡ جولة البرق';
-      document.getElementById('specialSubtitle').textContent =
-        `3 أسئلة سريعة متتالية • الدور الحالي: ${currentTeamName()} • المتبقي: ${remaining}`;
-      document.getElementById('specialBody').innerHTML = body;
-      document.getElementById('specialVerdictPrompt').textContent =
-        'تحكيم الأدمن (3 نقاط للفائز / 3 لكل فريق في التعادل):';
+      document.getElementById('specialSubtitle').textContent = `عرض مشترك لكلا الفريقين • المتبقي: ${remaining}`;
+      document.getElementById('specialBody').innerHTML = `
+        <div class="text-2xl font-black text-gold-300 mb-2">${item.q}</div>
+        <div class="text-sm font-extrabold text-emerald-300">الجواب: ${item.a}</div>`;
+      document.getElementById('specialVerdictPrompt').textContent = 'تحكيم الأدمن (نقطة واحدة للأسرع أو 0 بدون نقاط):';
       document.getElementById('otherVerdictRow').classList.remove('hidden');
       document.getElementById('otherVerdictRow').classList.add('grid');
-      startSpecialCountdown('lightning', 45);
+      startLightningCountdown();
       updateHUD();
     }
 
@@ -1960,34 +2107,27 @@
       const el = document.getElementById('adminAnswerText');
       const btn = document.getElementById('toggleAdminAnswerBtn');
       const ans = state.currentBankQuestion?.a || '—';
-      if (state.adminAnswerVisible) {
-        el.textContent = `الجواب الصحيح: ${ans}`;
-        btn.textContent = 'إخفاء الجواب';
-      } else {
-        el.textContent = 'الجواب الصحيح: ••••••';
-        btn.textContent = 'إظهار الجواب';
-      }
+      el.textContent = state.adminAnswerVisible ? `الجواب الصحيح: ${ans}` : 'الجواب الصحيح: ••••••';
+      btn.textContent = state.adminAnswerVisible ? 'إخفاء الجواب' : 'إظهار الجواب';
     }
 
     function renderBankQuestion(qObj) {
       state.currentBankQuestion = qObj;
+      state.currentBankOptions = [];
       const basePts = DIFF_POINTS[state.selectedDiff] || 2;
       const finalPts = state.doubleActive ? basePts * 2 : basePts;
 
-      document.getElementById('bankQuizBadge').textContent =
-        `${CATEGORY_TITLES[state.selectedCat]} • ${DIFF_LABELS[state.selectedDiff]}`;
+      document.getElementById('bankQuizBadge').textContent = `${CATEGORY_TITLES[state.selectedCat]} • ${DIFF_LABELS[state.selectedDiff]}`;
       document.getElementById('bankQuizTeamTurn').textContent = `الدور الحالي: ${currentTeamName()}`;
       document.getElementById('bankPointsPreview').textContent =
         state.doubleActive ? `دبل مفعل (2x) — قيمة السؤال: ${finalPts} نقاط` : `قيمة السؤال: ${finalPts} نقاط`;
       document.getElementById('bankQuestionText').textContent = qObj.q;
 
       renderAdminAnswerBox();
-
       const optBox = document.getElementById('bankOptionsBox');
       optBox.classList.add('hidden');
       optBox.classList.remove('grid');
       optBox.innerHTML = '';
-
       stealQuestionBtn.classList.add('hidden');
       updateHUD();
     }
@@ -2002,11 +2142,8 @@
 
       state.bankTimerInterval = setInterval(() => {
         state.bankRemainingSec -= 1;
-        state.spentSec[state.selectedCat] = (state.spentSec[state.selectedCat] || 0) + 1;
         document.getElementById('bankTimer').textContent = fmtClock(state.bankRemainingSec);
-        if (state.bankRemainingSec <= 10 && state.bankRemainingSec > 0) {
-          playSoundEffect('tick_final_10s', true);
-        }
+        if (state.bankRemainingSec <= 10 && state.bankRemainingSec > 0) playSoundEffect('tick_final_10s', true);
         publishBoardSnapshot();
         if (state.bankRemainingSec <= 0) {
           clearInterval(state.bankTimerInterval);
@@ -2019,86 +2156,92 @@
 
     function openBankQuestion(diffKey) {
       state.selectedDiff = diffKey;
-      const qObj = pickQuestion(state.selectedCat, diffKey);
-      renderBankQuestion(qObj);
+      renderBankQuestion(pickQuestion(state.selectedCat, diffKey));
       showScreen('bankQuiz');
       startBankTimer();
     }
 
     function finishBankTurn(awarded) {
+      const teamIdx = state.turnTeamIdx;
       let pts = 0;
+      let doubleConsumed = false;
+      if (state.doubleActive) {
+        state.doubleUsed[teamIdx] = true;
+        state.doubleActive = false;
+        doubleConsumed = true;
+      }
       if (awarded) {
         const basePts = DIFF_POINTS[state.selectedDiff] || 2;
-        pts = state.doubleActive ? basePts * 2 : basePts;
-        recordPlayerContribution(state.turnTeamIdx, pts);
+        pts = doubleConsumed ? basePts * 2 : basePts;
+        recordPlayerContribution(teamIdx, pts);
         playSoundEffect('correct_score', true);
       } else {
         playSoundEffect('neutral_or_miss', true);
       }
       const delta = [0, 0];
-      delta[state.turnTeamIdx] = pts;
-      state.scores[state.turnTeamIdx] += pts;
-      state.history.push(delta);
-
-      state.doubleActive = false;
-      document.getElementById('toggleDoubleBtn').textContent = 'تفعيل الدبل';
-      state.turnTeamIdx = state.turnTeamIdx === 0 ? 1 : 0;
+      delta[teamIdx] = pts;
+      state.scores[teamIdx] += pts;
+      state.history.push({ delta, doubleTeamIdx: doubleConsumed ? teamIdx : -1 });
+      state.turnTeamIdx = teamIdx === 0 ? 1 : 0;
+      state.currentBankQuestion = null;
+      state.currentBankOptions = [];
       showScreen('bankCats');
     }
 
     function stealBankQuestion() {
-      const opponentIdx = state.turnTeamIdx === 0 ? 1 : 0;
+      const teamIdx = state.turnTeamIdx;
+      const opponentIdx = teamIdx === 0 ? 1 : 0;
+      let doubleConsumed = false;
+      if (state.doubleActive) {
+        state.doubleUsed[teamIdx] = true;
+        state.doubleActive = false;
+        doubleConsumed = true;
+      }
       const delta = [0, 0];
       delta[opponentIdx] = 1;
       state.scores[opponentIdx] += 1;
-      state.history.push(delta);
+      state.history.push({ delta, doubleTeamIdx: doubleConsumed ? teamIdx : -1 });
       recordPlayerContribution(opponentIdx, 1);
-
       playSoundEffect('steal_alert', true);
-      state.doubleActive = false;
-      document.getElementById('toggleDoubleBtn').textContent = 'تفعيل الدبل';
       state.turnTeamIdx = opponentIdx;
+      state.currentBankQuestion = null;
+      state.currentBankOptions = [];
       showScreen('bankCats');
     }
 
     function openSpecialGame(modeKey) {
       state.specialModeKey = modeKey;
       const mimeRow = document.getElementById('mimeControlsRow');
+      const challengeRow = document.getElementById('challengeControlsRow');
       const mimeVerdict = document.getElementById('mimeVerdictRow');
       const otherVerdict = document.getElementById('otherVerdictRow');
+
+      mimeRow.classList.add('hidden'); mimeRow.classList.remove('flex');
+      challengeRow.classList.add('hidden'); challengeRow.classList.remove('flex');
 
       if (modeKey === 'mime') {
         state.specialTotalSec = 120;
         state.specialRemainingSec = 120;
         document.getElementById('specialBadge').textContent = 'من غير كلام';
         document.getElementById('specialTimer').textContent = '02:00';
-        document.getElementById('specialVerdictPrompt').textContent =
-          'تحكيم الفريق الحالي (الدقيقة الأولى = 3 نقاط • الثانية = نقطتان):';
-        mimeRow.classList.remove('hidden');
-        mimeRow.classList.add('flex');
-        mimeVerdict.classList.remove('hidden');
-        mimeVerdict.classList.add('grid');
-        otherVerdict.classList.add('hidden');
-        otherVerdict.classList.remove('grid');
-        if (!state.currentMimeCard && !state.mimeExhausted) {
-          pickRandomMimeCard(false);
-        }
+        document.getElementById('specialVerdictPrompt').textContent = 'تحكيم الفريق الحالي (الدقيقة الأولى = 3 نقاط • الثانية = نقطتان):';
+        mimeRow.classList.remove('hidden'); mimeRow.classList.add('flex');
+        mimeVerdict.classList.remove('hidden'); mimeVerdict.classList.add('grid');
+        otherVerdict.classList.add('hidden'); otherVerdict.classList.remove('grid');
+        if (!state.currentMimeCard && !state.mimeExhausted) pickRandomMimeCard(false);
         renderMimeStage();
         showScreen('special');
         publishBoardSnapshot();
         return;
       }
 
-      mimeRow.classList.add('hidden');
-      mimeRow.classList.remove('flex');
-      mimeVerdict.classList.add('hidden');
-      mimeVerdict.classList.remove('grid');
-      otherVerdict.classList.remove('hidden');
-      otherVerdict.classList.add('grid');
+      mimeVerdict.classList.add('hidden'); mimeVerdict.classList.remove('grid');
+      otherVerdict.classList.remove('hidden'); otherVerdict.classList.add('grid');
 
       if (modeKey === 'challenge') {
+        challengeRow.classList.remove('hidden'); challengeRow.classList.add('flex');
         showScreen('special');
-        renderNextChallengeCard();
+        renderChallengeStage(false);
         return;
       }
 
@@ -2120,7 +2263,7 @@
       const delta = [0, 0];
       delta[contestant.teamIdx] = pts;
       state.scores[contestant.teamIdx] += pts;
-      state.history.push(delta);
+      state.history.push({ delta, doubleTeamIdx: -1 });
 
       if (state.specialTimerInterval) { clearInterval(state.specialTimerInterval); state.specialTimerInterval = null; }
       state.specialTotalSec = 120;
@@ -2132,41 +2275,38 @@
       updateHUD();
     }
 
-    function applySpecialVerdict(verdict, isLetters = false) {
+    function applySpecialVerdict(verdict, mode = 'other') {
       let d1 = 0, d2 = 0;
+      const ptsVal = mode === 'letters' ? 1 : 5;
       if (verdict !== 'none') {
-        if (verdict === 'team1') { d1 = 3; recordPlayerContribution(0, 3); }
-        else if (verdict === 'team2') { d2 = 3; recordPlayerContribution(1, 3); }
-        else if (verdict === 'draw') { d1 = 3; d2 = 3; recordPlayerContribution(0, 3); recordPlayerContribution(1, 3); }
+        if (verdict === 'team1') { d1 = ptsVal; if (mode === 'lightning') recordPlayerContribution(0, ptsVal); }
+        else if (verdict === 'team2') { d2 = ptsVal; if (mode === 'lightning') recordPlayerContribution(1, ptsVal); }
+        else if (verdict === 'draw') { d1 = ptsVal; d2 = ptsVal; }
         playSoundEffect('correct_score', true);
       } else {
         playSoundEffect('neutral_or_miss', true);
       }
       state.scores[0] += d1;
       state.scores[1] += d2;
-      state.history.push([d1, d2]);
+      state.history.push({ delta: [d1, d2], doubleTeamIdx: -1 });
 
-      if (isLetters) {
+      if (mode === 'letters') {
         if (state.lettersTimerInterval) { clearInterval(state.lettersTimerInterval); state.lettersTimerInterval = null; }
-        state.lettersRemainingSec = 15;
+        state.lettersRemainingSec = 30;
         state.isSpinningWheel = false;
-        state.turnTeamIdx = state.turnTeamIdx === 0 ? 1 : 0;
-        document.getElementById('lettersTimer').textContent = '00:15';
+        document.getElementById('lettersTimer').textContent = '00:30';
         updateLettersModalUI();
-        document.getElementById('lettersHint').textContent =
-          `تم إسناد النقاط • الدور الآن لـ «${currentTeamName()}». اضغط «تدوير العتلة» لاختيار حرف جديد.`;
+        document.getElementById('lettersHint').textContent = 'تم إسناد النتيجة. اضغط «تدوير العتلة» لاختيار حرف جديد.';
         updateHUD();
         return;
       }
 
       if (state.specialModeKey === 'challenge') {
-        state.turnTeamIdx = state.turnTeamIdx === 0 ? 1 : 0;
-        renderNextChallengeCard();
+        renderChallengeStage(true);
         return;
       }
 
       if (state.specialModeKey === 'lightning') {
-        state.turnTeamIdx = state.turnTeamIdx === 0 ? 1 : 0;
         renderNextLightningRound(false);
         return;
       }
@@ -2188,7 +2328,7 @@
     });
     document.getElementById('modesBackToTeamsBtn').addEventListener('click', () => showScreen('teams'));
     document.getElementById('exitClearCacheBtn').addEventListener('click', () => {
-      if (!confirm('هل تريد الخروج ومسح الكاش وفض الارتباطات في هذا المتصفح؟')) return;
+      if (!confirm('هل تريد الخروج ومسح الكاش والغرفة في هذا المتصفح؟')) return;
       exitAndClearSessionCache();
     });
     document.getElementById('questionBankBtn').addEventListener('click', () => showScreen('bankCats'));
@@ -2226,6 +2366,9 @@
       publishBoardSnapshot();
     });
 
+    document.getElementById('startChallengeTimerBtn').addEventListener('click', startChallengeCountdown);
+    document.getElementById('nextChallengeCardBtn').addEventListener('click', () => renderChallengeStage(true));
+
     document.getElementById('mimeKnowBtn').addEventListener('click', () => applyMimeVerdict(true));
     document.getElementById('mimeDontKnowBtn').addEventListener('click', () => applyMimeVerdict(false));
 
@@ -2236,14 +2379,12 @@
 
     document.getElementById('copyBoardLinkBtn').addEventListener('click', async (e) => {
       publishBoardSnapshot();
-      const url = `${window.location.origin}${window.location.pathname}?view=board&v=${Date.now()}`;
+      const url = `${window.location.origin}${window.location.pathname}?view=board&room=${state.roomPin}`;
       try {
         await navigator.clipboard.writeText(url);
         e.target.textContent = 'تم نسخ الرابط ✓';
         setTimeout(() => { e.target.textContent = 'نسخ رابط شاشة العرض'; }, 2000);
-      } catch (_) {
-        prompt('انسخ رابط شاشة العرض:', url);
-      }
+      } catch (_) { prompt('انسخ رابط شاشة العرض:', url); }
     });
 
     document.getElementById('toggleSoundBtn').addEventListener('click', (e) => {
@@ -2255,8 +2396,11 @@
     document.getElementById('undoScoreBtn').addEventListener('click', () => {
       const last = state.history.pop();
       if (!last) return;
-      state.scores[0] = Math.max(0, state.scores[0] - last[0]);
-      state.scores[1] = Math.max(0, state.scores[1] - last[1]);
+      state.scores[0] = Math.max(0, state.scores[0] - last.delta[0]);
+      state.scores[1] = Math.max(0, state.scores[1] - last.delta[1]);
+      if (last.doubleTeamIdx === 0 || last.doubleTeamIdx === 1) {
+        state.doubleUsed[last.doubleTeamIdx] = false;
+      }
       playSoundEffect('neutral_or_miss', true);
       updateHUD();
     });
@@ -2265,15 +2409,15 @@
       btn.addEventListener('click', () => {
         state.selectedCat = btn.dataset.bankCat;
         state.doubleActive = false;
-        document.getElementById('toggleDoubleBtn').textContent = 'تفعيل الدبل';
         document.getElementById('diffCategoryTitle').textContent = CATEGORY_TITLES[state.selectedCat];
         showScreen('diff');
       });
     });
 
-    document.getElementById('toggleDoubleBtn').addEventListener('click', (e) => {
+    document.getElementById('toggleDoubleBtn').addEventListener('click', () => {
+      if (state.doubleUsed[state.turnTeamIdx]) return;
       state.doubleActive = !state.doubleActive;
-      e.target.textContent = state.doubleActive ? 'الدبل مفعل (2x)' : 'تفعيل الدبل';
+      syncDoubleButtonUI();
       if (state.doubleActive) playSoundEffect('double_on', true);
     });
 
@@ -2286,22 +2430,17 @@
       if (lf.options || !state.currentBankQuestion) return;
       lf.options = true;
       playSoundEffect('lifeline_use', true);
-
       const qObj = state.currentBankQuestion;
       let opts = qObj.options && qObj.options.length >= 2 ? [...qObj.options] : [qObj.a];
       if (opts.length < 4) {
         const others = fisherYatesShuffle(state.questions.map(x => x.a).filter(a => a && a !== qObj.a));
-        for (const o of others) {
-          if (opts.length >= 4) break;
-          if (!opts.includes(o)) opts.push(o);
-        }
+        for (const o of others) { if (opts.length >= 4) break; if (!opts.includes(o)) opts.push(o); }
       }
       opts = fisherYatesShuffle(opts);
-
+      state.currentBankOptions = opts;
       const box = document.getElementById('bankOptionsBox');
       box.innerHTML = opts.map(o => `<div class="p-3 rounded-xl bg-navy-800 border border-slate-600/70 font-bold text-sm">${o}</div>`).join('');
-      box.classList.remove('hidden');
-      box.classList.add('grid');
+      box.classList.remove('hidden'); box.classList.add('grid');
       updateHUD();
     });
 
@@ -2310,8 +2449,7 @@
       if (lf.swap) return;
       lf.swap = true;
       playSoundEffect('lifeline_use', true);
-      const nextQ = pickQuestion(state.selectedCat, state.selectedDiff);
-      renderBankQuestion(nextQ);
+      renderBankQuestion(pickQuestion(state.selectedCat, state.selectedDiff));
     });
 
     stealQuestionBtn.addEventListener('click', stealBankQuestion);
@@ -2321,23 +2459,19 @@
     document.getElementById('challengeBtn').addEventListener('click', () => openSpecialGame('challenge'));
     document.getElementById('lightningBtn').addEventListener('click', () => openSpecialGame('lightning'));
 
-    document.getElementById('svTeam1Btn').addEventListener('click', () => applySpecialVerdict('team1', false));
-    document.getElementById('svTeam2Btn').addEventListener('click', () => applySpecialVerdict('team2', false));
-    document.getElementById('svDrawBtn').addEventListener('click', () => applySpecialVerdict('draw', false));
-    document.getElementById('svNoneBtn').addEventListener('click', () => applySpecialVerdict('none', false));
+    document.getElementById('svTeam1Btn').addEventListener('click', () => applySpecialVerdict('team1', 'other'));
+    document.getElementById('svTeam2Btn').addEventListener('click', () => applySpecialVerdict('team2', 'other'));
+    document.getElementById('svDrawBtn').addEventListener('click', () => applySpecialVerdict('draw', 'other'));
+    document.getElementById('svNoneBtn').addEventListener('click', () => applySpecialVerdict('none', 'other'));
 
     document.getElementById('lettersBtn').addEventListener('click', () => {
       if (state.lettersTimerInterval) { clearInterval(state.lettersTimerInterval); state.lettersTimerInterval = null; }
       state.lettersActive = true;
       state.isSpinningWheel = false;
-      state.lettersRemainingSec = 15;
+      state.lettersRemainingSec = 30;
       document.getElementById('wheelCenterLetter').textContent = state.wheelLetter;
-      document.getElementById('lettersTimer').textContent = '00:15';
+      document.getElementById('lettersTimer').textContent = '00:30';
       updateLettersModalUI();
-      if (ARABIC_LETTERS.length - state.usedLetters.size > 0) {
-        document.getElementById('lettersHint').textContent =
-          'اضغط على «تدوير العتلة» لتدور 5 ثوانٍ بتباطؤ تدريجي؛ وعند الوقوف يظهر الحرف ويبدأ العدّاد (15 ثانية).';
-      }
       drawWheel28(state.wheelRotationDeg);
       lettersModal.classList.remove('hidden');
       publishBoardSnapshot();
@@ -2345,8 +2479,8 @@
 
     document.getElementById('resetLettersBtn').addEventListener('click', () => {
       state.usedLetters.clear();
-      state.lettersRemainingSec = 15;
-      document.getElementById('lettersTimer').textContent = '00:15';
+      state.lettersRemainingSec = 30;
+      document.getElementById('lettersTimer').textContent = '00:30';
       drawWheel28(state.wheelRotationDeg);
       drawWheelOnCanvas(boardWheelCanvas, state.wheelRotationDeg);
       updateLettersModalUI();
@@ -2365,19 +2499,15 @@
     document.getElementById('spinLeverBtn').addEventListener('click', () => {
       if (state.isSpinningWheel) return;
       const totalDelta = computeTargetRotationForUnusedLetter(state.wheelRotationDeg);
-      if (totalDelta === null) {
-        updateLettersModalUI();
-        return;
-      }
+      if (totalDelta === null) { updateLettersModalUI(); return; }
 
       state.isSpinningWheel = true;
       state.lettersActive = true;
       if (state.lettersTimerInterval) { clearInterval(state.lettersTimerInterval); state.lettersTimerInterval = null; }
 
-      const btn = document.getElementById('spinLeverBtn');
-      btn.disabled = true;
-      state.lettersRemainingSec = 15;
-      document.getElementById('lettersTimer').textContent = '00:15';
+      document.getElementById('spinLeverBtn').disabled = true;
+      state.lettersRemainingSec = 30;
+      document.getElementById('lettersTimer').textContent = '00:30';
       document.getElementById('lettersHint').textContent = 'العتلة تدور الآن...';
       publishBoardSnapshot();
 
@@ -2388,14 +2518,10 @@
       let lastSector = Math.floor((((startRot % 360) + 360) % 360) / sliceDeg);
       let lastBroadcastMs = 0;
 
-      function easeOutQuint(t) {
-        return 1 - Math.pow(1 - t, 5);
-      }
-
       function frame(now) {
         const elapsed = now - startTime;
         const t = Math.min(1, elapsed / durationMs);
-        const currentRot = startRot + totalDelta * easeOutQuint(t);
+        const currentRot = startRot + totalDelta * (1 - Math.pow(1 - t, 5));
         state.wheelRotationDeg = currentRot;
         drawWheel28(currentRot);
 
@@ -2407,10 +2533,7 @@
           document.getElementById('wheelCenterLetter').textContent = state.wheelLetter;
         }
 
-        if (now - lastBroadcastMs >= 65 || t >= 1) {
-          lastBroadcastMs = now;
-          publishBoardSnapshot();
-        }
+        if (now - lastBroadcastMs >= 65 || t >= 1) { lastBroadcastMs = now; publishBoardSnapshot(); }
 
         if (t < 1) {
           requestAnimationFrame(frame);
@@ -2423,19 +2546,17 @@
           drawWheelOnCanvas(boardWheelCanvas, state.wheelRotationDeg);
           document.getElementById('wheelCenterLetter').textContent = chosen;
           updateLettersModalUI();
-          document.getElementById('lettersHint').textContent = `توقفت العتلة على الحرف «${chosen}» — بدأ العدّاد (15 ثانية).`;
+          document.getElementById('lettersHint').textContent = `توقفت العتلة على الحرف «${chosen}» — بدأ العدّاد (30 ثانية).`;
           playSoundEffect('wheel_stop', true);
 
-          state.lettersRemainingSec = 15;
+          state.lettersRemainingSec = 30;
           document.getElementById('lettersTimer').textContent = fmtClock(state.lettersRemainingSec);
           publishBoardSnapshot();
 
           state.lettersTimerInterval = setInterval(() => {
             state.lettersRemainingSec -= 1;
             document.getElementById('lettersTimer').textContent = fmtClock(state.lettersRemainingSec);
-            if (state.lettersRemainingSec <= 10 && state.lettersRemainingSec > 0) {
-              playSoundEffect('tick_final_10s', true);
-            }
+            if (state.lettersRemainingSec <= 10 && state.lettersRemainingSec > 0) playSoundEffect('tick_final_10s', true);
             publishBoardSnapshot();
             if (state.lettersRemainingSec <= 0) {
               clearInterval(state.lettersTimerInterval);
@@ -2449,34 +2570,22 @@
       requestAnimationFrame(frame);
     });
 
-    document.getElementById('lvTeam1Btn').addEventListener('click', () => applySpecialVerdict('team1', true));
-    document.getElementById('lvTeam2Btn').addEventListener('click', () => applySpecialVerdict('team2', true));
-    document.getElementById('lvDrawBtn').addEventListener('click', () => applySpecialVerdict('draw', true));
-    document.getElementById('lvNoneBtn').addEventListener('click', () => applySpecialVerdict('none', true));
+    document.getElementById('lvTeam1Btn').addEventListener('click', () => applySpecialVerdict('team1', 'letters'));
+    document.getElementById('lvTeam2Btn').addEventListener('click', () => applySpecialVerdict('team2', 'letters'));
+    document.getElementById('lvNoneBtn').addEventListener('click', () => applySpecialVerdict('none', 'letters'));
 
     document.getElementById('winnerBtn').addEventListener('click', () => {
       const [s1, s2] = state.scores;
-      const titleEl = document.getElementById('winnerTitle');
-      const scoresEl = document.getElementById('winnerScoresText');
-      const starTitleEl = document.getElementById('winnerStarPlayerTitle');
-      const starSubEl = document.getElementById('winnerStarPlayerSub');
       const star = computeStarPlayer();
-
-      let title = '';
       const scoresText = `${state.team1Name}: ${s1} نقطة • ${state.team2Name}: ${s2} نقطة`;
-      if (s1 === s2) {
-        title = 'تعادل مشرف!';
-        playSoundEffect('neutral_or_miss', true);
-      } else {
-        const winName = s1 > s2 ? state.team1Name : state.team2Name;
-        title = `الفائز: ${winName}`;
-        playSoundEffect('winner_fanfare', true);
-      }
+      let title = '';
+      if (s1 === s2) { title = 'تعادل مشرف!'; playSoundEffect('neutral_or_miss', true); }
+      else { title = `الفائز: ${s1 > s2 ? state.team1Name : state.team2Name}`; playSoundEffect('winner_fanfare', true); }
 
-      titleEl.textContent = title;
-      scoresEl.textContent = scoresText;
-      starTitleEl.textContent = `⭐ نجم السهرة: ${star.name}`;
-      starSubEl.textContent = star.isFallback
+      document.getElementById('winnerTitle').textContent = title;
+      document.getElementById('winnerScoresText').textContent = scoresText;
+      document.getElementById('winnerStarPlayerTitle').textContent = `⭐ نجم السهرة: ${star.name}`;
+      document.getElementById('winnerStarPlayerSub').textContent = star.isFallback
         ? 'تكريم قيادة الفريق المتصدر في ختام السهرة'
         : `أعلى مساهمة مسجلة في الجولات (${star.points} نقطة)`;
 
@@ -2487,21 +2596,24 @@
     document.getElementById('winnerBackToModesBtn').addEventListener('click', () => showScreen('modes'));
     document.getElementById('resetMatchBtn').addEventListener('click', () => {
       state.scores = [0, 0];
+      state.doubleUsed = [false, false];
+      state.doubleActive = false;
       state.history = [];
       state.playerPoints = {};
       state.winnerInfo = null;
       state.lightningQueue = [];
       state.lightningIndex = 0;
       state.lightningExhausted = false;
+      state.currentLightningQuestion = null;
       state.usedLetters.clear();
       state.mimeExhausted = false;
       state.currentMimeCard = null;
+      state.currentChallengeCard = null;
       state.mimeTurnIndex = 0;
       state.turnTeamIdx = 0;
       state.lettersActive = false;
       state.isSpinningWheel = false;
       state.lifelines = [{ options: false, swap: false }, { options: false, swap: false }];
-      Object.keys(state.spentSec).forEach(k => { state.spentSec[k] = 0; });
       drawWheel28(state.wheelRotationDeg);
       drawWheelOnCanvas(boardWheelCanvas, state.wheelRotationDeg);
       showScreen('modes');
@@ -2519,6 +2631,7 @@
         if (isBoardViewMode()) renderBoardView(ev.data);
       };
     }
+
     window.addEventListener('storage', (ev) => {
       if (isBoardViewMode() && ev.key === BOARD_STORAGE_KEY && ev.newValue) {
         try { renderBoardView(JSON.parse(ev.newValue)); } catch (_) {}
@@ -2527,6 +2640,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       loadUsedSetsFromStorage();
+      initFirebaseSync();
       drawWheel28(0);
       drawWheelOnCanvas(boardWheelCanvas, 0);
       if (isBoardViewMode()) {
@@ -2535,6 +2649,7 @@
           const saved = JSON.parse(localStorage.getItem(BOARD_STORAGE_KEY) || 'null');
           if (saved) renderBoardView(saved);
         } catch (_) {}
+        subscribeBoardFirebaseListener();
         return;
       }
       updateHUD();
