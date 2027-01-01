@@ -218,6 +218,49 @@
       z-index: 0;
     }
   </style>
+<style id="tv-board-safezone">
+  body.board-tv-mode {
+    min-height: 100dvh;
+    overflow-x: hidden;
+    padding-bottom: 12px;
+  }
+  body.board-tv-mode #boardViewScreen {
+    max-width: 100% !important;
+    padding-inline: clamp(16px, 3vw, 44px) !important;
+  }
+  body.board-tv-mode #boardViewScreen > .glass-card {
+    padding: clamp(16px, 2.2vh, 28px) clamp(20px, 3vw, 36px) !important;
+  }
+  body.board-tv-mode #boardT1Card,
+  body.board-tv-mode #boardT2Card {
+    text-align: right !important;
+    direction: rtl !important;
+  }
+  body.board-tv-mode #boardT1Score,
+  body.board-tv-mode #boardT2Score {
+    font-size: clamp(2.5rem, 5.5vh, 4rem) !important;
+    line-height: 1 !important;
+  }
+  body.board-tv-mode #boardWheelCanvas {
+    width: min(220px, 22vh) !important;
+    height: min(220px, 22vh) !important;
+  }
+  body.board-tv-mode #boardLettersTimer,
+  body.board-tv-mode #boardTimer {
+    font-size: clamp(2.5rem, 6vh, 4.25rem) !important;
+    line-height: 1 !important;
+  }
+  body.board-tv-mode .board-tv-credit {
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(148, 163, 184, 0.25);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #cbd5e1;
+    text-align: center;
+  }
+</style>
+
 </head>
 <body class="text-slate-100 flex flex-col min-h-screen relative">
   <div class="ambient-orb w-72 h-72 bg-amber-500/15 top-[-40px] right-[-40px]"></div>
@@ -2658,5 +2701,21 @@
       loadChallengesAuto();
     });
   </script>
+<script id="tv-board-safezone-js">
+(() => {
+  const params = new URLSearchParams(window.location.search);
+  const isBoard = params.get("view") === "board" || document.body.dataset.view === "board";
+  if (!isBoard) return;
+  document.body.classList.add("board-tv-mode");
+  const board = document.querySelector("#boardViewScreen > .glass-card");
+  if (board && !board.querySelector(".board-tv-credit")) {
+    const credit = document.createElement("div");
+    credit.className = "board-tv-credit";
+    credit.textContent = "جميع الحقوق محفوظة © سيد ضرغام العنبكي 2027";
+    board.appendChild(credit);
+  }
+})();
+</script>
+
 </body>
 </html>
