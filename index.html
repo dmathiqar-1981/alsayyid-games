@@ -1008,18 +1008,53 @@
     }
 
     function getOrCreateRoomPin() {
-      const fromUrl = new URLSearchParams(window.location.search).get('room');
-      if (fromUrl && /^\d{4}$/.test(fromUrl)) return fromUrl;
-      try {
-        const saved = localStorage.getItem(ROOM_PIN_STORAGE_KEY);
-        if (saved && /^\d{4}$/.test(saved)) return saved;
-        const fresh = generateRoomPin4();
-        localStorage.setItem(ROOM_PIN_STORAGE_KEY, fresh);
-        return fresh;
-      } catch (_) {
-        return generateRoomPin4();
+      const params = new URLSearchParams(window.location.search);
+      const qPin = (params.get('room') || '').replace(/\D/g, '').slice(0, 4);
+      if (params.get('view') === 'board') {
+        if (qPin.length === 4) {
+          try { sessionStorage.setItem('lamma_tv_room_pin', qPin); } catch (_) {}
+          return qPin;
+        }
+        try {
+          const sp = (sessionStorage.getItem('lamma_tv_room_pin') || '').replace(/\D/g, '').slice(0, 4);
+          if (sp.length === 4) return sp;
+        } catch (_) {}
+        return '';
       }
+      try {
+        const saved = (localStorage.getItem('lamma_habayeb_room_pin') || '').replace(/\D/g, '').slice(0, 4);
+        if (saved.length === 4) return saved;
+      } catch (_) {}
+      const pin = qPin.length === 4 ? qPin : String(Math.floor(1000 + Math.random() * 9000));
+      try { localStorage.setItem('lamma_habayeb_room_pin', pin); } catch (_) {}
+      return pin;
     }
+
+    function clearBoardTvCacheOnExit() {
+      const keys = [
+        'lamma_habayeb_board_state',
+        'lamma_habayeb_used_questions_v1',
+        'lamma_habayeb_used_mime_v1',
+        'lamma_habayeb_used_challenges_v1',
+        'lamma_tv_room_pin'
+      ];
+      try { keys.forEach(k => localStorage.removeItem(k)); } catch (_) {}
+      try { sessionStorage.clear(); } catch (_) {}
+      try {
+        if (window.caches && caches.keys) {
+          caches.keys().then(names => names.forEach(n => caches.delete(n)));
+        }
+      } catch (_) {}
+    }
+    window.addEventListener('pagehide', () => {
+      if (new URLSearchParams(window.location.search).get('view') === 'board') clearBoardTvCacheOnExit();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden' && new URLSearchParams(window.location.search).get('view') === 'board') {
+        clearBoardTvCacheOnExit();
+      }
+    });
+
 
     const state = {
       roomPin: getOrCreateRoomPin(),
