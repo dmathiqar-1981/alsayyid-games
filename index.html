@@ -317,7 +317,7 @@
         <!-- اليسار: المتسابقون المنضمون -->
         <div class="lobby-card">
           <div class="top-bar">
-            <h2 style="margin:0;color:var(--gold-bright);font-size:1.25rem;" id="lobbyPlayersTitle">المتسابقون المنضمون (6)</h2>
+            <h2 style="margin:0;color:var(--gold-bright);font-size:1.25rem;" id="lobbyPlayersTitle">المتسابقون المنضمون (0)</h2>
             <button class="btn btn-gold" type="button" onclick="toggleJoinForm()" style="padding:6px 12px;font-size:0.85rem;">+ إضافة لاعب</button>
           </div>
 
@@ -331,7 +331,7 @@
             </select>
             <button class="btn btn-gold" type="button" onclick="registerPlayer()">دخول</button>
           </div>
-          <div id="lobbyMsg" style="margin-top:10px;color:var(--text-muted);font-size:0.9rem;">بانتظار انضمام بقية اللاعبين...</div>
+          <div id="lobbyMsg" style="margin-top:10px;color:var(--text-muted);font-size:0.9rem;">بانتظار انضمام اللاعبين...</div>
         </div>
 
         <!-- الوسط: الشعار الذهبي وحالة الاتصال -->
@@ -371,7 +371,7 @@
           <button class="btn btn-gold" id="muteBtn" type="button" onclick="toggleMute()" style="padding:5px 12px;font-size:0.82rem;">🔊 نشط</button>
           <span id="roomStatusText">بدون خصم نقاط</span>
           <span>•</span>
-          <span id="activePlayerBadge">المتسابق: حيدر</span>
+          <span id="activePlayerBadge">المتسابق: بانتظار الانضمام</span>
         </div>
         <footer class="app-footer" style="padding:0;">جميع الحقوق محفوظة © سيد ضرغام العنبكي 2027</footer>
       </div>
@@ -394,14 +394,14 @@
         <div class="score-box">
           <div>
             <div style="font-weight:800;">الفريق الأول</div>
-            <div style="font-size:0.82rem;color:var(--text-muted);" id="team1RosterText">حيدر، علي، بنين</div>
+            <div style="font-size:0.82rem;color:var(--text-muted);" id="team1RosterText">—</div>
           </div>
           <div class="score-val" id="scoreTeam1">0</div>
         </div>
         <div class="score-box">
           <div>
             <div style="font-weight:800;">الفريق الثاني</div>
-            <div style="font-size:0.82rem;color:var(--text-muted);" id="team2RosterText">مروة، كوثر، فواطم</div>
+            <div style="font-size:0.82rem;color:var(--text-muted);" id="team2RosterText">—</div>
           </div>
           <div class="score-val" id="scoreTeam2">0</div>
         </div>
@@ -500,7 +500,7 @@
         <div class="top-bar">
           <div>
             <h2 style="margin:0;color:var(--gold-bright);">جولة التحديات (أونلاين بالتسلسل)</h2>
-            <div style="color:var(--text-muted);" id="challengeTurnInfo">المهاجم: الفريق الأول (حيدر) • المدافع: الفريق الثاني</div>
+            <div style="color:var(--text-muted);" id="challengeTurnInfo">بانتظار تسجيل اللاعبين لتحديد المهاجم والمدافع</div>
           </div>
           <div style="display:flex;align-items:center;gap:10px;">
             <div class="timer-ring" id="challengeTimer">10</div>
@@ -556,14 +556,7 @@
       roomCode: "4821",
       registrationLocked: false,
       scores: { team1: 0, team2: 0 },
-      players: [
-        { name: "مروة", team: "team2", contributions: 2 },
-        { name: "ضرغام", team: "team1", contributions: 2 },
-        { name: "بنين", team: "team2", contributions: 1 },
-        { name: "علي", team: "team1", contributions: 1 },
-        { name: "حيدر", team: "team2", contributions: 1 },
-        { name: "فواطم", team: "team1", contributions: 1 }
-      ],
+      players: [],
       lifelines: {
         team1: { swap: false, fifty: false, double: false },
         team2: { swap: false, fifty: false, double: false }
@@ -670,6 +663,10 @@
     }
 
     function lockRegistrationAndShuffleTeams() {
+      if (!state.players.length) {
+        document.getElementById("lobbyMsg").textContent = "أضف لاعباً واحداً على الأقل قبل إغلاق التسجيل.";
+        return;
+      }
       const shuffled = [...state.players];
       for (let i = shuffled.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -728,7 +725,7 @@
         if (data.scores) {
           state.scores = { team1: Number(data.scores.team1) || 0, team2: Number(data.scores.team2) || 0 };
         }
-        if (Array.isArray(data.players) && data.players.length) state.players = data.players;
+        if (Array.isArray(data.players)) state.players = data.players;
         if (Array.isArray(data.usedLevels)) state.usedLevels = new Set(data.usedLevels);
         if (typeof data.lightningIndex === "number") state.lightningIndex = data.lightningIndex;
         if (typeof data.lightningLocked === "boolean") state.lightningLocked = data.lightningLocked;
@@ -781,7 +778,7 @@
     function addPoints(team, pts, source, actorName) {
       state.scores[team] += pts;
       const p = state.players.find(pl => normalizeName(pl.name) === normalizeName(actorName));
-      if (p) p.contributions += 1;
+      if (p) p.contributions = (p.contributions || 0) + 1;
       updateScoresUI();
       if (window.LammaAudio) window.LammaAudio.correct();
       pushRoomSync();
@@ -803,14 +800,14 @@
 
     function renderPlayers() {
       document.getElementById("lobbyPlayersTitle").textContent = `المتسابقون المنضمون (${state.players.length})`;
-      document.getElementById("playersList").innerHTML = state.players.map(p =>
-        `<div class="player-slot"><span class="player-dot"></span><span>${p.name}</span></div>`
-      ).join("");
+      document.getElementById("playersList").innerHTML = state.players.length
+        ? state.players.map(p => `<div class="player-slot"><span class="player-dot"></span><span>${p.name}</span></div>`).join("")
+        : `<div style="color:var(--text-muted);grid-column:1/-1;">لا يوجد متسابقون بعد. اضغط «+ إضافة لاعب» أو انضم عبر QR.</div>`;
       const t1 = state.players.filter(p => p.team === "team1").map(p => p.name);
       const t2 = state.players.filter(p => p.team === "team2").map(p => p.name);
       document.getElementById("team1RosterText").textContent = t1.join("، ") || "—";
       document.getElementById("team2RosterText").textContent = t2.join("، ") || "—";
-      document.getElementById("activePlayerBadge").textContent = `المتسابق: ${state.players[0]?.name || "حيدر"}`;
+      document.getElementById("activePlayerBadge").textContent = `المتسابق: ${state.players[0]?.name || "بانتظار الانضمام"}`;
     }
 
     function renderBankCategories() {
@@ -819,7 +816,8 @@
           <strong>${cat.title}</strong>
           <div class="level-btns">
             ${[1, 2, 3].map(lvl => {
-              const used = state.usedLevels.has(`${cat.id}-${lvl}`);
+              const key = `${cat.id}-${lvl}`;
+              const used = state.usedLevels.has(key);
               return `<button class="level-btn ${used ? "used" : ""}" ${used ? "disabled" : ""} onclick="openBankQuestion('${cat.id}', ${lvl})">${lvl * 2} ن</button>`;
             }).join("")}
           </div>
@@ -864,7 +862,8 @@
 
     function awardBank(team) {
       if (!state.activeBank) return;
-      addPoints(team, state.activeBank.basePts * (state.bankDoubleActive ? 2 : 1), "bank", team === "team1" ? "ضرغام" : "مروة");
+      const actor = state.players.find(p => p.team === team)?.name || "";
+      addPoints(team, state.activeBank.basePts * (state.bankDoubleActive ? 2 : 1), "bank", actor);
       closeBankQuestion();
     }
 
@@ -928,7 +927,9 @@
       const inputs = [...document.querySelectorAll("#lettersFields .field-input")];
       const vals = inputs.map(i => i.value.trim());
       if (vals.some(v => !v)) return;
-      const actor = state.players[state.lettersSubmissions.length % state.players.length] || { name: "متسابق", team: "team1" };
+      const actor = state.players.length
+        ? state.players[state.lettersSubmissions.length % state.players.length]
+        : { name: "متسابق", team: "team1" };
       state.lettersSubmissions.push({ id: Date.now(), player: actor.name, team: actor.team, summary: vals.join(" • "), accepted: false });
       if (window.LammaAudio) window.LammaAudio.submitClick();
       renderLettersSubmissions();
@@ -995,7 +996,12 @@
       const defenderTeam = attackerIsTeam1 ? "team2" : "team1";
       const attackers = state.players.filter(p => p.team === attackerTeam);
       const defenders = state.players.filter(p => p.team === defenderTeam);
-      return { attackerTeam, defenderTeam, attacker: attackers[0] || { name: "مهاجم" }, captain: defenders[0] || { name: "كابتن" } };
+      return {
+        attackerTeam,
+        defenderTeam,
+        attacker: attackers[0] || { name: "بانتظار لاعب" },
+        captain: defenders[0] || { name: "بانتظار لاعب" }
+      };
     }
 
     function syncChallengePanelsFromState() {
@@ -1068,9 +1074,9 @@
       const winningTeam = team1 > team2 ? "team1" : team2 > team1 ? "team2" : null;
       document.getElementById("winnerTeamTitle").textContent = winningTeam === "team1" ? "الفريق الأول 🏆" : winningTeam === "team2" ? "الفريق الثاني 🏆" : "تعادل أخوي 🤝";
       document.getElementById("finalScoresSummary").textContent = `الفريق الأول: ${team1} نقطة — الفريق الثاني: ${team2} نقطة`;
-      const star = [...state.players].sort((a, b) => b.contributions - a.contributions)[0];
+      const star = [...state.players].sort((a, b) => (b.contributions || 0) - (a.contributions || 0))[0];
       document.getElementById("starPlayerName").textContent = star ? star.name : "—";
-      document.getElementById("starPlayerReason").textContent = star ? `تتويج تلقائي بناءً على المساهمات (${star.contributions} حسم/مشاركة).` : "";
+      document.getElementById("starPlayerReason").textContent = star ? `تتويج تلقائي بناءً على المساهمات (${star.contributions || 0} حسم/مشاركة).` : "لا توجد مشاركات مسجلة بعد.";
       if (window.LammaAudio) window.LammaAudio.fanfare();
     }
 
@@ -1090,7 +1096,7 @@
       }, 1000);
     }
 
-    function currentActor() { return state.players[0]?.name || "حيدر"; }
+    function currentActor() { return state.players[0]?.name || ""; }
 
     window.state = state;
     window.updateScoresUI = updateScoresUI;
