@@ -7,8 +7,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./theme.css?v=2027.3" />
-  <script src="./audio.js?v=2027.3" defer></script>
+  <link rel="stylesheet" href="./theme.css?v=2027.4" />
+  <script src="./audio.js?v=2027.4" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
       --bg-deep: #07101f;
@@ -279,10 +280,10 @@
       color: var(--gold-bright);
     }
     .qr-box {
-      width: 176px;
-      height: 176px;
+      width: 184px;
+      height: 184px;
       margin: 12px auto;
-      padding: 10px;
+      padding: 12px;
       border-radius: 16px;
       background: #ffffff;
       display: grid;
@@ -636,8 +637,8 @@
         <!-- اليمين: QR ورمز الغرفة -->
         <div class="lobby-card" style="text-align:center;">
           <div style="font-weight:800;font-size:1.08rem;color:var(--text-main);">امسح الكود للدخول من هاتفك</div>
-          <div class="qr-box">
-            <canvas id="roomQrCanvas" width="154" height="154" aria-label="رمز QR للغرفة"></canvas>
+          <div class="qr-box" id="roomQrBox">
+            <div id="qrMount"></div>
           </div>
           <div class="room-code-banner" id="roomCodeBanner">رمز الغرفة: 4821</div>
           <div style="color:var(--text-muted);font-size:0.86rem;margin-top:8px;">امسح الكود للانضمام مباشرة أو أدخل الرمز</div>
@@ -901,6 +902,10 @@
       return (str || "").trim().replace(/\s+/g, " ").replace(/[إأآا]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه");
     }
 
+    function playerKey(name) {
+      return normalizeName(name).replace(/[.#$[\]/\s]/g, "_") || "player";
+    }
+
     function applyRoleUI() {
       const isAdmin = state.myRole === "admin";
       document.querySelectorAll(".admin-only").forEach(el => {
@@ -924,16 +929,18 @@
         msg.textContent = "يرجى إدخال اسمك قبل الدخول.";
         return;
       }
+      const newPlayer = { name, team: "team1", contributions: 0, joinedAt: Date.now() };
       state.myName = name;
       state.myRole = "player";
       state.roomCode = room;
       if (!state.players.some(p => normalizeName(p.name) === normalizeName(name))) {
-        state.players.push({ name, team: "team1", contributions: 0 });
+        state.players.push(newPlayer);
       }
       applyRoleUI();
       renderPlayers();
       if (typeof window.connectRoomSync === "function") window.connectRoomSync(room);
-      switchView("lobby", true);
+      if (typeof window.registerRemotePlayer === "function") window.registerRemotePlayer(room, newPlayer);
+      switchView("lobby", false);
     }
 
     function enterAsAdmin() {
@@ -950,41 +957,23 @@
       applyRoleUI();
       renderPlayers();
       if (typeof window.connectRoomSync === "function") window.connectRoomSync(room);
-      switchView("lobby", true);
+      switchView("lobby", false);
     }
 
     function drawRoomQr(code) {
-      const canvas = document.getElementById("roomQrCanvas");
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      const size = canvas.width;
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, size, size);
-      const cells = 21;
-      const cell = Math.floor(size / cells);
-      const seed = `${window.location.origin}?room=${code}`;
-      let hash = 2166136261;
-      for (let i = 0; i < seed.length; i++) {
-        hash ^= seed.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
-      }
-      ctx.fillStyle = "#091222";
-      const drawFinder = (gx, gy) => {
-        ctx.fillRect(gx * cell, gy * cell, 7 * cell, 7 * cell);
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect((gx + 1) * cell, (gy + 1) * cell, 5 * cell, 5 * cell);
-        ctx.fillStyle = "#091222";
-        ctx.fillRect((gx + 2) * cell, (gy + 2) * cell, 3 * cell, 3 * cell);
-      };
-      drawFinder(0, 0);
-      drawFinder(cells - 7, 0);
-      drawFinder(0, cells - 7);
-      for (let y = 0; y < cells; y++) {
-        for (let x = 0; x < cells; x++) {
-          if ((x < 8 && y < 8) || (x >= cells - 8 && y < 8) || (x < 8 && y >= cells - 8)) continue;
-          const bit = ((hash >>> ((x + y * cells) % 24)) ^ (x * 13 + y * 7)) & 1;
-          if (bit) ctx.fillRect(x * cell, y * cell, cell - 1, cell - 1);
-        }
+      const targetUrl = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(code)}`;
+      const box = document.getElementById("roomQrBox");
+      if (!box) return;
+      box.innerHTML = `<div id="qrMount"></div>`;
+      if (typeof window.QRCode === "function") {
+        new window.QRCode(document.getElementById("qrMount"), {
+          text: targetUrl,
+          width: 158,
+          height: 158,
+          colorDark: "#091222",
+          colorLight: "#ffffff",
+          correctLevel: window.QRCode.CorrectLevel.M
+        });
       }
     }
 
@@ -1013,6 +1002,9 @@
       state.registrationLocked = true;
       if (window.LammaAudio) window.LammaAudio.fanfare();
       renderPlayers();
+      if (typeof window.syncRoomPlayersToFirebase === "function") {
+        window.syncRoomPlayersToFirebase(state.roomCode, state.players);
+      }
       switchView("bank", true);
     }
 
@@ -1023,7 +1015,6 @@
         registrationLocked: state.registrationLocked,
         view: currentViewId,
         scores: { ...state.scores },
-        players: state.players.map(p => ({ ...p })),
         usedLevels: [...state.usedLevels],
         lightningIndex: state.lightningIndex,
         lightningLocked: state.lightningLocked,
@@ -1057,7 +1048,15 @@
         }
         if (typeof data.registrationLocked === "boolean") state.registrationLocked = data.registrationLocked;
         if (data.scores) state.scores = { team1: Number(data.scores.team1) || 0, team2: Number(data.scores.team2) || 0 };
-        if (Array.isArray(data.players)) state.players = data.players;
+
+        if (data.players && typeof data.players === "object") {
+          const list = Array.isArray(data.players)
+            ? data.players.filter(Boolean)
+            : Object.values(data.players).filter(Boolean);
+          list.sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+          state.players = list;
+        }
+
         if (Array.isArray(data.usedLevels)) state.usedLevels = new Set(data.usedLevels);
         if (typeof data.lightningIndex === "number") state.lightningIndex = data.lightningIndex;
         if (typeof data.lightningLocked === "boolean") state.lightningLocked = data.lightningLocked;
@@ -1097,6 +1096,7 @@
         entry.classList.remove("hidden");
       } else if (viewId === "lobby") {
         lobby.classList.remove("hidden");
+        drawRoomQr(state.roomCode);
       } else {
         workspace.classList.remove("hidden");
         document.querySelectorAll("#gameWorkspace [id^='view-']").forEach(el => el.classList.add("hidden"));
@@ -1118,7 +1118,10 @@
     function addPoints(team, pts, source, actorName) {
       state.scores[team] += pts;
       const p = state.players.find(pl => normalizeName(pl.name) === normalizeName(actorName));
-      if (p) p.contributions = (p.contributions || 0) + 1;
+      if (p) {
+        p.contributions = (p.contributions || 0) + 1;
+        if (typeof window.registerRemotePlayer === "function") window.registerRemotePlayer(state.roomCode, p);
+      }
       updateScoresUI();
       if (window.LammaAudio) window.LammaAudio.correct();
       pushRoomSync();
@@ -1425,6 +1428,7 @@
     function currentActor() { return state.myName || state.players[0]?.name || ""; }
 
     window.state = state;
+    window.playerKey = playerKey;
     window.updateScoresUI = updateScoresUI;
     window.applyRemoteRoomSnapshot = applyRemoteRoomSnapshot;
 
@@ -1470,9 +1474,32 @@
     let activeRoomRef = null;
     let unsubscribeRoom = null;
 
+    window.registerRemotePlayer = function (code, playerObj) {
+      const roomCode = (code || window.state?.roomCode || "4821").trim();
+      const key = window.playerKey(playerObj.name);
+      set(ref(db, `rooms/${roomCode}/players/${key}`), playerObj).catch((err) => {
+        console.warn("Firebase player write failed:", err);
+        const msg = document.getElementById("lobbyMsg");
+        if (msg) msg.textContent = "تعذر حفظ اللاعب في Firebase؛ تحقق من قواعد Realtime Database.";
+      });
+    };
+
+    window.syncRoomPlayersToFirebase = function (code, playersArr) {
+      const roomCode = (code || window.state?.roomCode || "4821").trim();
+      const map = {};
+      playersArr.forEach((p, idx) => {
+        map[window.playerKey(p.name)] = { ...p, joinedAt: p.joinedAt || Date.now() + idx };
+      });
+      set(ref(db, `rooms/${roomCode}/players`), map).catch((err) => {
+        console.warn("Firebase players sync failed:", err);
+      });
+    };
+
     window.syncRoomStateToFirebase = function (snapshot) {
       if (!activeRoomRef) return;
-      set(activeRoomRef, snapshot).catch(() => {});
+      update(activeRoomRef, snapshot).catch((err) => {
+        console.warn("Firebase room update failed:", err);
+      });
     };
 
     window.connectRoomSync = function (customCode) {
@@ -1490,7 +1517,9 @@
         updatedAt: Date.now(),
         roomCode: code,
         scores: window.state.scores
-      }).catch(() => {});
+      }).catch((err) => {
+        console.warn("Firebase room init failed:", err);
+      });
 
       unsubscribeRoom = onValue(activeRoomRef, (snap) => {
         if (badge) {
