@@ -2,13 +2,13 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>لمة حبابيب — تحدي الفرق والمعلومات</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./theme.css?v=2027.6" />
-  <script src="./audio.js?v=2027.6" defer></script>
+  <link rel="stylesheet" href="./theme.css?v=2027.10" />
+  <script src="./audio.js?v=2027.10" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
@@ -23,147 +23,238 @@
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
     }
-    * { box-sizing: border-box; }
-    body {
+    * { box-sizing: border-box; min-width: 0; }
+    html, body {
       margin: 0;
-      min-height: 100vh;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: clip;
+      min-height: 100dvh;
       font-family: "Cairo", "Tajawal", sans-serif;
       color: var(--text-main);
       background:
         radial-gradient(circle at 50% 18%, rgba(226, 184, 87, 0.14), transparent 46%),
         linear-gradient(180deg, #091324 0%, #050b16 100%);
     }
+    .global-top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 950;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 12px;
+      background: rgba(7, 15, 29, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(226, 184, 87, 0.28);
+    }
+    .admin-command-strip {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 12px;
+      margin-top: 6px;
+      border-radius: 12px;
+      background: rgba(212, 159, 53, 0.12);
+      border: 1px solid rgba(245, 210, 122, 0.45);
+    }
+    .admin-kick-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1 1 240px;
+    }
+    .kick-select {
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      background: rgba(15, 23, 42, 0.96);
+      color: var(--text-main);
+      font-family: inherit;
+      font-weight: 700;
+      flex: 1 1 160px;
+      max-width: 100%;
+    }
     .app-shell {
+      width: 100%;
       max-width: 1280px;
       margin: 0 auto;
-      padding: 18px;
-      min-height: 100vh;
+      padding: 12px;
+      min-height: calc(100dvh - 64px);
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      justify-content: flex-start;
     }
     .entry-stage, .lobby-stage {
-      min-height: calc(100vh - 36px);
+      width: 100%;
+      min-height: calc(100dvh - 96px);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 18px;
-      padding: 24px;
-      border-radius: 26px;
+      gap: 16px;
+      padding: 16px;
+      border-radius: 22px;
       background: radial-gradient(circle at 50% 22%, rgba(226, 184, 87, 0.14), rgba(9, 17, 32, 0.96) 62%);
       border: 1px solid rgba(226, 184, 87, 0.28);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
     }
     .entry-stage { align-items: center; justify-content: center; text-align: center; }
     .emblem-ring {
-      width: 224px; height: 224px; border-radius: 50%; padding: 6px;
+      width: clamp(156px, 42vw, 224px);
+      height: clamp(156px, 42vw, 224px);
+      border-radius: 50%;
+      padding: 6px;
       background: conic-gradient(from 0deg, #f5d27a, #9e7322, #f5d27a, #b9892e, #f5d27a);
-      box-shadow: 0 0 42px rgba(245, 210, 122, 0.32);
-      display: grid; place-items: center;
+      box-shadow: 0 0 36px rgba(245, 210, 122, 0.3);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
     }
     .emblem-inner {
       width: 100%; height: 100%; border-radius: 50%;
       background: radial-gradient(circle at 50% 35%, #172a4a, #091222 76%);
       border: 2px solid rgba(245, 210, 122, 0.65);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      overflow: hidden;
-      position: relative;
+      overflow: hidden; position: relative;
     }
-    .emblem-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 50%;
-      display: none;
-    }
+    .emblem-img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: none; }
     .emblem-img.ready { display: block; }
-    .emblem-svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
+    .emblem-svg { width: 100%; height: 100%; display: block; }
     .emblem-inner.has-photo .emblem-svg { display: none; }
-    .emblem-title { font-size: 2rem; font-weight: 900; color: var(--gold-bright); line-height: 1.05; }
-    .emblem-sub { font-size: 0.8rem; color: var(--text-muted); font-weight: 700; }
+    .emblem-title { font-size: clamp(1.35rem, 4.5vw, 2rem); font-weight: 900; color: var(--gold-bright); line-height: 1.05; }
+    .emblem-sub { font-size: 0.78rem; color: var(--text-muted); font-weight: 700; }
     .entry-card {
-      width: min(560px, 100%);
+      width: 100%;
+      max-width: 560px;
       background: rgba(11, 21, 38, 0.92);
       border: 1px solid rgba(226, 184, 87, 0.35);
-      border-radius: 22px; padding: 20px;
-      display: flex; flex-direction: column; gap: 12px;
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
     .link-status-bar {
-      padding: 10px 14px; border-radius: 12px;
+      padding: 10px 12px; border-radius: 12px;
       background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(52, 211, 153, 0.55);
-      color: #6ee7b7; font-weight: 800;
+      color: #6ee7b7; font-weight: 800; font-size: 0.9rem;
     }
     .link-status-bar.warn {
       background: rgba(226, 184, 87, 0.14); border-color: var(--gold); color: var(--gold-bright);
     }
     .entry-inputs-row, .entry-actions-row, .scores-strip, .grid-2 {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 10px;
     }
     .lobby-grid {
-      display: grid; grid-template-columns: minmax(270px, 1.15fr) minmax(240px, 1fr) minmax(270px, 1.05fr);
-      gap: 22px; align-items: center;
+      display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr) minmax(0, 1.05fr);
+      gap: 16px; align-items: center;
     }
     .lobby-card, .panel {
-      background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; padding: 18px;
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 14px;
     }
-    .players-grid { display: grid; grid-template-columns: repeat(2, minmax(110px, 1fr)); gap: 10px; margin-top: 12px; }
+    .players-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
     .player-slot {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 10px 12px; border-radius: 12px;
-      background: rgba(8, 16, 31, 0.85); border: 1px solid rgba(226, 184, 87, 0.26); font-weight: 800;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 9px 10px; border-radius: 12px;
+      background: rgba(8, 16, 31, 0.85); border: 1px solid rgba(226, 184, 87, 0.26); font-weight: 800; font-size: 0.9rem;
     }
+    .player-slot.pending-leave { border-color: #f59e0b; background: rgba(245, 158, 11, 0.12); }
     .qr-box {
-      width: 184px; height: 184px; margin: 12px auto; padding: 12px; border-radius: 16px;
+      width: 164px; height: 164px; margin: 10px auto; padding: 10px; border-radius: 14px;
       background: #ffffff; display: grid; place-items: center;
     }
     .room-code-banner {
-      display: inline-flex; padding: 8px 18px; border-radius: 12px;
+      display: inline-flex; padding: 7px 14px; border-radius: 12px;
       background: linear-gradient(135deg, #f3cf76, #c6922f); color: #091322; font-weight: 900;
     }
     .field-input, .text-input, .select-input {
-      width: 100%; padding: 11px 13px; border-radius: 12px;
+      width: 100%; padding: 10px 12px; border-radius: 12px;
       border: 1px solid rgba(226, 184, 87, 0.28); background: rgba(7, 14, 27, 0.92);
       color: var(--text-main); font-family: inherit; font-weight: 700;
     }
+    .field-input:disabled { opacity: 0.82; cursor: not-allowed; border-color: rgba(52, 211, 153, 0.45); }
     .btn {
-      padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border);
+      padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border);
       font-family: inherit; font-weight: 800; cursor: pointer; color: var(--text-main); background: var(--bg-elevated);
+      white-space: nowrap;
     }
+    .btn-sm { padding: 5px 9px; font-size: 0.78rem; border-radius: 8px; }
     .btn-gold { background: linear-gradient(135deg, #f5d27a, #d49f35); color: #091322; border-color: transparent; }
     .btn-ok { background: rgba(16, 185, 129, 0.22); border-color: #34d399; color: #6ee7b7; }
     .btn-err { background: rgba(239, 68, 68, 0.2); border-color: #f87171; color: #fca5a5; }
-    .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .badge-gold {
       display: inline-block; padding: 4px 10px; border-radius: 999px;
-      background: rgba(226, 184, 87, 0.16); border: 1px solid var(--gold); color: var(--gold-bright); font-weight: 700; font-size: 0.85rem;
+      background: rgba(226, 184, 87, 0.16); border: 1px solid var(--gold); color: var(--gold-bright); font-weight: 700; font-size: 0.82rem;
     }
-    .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
-    .nav-tab { padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-main); font-family: inherit; font-weight: 700; cursor: pointer; }
+    .nav-tabs {
+      display: flex; gap: 8px; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
+      margin: 12px 0; padding-bottom: 4px;
+    }
+    .nav-tab {
+      flex: 0 0 auto; padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg-card); color: var(--text-main); font-family: inherit; font-weight: 700; cursor: pointer;
+    }
     .nav-tab.active { background: linear-gradient(135deg, var(--gold-bright), var(--gold)); color: #091322; }
-    .grid-cats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 12px; }
-    .cat-card, .challenge-card { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
-    .level-btns { display: flex; gap: 8px; margin-top: 8px; }
-    .level-btn { flex: 1; padding: 8px; border-radius: 8px; border: 1px solid var(--gold); background: transparent; color: var(--gold-bright); font-weight: 700; cursor: pointer; }
+    .grid-cats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-top: 12px; }
+    .cat-card, .challenge-card { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+    .level-btns { display: flex; gap: 6px; margin-top: 8px; }
+    .level-btn { flex: 1; padding: 7px; border-radius: 8px; border: 1px solid var(--gold); background: transparent; color: var(--gold-bright); font-weight: 700; cursor: pointer; }
     .level-btn.used { opacity: 0.35; text-decoration: line-through; }
-    .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 12px; }
-    .option-card { padding: 13px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-elevated); color: var(--text-main); font-family: inherit; font-weight: 700; cursor: pointer; display: flex; justify-content: space-between; }
+    .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin-top: 10px; }
+    .option-card { padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-elevated); color: var(--text-main); font-family: inherit; font-weight: 700; cursor: pointer; display: flex; justify-content: space-between; }
     .option-card.correct-flash { background: rgba(16, 185, 129, 0.3); border-color: #34d399; }
-    .fields-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 12px 0; }
-    .submission-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px; border-radius: 12px; background: rgba(8, 16, 31, 0.85); border: 1px solid var(--border); margin-bottom: 8px; }
-    .timer-ring { min-width: 52px; height: 52px; border-radius: 50%; border: 3px solid var(--gold-bright); display: grid; place-items: center; font-weight: 900; color: var(--gold-bright); }
+    .fields-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 10px 0; }
+    .submission-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px; border-radius: 12px; background: rgba(8, 16, 31, 0.85); border: 1px solid var(--border); margin-bottom: 8px; }
+    .timer-ring { min-width: 48px; height: 48px; border-radius: 50%; border: 3px solid var(--gold-bright); display: grid; place-items: center; font-weight: 900; color: var(--gold-bright); }
     .countdown-overlay { position: fixed; inset: 0; background: rgba(5, 11, 22, 0.84); display: none; align-items: center; justify-content: center; z-index: 999; }
     .countdown-overlay.active { display: flex; }
-    .countdown-number { font-size: clamp(6rem, 22vw, 12rem); font-weight: 900; color: var(--gold-bright); }
-    .voice-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .countdown-number { font-size: clamp(5rem, 20vw, 11rem); font-weight: 900; color: var(--gold-bright); }
+    .voice-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; }
     .hidden { display: none !important; }
-    @media (max-width: 960px) { .lobby-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 960px) {
+      .lobby-grid { grid-template-columns: 1fr; }
+      .entry-inputs-row, .entry-actions-row, .scores-strip, .grid-2 { grid-template-columns: 1fr; }
+      .players-grid { grid-template-columns: 1fr; }
+    }
+    @media (min-width: 1200px) {
+      .app-shell { padding: 18px 28px; }
+    }
   </style>
 </head>
 <body>
+  <div class="global-top-bar" id="globalTopBar">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <strong style="color:var(--gold-bright);">لمة حبابيب</strong>
+      <span class="badge-gold" id="globalRoomBadge">غرفة 4821</span>
+      <span class="badge-gold" id="globalRoleBadge">زائر</span>
+    </div>
+
+    <button class="btn btn-err btn-sm" id="globalExitBtn" type="button" onclick="exitAppAndClearCache()">
+      ⏻ إغلاق التطبيق وتصفير الكاش
+    </button>
+
+    <!-- شريط تحكم الأدمن العلوي المستقل (خارج قوائم المتسابقين) -->
+    <div class="admin-command-strip admin-only" id="globalAdminKickBar">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="badge-gold">نافذة الأدمن</span>
+        <span class="badge-gold" id="adminActiveCountBadge">المتسابقون: 0</span>
+      </div>
+      <div class="admin-kick-controls">
+        <select class="kick-select" id="globalKickSelect" aria-label="اختر متسابقاً للطرد">
+          <option value="">اختر متسابقاً للطرد...</option>
+        </select>
+        <button class="btn btn-err btn-sm" type="button" onclick="kickSelectedPlayerFromDropdown()">🚫 طرد المتسابق</button>
+      </div>
+    </div>
+  </div>
+
   <div class="app-shell">
     <!-- 1. شاشة الدخول -->
     <section class="entry-stage" id="view-entry">
@@ -172,22 +263,6 @@
           <svg class="emblem-svg" viewBox="0 0 300 300" aria-label="شعار لمة حبابيب">
             <circle cx="150" cy="150" r="144" fill="#0d1b31" stroke="#f5d27a" stroke-width="5" />
             <circle cx="150" cy="150" r="128" fill="none" stroke="#d49f35" stroke-width="2.5" stroke-dasharray="8 6" />
-            <!-- كأس البطولة -->
-            <path d="M126 52 h48 v24 c0 18-10 30-24 30 s-24-12-24-30z" fill="#f5d27a" />
-            <path d="M126 60 h-14 c0 16 6 24 14 26 M174 60 h14 c0 16-6 24-14 26" fill="none" stroke="#f5d27a" stroke-width="5" />
-            <rect x="143" y="104" width="14" height="14" fill="#d49f35" />
-            <rect x="128" y="118" width="44" height="9" rx="3" fill="#10b981" />
-            <!-- هلال ونجوم -->
-            <path d="M104 64 a18 18 0 1 0 14 28 a14 14 0 1 1 -14 -28z" fill="#f5d27a" />
-            <polygon points="205,58 208,67 217,67 210,72 213,81 205,76 197,81 200,72 193,67 202,67" fill="#f5d27a" />
-            <!-- مجموعتا الفرق -->
-            <g fill="#f5d27a" opacity="0.92">
-              <circle cx="66" cy="146" r="10" /><path d="M48 176 c0-10 8-16 18-16 s18 6 18 16z" />
-              <circle cx="84" cy="154" r="8" /><path d="M70 179 c0-8 6-13 14-13 s14 5 14 13z" />
-              <circle cx="234" cy="146" r="10" /><path d="M216 176 c0-10 8-16 18-16 s18 6 18 16z" />
-              <circle cx="216" cy="154" r="8" /><path d="M202 179 c0-8 6-13 14-13 s14 5 14 13z" />
-            </g>
-            <!-- النص الرئيسي -->
             <text x="150" y="162" text-anchor="middle" fill="#f5d27a" font-family="Cairo, Tajawal, sans-serif" font-size="44" font-weight="900">لمة</text>
             <text x="150" y="210" text-anchor="middle" fill="#f5d27a" font-family="Cairo, Tajawal, sans-serif" font-size="44" font-weight="900">حبابيب</text>
             <rect x="74" y="225" width="152" height="28" rx="14" fill="#f5d27a" />
@@ -208,10 +283,10 @@
         <div class="link-status-bar warn" id="entryLinkStatus">● جارٍ التحقق من ملفات المسابقة والربط...</div>
         <div class="entry-inputs-row">
           <input class="field-input" id="entryNameInput" placeholder="أدخل اسمك" autocomplete="name" />
-          <input class="field-input" id="entryRoomInput" placeholder="رقم الغرفة" maxlength="6" inputmode="numeric" value="4821" />
+          <input class="field-input" id="entryRoomInput" placeholder="رقم الغرفة" maxlength="6" inputmode="numeric" value="4821" oninput="syncIdentityLockForRoom(this.value)" />
         </div>
         <div class="entry-actions-row">
-          <button class="btn btn-gold" type="button" onclick="enterAsPlayer()">‹ الدخول كمتسابق</button>
+          <button class="btn btn-gold" id="enterPlayerBtn" type="button" onclick="enterAsPlayer()">‹ الدخول كمتسابق</button>
           <div>
             <button class="btn" style="width:100%;" type="button" onclick="toggleAdminPassBox()">🔒 الدخول كأدمن</button>
             <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;">(كلمة مرور الأدمن)</div>
@@ -224,8 +299,8 @@
         <div id="entryMsg" style="color:var(--gold-bright);font-size:0.9rem;min-height:18px;"></div>
       </div>
       <div class="voice-bar">
-        <button class="btn btn-gold" id="entrySpeakerBtn" type="button" onclick="toggleSpeaker()">🔊 السماعة: نشط</button>
-        <button class="btn" id="entryMicBtn" type="button" onclick="toggleMic()">🎤 المايك: متوقف</button>
+        <button class="btn btn-gold btn-sm" id="entrySpeakerBtn" type="button" onclick="toggleSpeaker()">🔊 السماعة: نشط</button>
+        <button class="btn btn-sm" id="entryMicBtn" type="button" onclick="toggleMic()">🎤 المايك: متوقف</button>
       </div>
       <footer style="color:var(--text-muted);font-size:0.82rem;">جميع الحقوق محفوظة © سيد ضرغام العنبكي 2027</footer>
     </section>
@@ -235,7 +310,7 @@
       <div class="lobby-grid">
         <div class="lobby-card">
           <div class="top-bar">
-            <h2 style="margin:0;color:var(--gold-bright);" id="lobbyPlayersTitle">المتسابقون المنضمون (0)</h2>
+            <h2 style="margin:0;color:var(--gold-bright);font-size:1.15rem;" id="lobbyPlayersTitle">المتسابقون النشطون (0)</h2>
             <span class="badge-gold" id="roleBadge">دورك: —</span>
           </div>
           <div class="players-grid" id="playersList"></div>
@@ -255,40 +330,40 @@
       </div>
 
       <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
-        <button class="btn btn-gold admin-only" style="min-width:min(520px,100%);padding:15px 28px;font-size:1.15rem;" type="button" onclick="lockRegistrationAndOpenCaptains()">
+        <button class="btn btn-gold admin-only" style="width:min(520px,100%);padding:13px 20px;font-size:1.05rem;white-space:normal;" type="button" onclick="lockRegistrationAndOpenCaptains()">
           ‹ إغلاق التسجيل والانتقال لتصويت الكباتن
         </button>
         <div class="voice-bar">
-          <button class="btn btn-gold" id="lobbySpeakerBtn" type="button" onclick="toggleSpeaker()">🔊 السماعة: نشط</button>
-          <button class="btn" id="lobbyMicBtn" type="button" onclick="toggleMic()">🎤 المايك: متوقف</button>
-          <button class="btn" type="button" onclick="switchView('entry', false)">شاشة الدخول</button>
+          <button class="btn btn-gold btn-sm" id="lobbySpeakerBtn" type="button" onclick="toggleSpeaker()">🔊 السماعة: نشط</button>
+          <button class="btn btn-sm" id="lobbyMicBtn" type="button" onclick="toggleMic()">🎤 المايك: متوقف</button>
+          <button class="btn btn-sm" type="button" onclick="switchView('entry', false)">شاشة الدخول</button>
         </div>
       </div>
     </section>
 
-    <!-- 3. بوابة اختيار الكباتن الإلزامية (قبل دخول المسابقة) -->
+    <!-- 3. بوابة اختيار الكباتن الإلزامية -->
     <section class="panel hidden" id="view-captains">
       <div class="top-bar">
         <div>
-          <h2 style="margin:0;color:var(--gold-bright);">اختيار الكباتن الإلزامي (تصويت المتسابقين / حسم الأدمن)</h2>
-          <div style="color:var(--text-muted);" id="captainGateStatus">لا يمكن بدء المسابقة دون كابتن للفريق الأول وكابتن للفريق الثاني.</div>
+          <h2 style="margin:0;color:var(--gold-bright);font-size:1.2rem;">اختيار الكباتن الإلزامي</h2>
+          <div style="color:var(--text-muted);" id="captainGateStatus">تصويت المتسابقين / حسم الأدمن — لا يمكن بدء المسابقة دون كابتن لكل فريق.</div>
         </div>
-        <button class="btn" type="button" onclick="switchView('lobby', false)">العودة للانتظار</button>
+        <button class="btn btn-sm" type="button" onclick="switchView('lobby', false)">العودة للانتظار</button>
       </div>
 
       <div class="grid-2" style="margin-top:14px;">
         <div class="panel">
-          <h3 style="margin-top:0;color:var(--gold-bright);">الفريق الأول — الكابتن الحالي: <span id="cap1Label">—</span></h3>
+          <h3 style="margin-top:0;color:var(--gold-bright);">الفريق الأول — الكابتن: <span id="cap1Label">—</span></h3>
           <div id="team1VoteList"></div>
         </div>
         <div class="panel">
-          <h3 style="margin-top:0;color:var(--gold-bright);">الفريق الثاني — الكابتن الحالي: <span id="cap2Label">—</span></h3>
+          <h3 style="margin-top:0;color:var(--gold-bright);">الفريق الثاني — الكابتن: <span id="cap2Label">—</span></h3>
           <div id="team2VoteList"></div>
         </div>
       </div>
 
       <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-        <button class="btn btn-gold admin-only" type="button" onclick="adminAutoAssignMissingCaptains()">تعيين تلقائي للكباتن غير المختارين (أدمن)</button>
+        <button class="btn btn-gold admin-only" type="button" onclick="adminAutoAssignMissingCaptains()">تعيين تلقائي للكباتن (أدمن)</button>
         <button class="btn btn-ok" id="enterGameFromCaptainsBtn" type="button" onclick="confirmCaptainsAndEnterGame()">اعتماد الكباتن وبدء المسابقة</button>
         <span id="captainErrMsg" style="color:#fca5a5;font-weight:700;"></span>
       </div>
@@ -297,21 +372,22 @@
     <!-- 4. شاشة اللعب الموحدة -->
     <div id="gameWorkspace" class="hidden">
       <header class="panel top-bar">
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <strong style="color:var(--gold-bright);font-size:1.3rem;">لمة حبابيب</strong>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong style="color:var(--gold-bright);font-size:1.15rem;">لمة حبابيب</strong>
           <span class="badge-gold" id="gameRoomBadge">غرفة 4821</span>
           <span class="badge-gold" id="gameCaptainsBadge">الكباتن: —</span>
+          <span class="badge-gold" id="activeTurnPlayerBadge">الدور الحالي: —</span>
         </div>
         <div class="voice-bar">
-          <button class="btn btn-gold" id="gameSpeakerBtn" type="button" onclick="toggleSpeaker()">🔊 السماعة: نشط</button>
-          <button class="btn" id="gameMicBtn" type="button" onclick="toggleMic()">🎤 المايك: متوقف</button>
-          <button class="btn" type="button" onclick="switchView('captains', false)">الكباتن</button>
+          <button class="btn btn-gold btn-sm" id="gameSpeakerBtn" type="button" onclick="toggleSpeaker()">🔊 السماعة: نشط</button>
+          <button class="btn btn-sm" id="gameMicBtn" type="button" onclick="toggleMic()">🎤 المايك: متوقف</button>
+          <button class="btn btn-sm" type="button" onclick="switchView('captains', false)">الكباتن</button>
         </div>
       </header>
 
       <section class="scores-strip" style="margin-top:12px;">
-        <div class="panel top-bar"><div><strong>الفريق الأول</strong><div style="font-size:0.85rem;color:var(--text-muted);" id="team1RosterText">—</div></div><strong style="font-size:1.5rem;color:var(--gold-bright);" id="scoreTeam1">0</strong></div>
-        <div class="panel top-bar"><div><strong>الفريق الثاني</strong><div style="font-size:0.85rem;color:var(--text-muted);" id="team2RosterText">—</div></div><strong style="font-size:1.5rem;color:var(--gold-bright);" id="scoreTeam2">0</strong></div>
+        <div class="panel top-bar"><div><strong>الفريق الأول</strong><div style="font-size:0.82rem;color:var(--text-muted);" id="team1RosterText">—</div></div><strong style="font-size:1.45rem;color:var(--gold-bright);" id="scoreTeam1">0</strong></div>
+        <div class="panel top-bar"><div><strong>الفريق الثاني</strong><div style="font-size:0.82rem;color:var(--text-muted);" id="team2RosterText">—</div></div><strong style="font-size:1.45rem;color:var(--gold-bright);" id="scoreTeam2">0</strong></div>
       </section>
 
       <nav class="nav-tabs">
@@ -394,8 +470,13 @@
 
   <script>
     const ADMIN_PASS = "2027";
+    const DEVICE_KEY = "lamma_device_id";
+    const GRACE_PERIOD_MS = 30000;
+    const identityKeyForRoom = (roomCode) => `lamma_room_identity_${(roomCode || "4821").trim()}`;
+
     const state = {
       roomCode: "4821",
+      deviceId: "",
       myName: "",
       myRole: "guest",
       registrationLocked: false,
@@ -406,6 +487,9 @@
       micActive: false,
       scores: { team1: 0, team2: 0 },
       players: [],
+      playerArchive: {},
+      kickedKeys: new Set(),
+      activeTurnKey: "",
       usedLevels: new Set(),
       activeBank: null,
       lightningIndex: 0,
@@ -437,11 +521,184 @@
 
     let currentViewId = "entry";
     let isApplyingRemoteSync = false;
+    let isClosingApp = false;
     let localAudioCtx = null;
     let micStream = null;
+    let presenceSweepTimer = null;
 
+    function isAdminRole() { return state.myRole === "admin"; }
     function normalizeName(s) { return (s || "").trim().replace(/\s+/g, " "); }
     function playerKey(s) { return normalizeName(s).replace(/[.#$[\]/\s]/g, "_") || "player"; }
+    function playerRecordKey(name, deviceId) {
+      return `${playerKey(name)}__${(deviceId || state.deviceId || "dev").replace(/[^a-zA-Z0-9_-]/g, "")}`;
+    }
+
+    function ensureDeviceId() {
+      let id = "";
+      try { id = localStorage.getItem(DEVICE_KEY) || ""; } catch (_) {}
+      if (!id) {
+        id = `dev_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+        try { localStorage.setItem(DEVICE_KEY, id); } catch (_) {}
+      }
+      state.deviceId = id;
+      return id;
+    }
+
+    function getRoomIdentity(roomCode) {
+      try { const raw = localStorage.getItem(identityKeyForRoom(roomCode)); return raw ? JSON.parse(raw) : null; } catch (_) { return null; }
+    }
+    function saveRoomIdentity(roomCode, role, name, team = "team1") {
+      try {
+        localStorage.setItem(identityKeyForRoom(roomCode), JSON.stringify({
+          roomCode: (roomCode || "4821").trim(), deviceId: ensureDeviceId(), role, name, team, updatedAt: Date.now()
+        }));
+      } catch (_) {}
+    }
+    function clearRoomIdentity(roomCode) {
+      try { localStorage.removeItem(identityKeyForRoom(roomCode)); } catch (_) {}
+    }
+
+    function syncIdentityLockForRoom(roomCode) {
+      const code = (roomCode || state.roomCode || "4821").trim();
+      const ident = getRoomIdentity(code);
+      const nameInput = document.getElementById("entryNameInput");
+      const msg = document.getElementById("entryMsg");
+      if (!nameInput) return;
+
+      if (ident && ident.name) {
+        nameInput.value = ident.name;
+        nameInput.disabled = true;
+        state.myName = ident.name;
+        state.myRole = ident.role || "player";
+        if (msg) {
+          msg.textContent = ident.role === "admin"
+            ? `هوية الأدمن مقفلة على هذه الغرفة (${code}). اضغط «الدخول كأدمن» للمتابعة.`
+            : `اسمك مقفل على هذا الجهاز (${ident.name}). اضغط «الدخول كمتسابق» للعودة بدون تكرار.`;
+        }
+      } else {
+        nameInput.disabled = false;
+        if (!isAdminRole()) { nameInput.value = ""; state.myName = ""; state.myRole = "guest"; }
+        if (msg) msg.textContent = "";
+      }
+      applyRoleUI();
+    }
+
+    function getActivePlayers() {
+      return state.players.filter(p => p && p.role !== "admin" && p.active !== false && !p.kicked);
+    }
+
+    function refreshAdminKickDropdown() {
+      const sel = document.getElementById("globalKickSelect");
+      const cnt = document.getElementById("adminActiveCountBadge");
+      const active = getActivePlayers();
+      if (cnt) cnt.textContent = `المتسابقون: ${active.length}`;
+      if (!sel) return;
+      const prev = sel.value;
+      sel.innerHTML = `<option value="">اختر متسابقاً للطرد...</option>` + active.map(p => {
+        const key = p.key || playerRecordKey(p.name, p.deviceId);
+        return `<option value="${key}">${p.name} (${p.team === "team2" ? "ثاني" : "أول"})</option>`;
+      }).join("");
+      if (prev && active.some(p => (p.key || playerRecordKey(p.name, p.deviceId)) === prev)) sel.value = prev;
+    }
+
+    function kickSelectedPlayerFromDropdown() {
+      if (!isAdminRole()) return;
+      const recKey = document.getElementById("globalKickSelect")?.value || "";
+      if (!recKey) return alert("اختر متسابقاً من القائمة أولاً.");
+      kickPlayer(recKey);
+    }
+
+    function upsertArchiveFromPlayers(list) {
+      list.forEach(p => {
+        if (!p || p.role === "admin") return;
+        const key = p.key || playerRecordKey(p.name, p.deviceId);
+        const prev = state.playerArchive[key] || {};
+        state.playerArchive[key] = {
+          key, name: p.name, team: p.team || prev.team || "team1",
+          contributions: Math.max(Number(p.contributions) || 0, Number(prev.contributions) || 0)
+        };
+      });
+    }
+
+    function ensureCaptainsAndTurnForActivePlayers() {
+      const active = getActivePlayers();
+      let changed = false;
+      ["team1", "team2"].forEach(team => {
+        const teamActive = active.filter(p => p.team === team);
+        const currentCap = state.captains[team];
+        const capStillActive = teamActive.some(p => normalizeName(p.name) === normalizeName(currentCap));
+        if (!capStillActive) {
+          const nextCap = teamActive[0]?.name || "";
+          if (state.captains[team] !== nextCap) { state.captains[team] = nextCap; changed = true; }
+        }
+      });
+      if (active.length > 0) {
+        const idx = active.findIndex(p => (p.key || playerRecordKey(p.name, p.deviceId)) === state.activeTurnKey);
+        if (idx === -1) { state.activeTurnKey = active[0].key || playerRecordKey(active[0].name, active[0].deviceId); changed = true; }
+      } else if (state.activeTurnKey) { state.activeTurnKey = ""; changed = true; }
+      return changed;
+    }
+
+    function advanceTurnToNextActivePlayer() {
+      const active = getActivePlayers();
+      if (!active.length) { state.activeTurnKey = ""; return; }
+      const curIdx = active.findIndex(p => (p.key || playerRecordKey(p.name, p.deviceId)) === state.activeTurnKey);
+      const nextIdx = curIdx === -1 ? 0 : (curIdx + 1) % active.length;
+      state.activeTurnKey = active[nextIdx].key || playerRecordKey(active[nextIdx].name, active[nextIdx].deviceId);
+      state.challengeTurn++;
+    }
+
+    function finalizePlayerExit(playerKeyToLeave, reason = "timeout") {
+      const target = state.players.find(p => (p.key || playerRecordKey(p.name, p.deviceId)) === playerKeyToLeave);
+      if (!target || target.role === "admin") return;
+
+      const isKicked = reason === "kicked_by_admin";
+      if (isKicked && isAdminRole()) {
+        if (!confirm(`هل تريد طرد المتسابق «${target.name}» من المسابقة وتصفير الكاش لديه؟`)) return;
+      }
+
+      upsertArchiveFromPlayers([target]);
+      target.active = false; target.connected = false; target.pendingLeaveAt = null;
+      target.leftAt = Date.now(); target.leaveReason = reason;
+      if (isKicked) {
+        target.kicked = true;
+        state.kickedKeys.add(playerKeyToLeave);
+        window.kickRemotePlayer?.(state.roomCode, playerKeyToLeave, target.name);
+      }
+
+      if (state.activeTurnKey === playerKeyToLeave) advanceTurnToNextActivePlayer();
+      ensureCaptainsAndTurnForActivePlayers();
+      renderPlayers(); renderCaptainsGate(); syncChallengePanelsFromState(); refreshAdminKickDropdown();
+      window.syncRoomPlayersToFirebase?.(state.roomCode, state.players);
+      pushRoomSync();
+    }
+
+    function kickPlayer(playerKeyToKick) {
+      if (!isAdminRole()) return;
+      finalizePlayerExit(playerKeyToKick, "kicked_by_admin");
+    }
+
+    function scheduleGraceExitSweep() {
+      if (presenceSweepTimer) clearInterval(presenceSweepTimer);
+      presenceSweepTimer = setInterval(() => {
+        const now = Date.now();
+        let mutated = false;
+        state.players.forEach(p => {
+          if (p.role === "admin") return;
+          const key = p.key || playerRecordKey(p.name, p.deviceId);
+          if (p.active !== false && !p.kicked && p.connected === false && p.pendingLeaveAt && (now - p.pendingLeaveAt >= GRACE_PERIOD_MS)) {
+            upsertArchiveFromPlayers([p]);
+            p.active = false; p.pendingLeaveAt = null; p.leftAt = now; p.leaveReason = "grace_expired";
+            if (state.activeTurnKey === key) advanceTurnToNextActivePlayer();
+            mutated = true;
+          }
+        });
+        if (mutated || ensureCaptainsAndTurnForActivePlayers()) {
+          renderPlayers(); renderCaptainsGate(); syncChallengePanelsFromState(); refreshAdminKickDropdown();
+          if (isAdminRole()) { window.syncRoomPlayersToFirebase?.(state.roomCode, state.players); pushRoomSync(); }
+        }
+      }, 1000);
+    }
 
     function playTone(freq = 660, duration = 0.14) {
       if (state.speakerMuted) return;
@@ -450,8 +707,7 @@
         if (localAudioCtx.state === "suspended") localAudioCtx.resume();
         const osc = localAudioCtx.createOscillator();
         const gain = localAudioCtx.createGain();
-        osc.frequency.value = freq;
-        gain.gain.value = 0.12;
+        osc.frequency.value = freq; gain.gain.value = 0.12;
         osc.connect(gain); gain.connect(localAudioCtx.destination);
         osc.start(); osc.stop(localAudioCtx.currentTime + duration);
       } catch (_) {}
@@ -474,47 +730,139 @@
     async function toggleMic() {
       if (state.micActive) {
         if (micStream) micStream.getTracks().forEach(t => t.stop());
-        micStream = null;
-        state.micActive = false;
-        updateAudioButtons();
+        micStream = null; state.micActive = false; updateAudioButtons();
         window.syncVoiceState?.(state.roomCode, state.myName || "guest", false);
         return;
       }
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        alert("المتصفح لا يدعم المايكروفون أو يتطلب HTTPS.");
-        return;
-      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return alert("المتصفح لا يدعم المايكروفون أو يتطلب HTTPS.");
       try {
         micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        state.micActive = true;
-        playTone(520, 0.12);
-        updateAudioButtons();
+        state.micActive = true; playTone(520, 0.12); updateAudioButtons();
         window.syncVoiceState?.(state.roomCode, state.myName || "guest", true);
-      } catch (err) {
-        alert("تعذر تشغيل المايكروفون: تحقق من صلاحية المتصفح.");
-      }
+      } catch (_) { alert("تعذر تشغيل المايكروفون."); }
     }
 
     function applyRoleUI() {
-      const isAdmin = state.myRole === "admin";
-      document.querySelectorAll(".admin-only").forEach(el => el.classList.toggle("hidden", !isAdmin));
+      const admin = isAdminRole();
+      document.querySelectorAll(".admin-only").forEach(el => el.classList.toggle("hidden", !admin));
+      refreshAdminKickDropdown();
       const rb = document.getElementById("roleBadge");
-      if (rb) rb.textContent = isAdmin ? "دورك: أدمن" : `دورك: ${state.myName || "متسابق"}`;
+      if (rb) rb.textContent = admin ? "دورك: أدمن (خارج القوائم)" : `دورك: ${state.myName || "متسابق"}`;
+      const grb = document.getElementById("globalRoleBadge");
+      if (grb) grb.textContent = admin ? "أدمن" : (state.myName || "متسابق");
+      const exitBtn = document.getElementById("globalExitBtn");
+      if (exitBtn) exitBtn.textContent = admin ? "⏻ إنهاء وحذف الغرفة للجميع" : "⏻ إغلاق التطبيق وتصفير الكاش";
+      const gRoom = document.getElementById("globalRoomBadge");
+      if (gRoom) gRoom.textContent = `غرفة ${state.roomCode}`;
+    }
+
+    async function clearBrowserCacheAndStorage({ preserveIdentity = true, roomToClear = "" } = {}) {
+      const savedDeviceId = ensureDeviceId();
+      const preservedEntries = [];
+      if (preserveIdentity) {
+        try {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && (k === DEVICE_KEY || (k.startsWith("lamma_room_identity_") && k !== identityKeyForRoom(roomToClear)))) {
+              preservedEntries.push([k, localStorage.getItem(k)]);
+            }
+          }
+        } catch (_) {}
+      }
+      try { sessionStorage.clear(); } catch (_) {}
+      try { localStorage.clear(); } catch (_) {}
+      if (preserveIdentity) {
+        try {
+          localStorage.setItem(DEVICE_KEY, savedDeviceId);
+          preservedEntries.forEach(([k, v]) => { if (v !== null) localStorage.setItem(k, v); });
+        } catch (_) {}
+      }
+      if ("caches" in window) {
+        try { const keys = await caches.keys(); await Promise.all(keys.map(k => caches.delete(k))); } catch (_) {}
+      }
+      if ("serviceWorker" in navigator) {
+        try { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r => r.unregister())); } catch (_) {}
+      }
+    }
+
+    function stopAllTimersAndMedia() {
+      Object.values(state.timers).forEach(t => clearInterval(t));
+      state.timers = {};
+      if (presenceSweepTimer) { clearInterval(presenceSweepTimer); presenceSweepTimer = null; }
+      if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+      state.micActive = false;
+    }
+
+    async function forceCloseLocalApp(reasonText = "تم إغلاق المسابقة وتصفير الكاش.", roomDeleted = false) {
+      if (isClosingApp) return;
+      isClosingApp = true;
+      if (!roomDeleted && state.myRole === "player") {
+        await window.markPlayerPendingLeave?.(state.roomCode, playerRecordKey(state.myName, state.deviceId));
+      }
+      stopAllTimersAndMedia();
+      window.disconnectRoomListener?.();
+      if (roomDeleted) clearRoomIdentity(state.roomCode);
+      await clearBrowserCacheAndStorage({ preserveIdentity: !roomDeleted, roomToClear: roomDeleted ? state.roomCode : "" });
+      const cleanUrl = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(state.roomCode)}&closed=1&t=${Date.now()}`;
+      try { window.close(); } catch (_) {}
+      window.location.replace(cleanUrl);
+      setTimeout(() => {
+        document.body.innerHTML = `<div style="min-height:100dvh;display:grid;place-items:center;background:#050b16;color:#f5d27a;font-family:Cairo,sans-serif;text-align:center;padding:24px;"><div><h2>${reasonText}</h2><p style="color:#94a3b8;">يمكنك إغلاق نافذة المتصفح الآن.</p></div></div>`;
+      }, 250);
+    }
+
+    async function exitAppAndClearCache() {
+      if (isAdminRole()) {
+        if (!confirm("سيتم إنهاء المسابقة عند جميع المتسابقين، وحذف الغرفة بالكامل، وفك قفل الأسماء، وتصفير الكاش. هل أنت متأكد؟")) return;
+        await window.deleteRoomForEveryone?.(state.roomCode);
+        await forceCloseLocalApp("تم إنهاء المسابقة وحذف الغرفة وتصفير الكاش.", true);
+        return;
+      }
+      if (!confirm("سيتم إغلاق التطبيق وتصفير الكاش، ومنحك مهلة 30 ثانية قبل الخروج الفعلي دون التأثير على نقاط الفريق.")) return;
+      await forceCloseLocalApp("تم إغلاق التطبيق وتصفير الكاش.", false);
     }
 
     function toggleAdminPassBox() { document.getElementById("adminPassBox").classList.toggle("hidden"); }
 
     function enterAsPlayer() {
-      const name = (document.getElementById("entryNameInput").value || "").trim();
-      const room = (document.getElementById("entryRoomInput").value || "").trim();
+      const room = (document.getElementById("entryRoomInput").value || "4821").trim();
       const msg = document.getElementById("entryMsg");
-      if (!name) return (msg.textContent = "أدخل اسمك أولاً.");
       if (!/^[0-9]{4,6}$/.test(room)) return (msg.textContent = "رقم الغرفة يجب أن يكون من 4 إلى 6 أرقام.");
+
+      const savedIdent = getRoomIdentity(room);
+      const rawInput = (document.getElementById("entryNameInput").value || "").trim();
+      const name = (savedIdent && savedIdent.name) ? savedIdent.name : rawInput;
+      if (!name) return (msg.textContent = "أدخل اسمك أولاً.");
+
+      const devId = ensureDeviceId();
+      const recKey = playerRecordKey(name, devId);
+      if (state.kickedKeys.has(recKey)) return (msg.textContent = "تم طردك من هذه الغرفة بقرار الأدمن.");
+
+      const norm = normalizeName(name);
+      const existingByKey = state.players.find(p => (p.key || playerRecordKey(p.name, p.deviceId)) === recKey);
+      const existingByName = state.players.find(p => p.role !== "admin" && normalizeName(p.name) === norm && p.active !== false && !p.kicked);
+      if (existingByName && existingByName.deviceId && existingByName.deviceId !== devId && !savedIdent) {
+        return (msg.textContent = "هذا الاسم مستخدم من جهاز آخر.");
+      }
+
       msg.textContent = "";
-      const p = { name, team: state.players.length % 2 === 0 ? "team1" : "team2", contributions: 0, joinedAt: Date.now() };
+      const archived = state.playerArchive[recKey];
+      const team = existingByKey?.team || archived?.team || (getActivePlayers().length % 2 === 0 ? "team1" : "team2");
+      const p = {
+        key: recKey, deviceId: devId, role: "player", name, team,
+        active: true, connected: true, kicked: false, pendingLeaveAt: null,
+        contributions: Math.max(Number(existingByKey?.contributions) || 0, Number(archived?.contributions) || 0),
+        joinedAt: existingByKey?.joinedAt || Date.now()
+      };
+
       state.myName = name; state.myRole = "player"; state.roomCode = room;
-      if (!state.players.some(x => normalizeName(x.name) === normalizeName(name))) state.players.push(p);
-      applyRoleUI(); renderPlayers();
+      saveRoomIdentity(room, "player", name, team);
+      upsertArchiveFromPlayers([p]);
+
+      state.players = state.players.filter(x => x.role !== "admin" && (x.key || playerRecordKey(x.name, x.deviceId)) !== recKey);
+      state.players.push(p);
+
+      syncIdentityLockForRoom(room); applyRoleUI(); renderPlayers();
       window.connectRoomSync?.(room);
       window.registerRemotePlayer?.(room, p);
       playTone(660, 0.14);
@@ -522,14 +870,20 @@
     }
 
     function enterAsAdmin() {
-      const pass = (document.getElementById("adminPassInput").value || "").trim();
-      const room = (document.getElementById("entryRoomInput").value || "").trim();
+      const room = (document.getElementById("entryRoomInput").value || "4821").trim();
       const msg = document.getElementById("entryMsg");
       if (!/^[0-9]{4,6}$/.test(room)) return (msg.textContent = "رقم الغرفة يجب أن يكون من 4 إلى 6 أرقام.");
-      if (pass !== ADMIN_PASS) return (msg.textContent = "كلمة مرور الأدمن غير صحيحة.");
+      const savedIdent = getRoomIdentity(room);
+      const isReturningAdmin = savedIdent && savedIdent.role === "admin";
+      const pass = (document.getElementById("adminPassInput").value || "").trim();
+      if (!isReturningAdmin && pass !== ADMIN_PASS) return (msg.textContent = "كلمة مرور الأدمن غير صحيحة.");
+
       msg.textContent = "";
+      ensureDeviceId();
       state.myRole = "admin"; state.myName = "الأدمن"; state.roomCode = room;
-      applyRoleUI(); renderPlayers();
+      state.players = state.players.filter(p => p.role !== "admin");
+      saveRoomIdentity(room, "admin", "الأدمن", "admin");
+      syncIdentityLockForRoom(room); applyRoleUI(); renderPlayers();
       window.connectRoomSync?.(room);
       playTone(880, 0.15);
       switchView("lobby", false);
@@ -541,69 +895,75 @@
       box.innerHTML = `<div id="qrMount"></div>`;
       const url = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(code)}`;
       if (typeof window.QRCode === "function") {
-        new window.QRCode(document.getElementById("qrMount"), { text: url, width: 158, height: 158, colorDark: "#091222", colorLight: "#ffffff" });
+        new window.QRCode(document.getElementById("qrMount"), { text: url, width: 144, height: 144, colorDark: "#091222", colorLight: "#ffffff" });
       }
     }
 
     function lockRegistrationAndOpenCaptains() {
-      if (state.players.length < 2) {
-        document.getElementById("lobbyMsg").textContent = "يلزم متسابقان على الأقل لتوزيع الفرق واختيار الكباتن.";
-        return;
-      }
-      const shuffled = [...state.players].sort(() => Math.random() - 0.5);
-      shuffled.forEach((p, i) => { p.team = i % 2 === 0 ? "team1" : "team2"; });
-      state.players = shuffled;
-      state.registrationLocked = true;
-      state.captainsLocked = false;
+      const active = getActivePlayers();
+      if (active.length < 2) { document.getElementById("lobbyMsg").textContent = "يلزم متسابقان نشطان على الأقل."; return; }
+      const shuffled = [...active].sort(() => Math.random() - 0.5);
+      shuffled.forEach((p, i) => { p.team = i % 2 === 0 ? "team1" : "team2"; p.active = true; p.role = "player"; });
+      state.players = [...shuffled, ...state.players.filter(p => p.role !== "admin" && (p.active === false || p.kicked))];
+      state.registrationLocked = true; state.captainsLocked = false;
+      ensureCaptainsAndTurnForActivePlayers();
       window.syncRoomPlayersToFirebase?.(state.roomCode, state.players);
-      renderPlayers();
-      renderCaptainsGate();
+      renderPlayers(); renderCaptainsGate();
       switchView("captains", true);
     }
 
     function voteOrSelectCaptain(team, candidateName) {
-      const voterKey = playerKey(state.myName || "admin");
-      state.captainVotes[team] = state.captainVotes[team] || {};
-      state.captainVotes[team][voterKey] = candidateName;
-      if (state.myRole === "admin") state.captains[team] = candidateName;
-      recomputeCaptainsFromVotes();
-      renderCaptainsGate();
-      pushRoomSync();
+      if (isAdminRole()) {
+        state.captains[team] = candidateName;
+      } else {
+        const voterKey = playerKey(state.myName || "player");
+        state.captainVotes[team] = state.captainVotes[team] || {};
+        state.captainVotes[team][voterKey] = candidateName;
+        recomputeCaptainsFromVotes();
+      }
+      renderCaptainsGate(); pushRoomSync();
     }
 
     function recomputeCaptainsFromVotes() {
+      const activeNames = new Set(getActivePlayers().map(p => normalizeName(p.name)));
       ["team1", "team2"].forEach(team => {
-        const votes = Object.values(state.captainVotes[team] || {});
+        const votes = Object.values(state.captainVotes[team] || {}).filter(v => activeNames.has(normalizeName(v)));
         if (!votes.length) return;
         const counts = {};
         votes.forEach(v => { counts[v] = (counts[v] || 0) + 1; });
         const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0];
-        if (top && state.myRole !== "admin") state.captains[team] = top;
+        if (top && !isAdminRole()) state.captains[team] = top;
       });
     }
 
     function adminAutoAssignMissingCaptains() {
-      const t1 = state.players.filter(p => p.team === "team1");
-      const t2 = state.players.filter(p => p.team === "team2");
+      const active = getActivePlayers();
+      const t1 = active.filter(p => p.team === "team1");
+      const t2 = active.filter(p => p.team === "team2");
       if (!state.captains.team1 && t1[0]) state.captains.team1 = t1[0].name;
       if (!state.captains.team2 && t2[0]) state.captains.team2 = t2[0].name;
-      renderCaptainsGate();
-      pushRoomSync();
+      renderCaptainsGate(); pushRoomSync();
     }
 
     function renderCaptainsGate() {
-      const t1 = state.players.filter(p => p.team === "team1");
-      const t2 = state.players.filter(p => p.team === "team2");
+      const active = getActivePlayers();
+      const t1 = active.filter(p => p.team === "team1");
+      const t2 = active.filter(p => p.team === "team2");
+      const admin = isAdminRole();
       document.getElementById("cap1Label").textContent = state.captains.team1 || "لم يُختَر بعد";
       document.getElementById("cap2Label").textContent = state.captains.team2 || "لم يُختَر بعد";
       const renderList = (team, list) => list.map(p => {
+        const key = p.key || playerRecordKey(p.name, p.deviceId);
         const voteCount = Object.values(state.captainVotes[team] || {}).filter(v => v === p.name).length;
         const isCap = state.captains[team] === p.name;
         return `<div class="submission-row">
           <div><strong>${p.name}</strong> ${isCap ? '<span class="badge-gold">كابتن</span>' : ''} <span style="color:var(--text-muted);font-size:0.82rem;">(${voteCount} صوت)</span></div>
-          <button class="btn btn-gold" type="button" onclick="voteOrSelectCaptain('${team}','${p.name.replace(/'/g, "")}')">${state.myRole === "admin" ? "تعيين كابتن" : "صوّت له"}</button>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-gold btn-sm" type="button" onclick="voteOrSelectCaptain('${team}','${p.name.replace(/'/g, "")}')">${admin ? "حسم كابتن" : "صوّت له"}</button>
+            ${admin ? `<button class="btn btn-err btn-sm" type="button" onclick="kickPlayer('${key}')">طرد</button>` : ""}
+          </div>
         </div>`;
-      }).join("") || "<div style='color:var(--text-muted);'>لا يوجد لاعبون في هذا الفريق.</div>";
+      }).join("") || "<div style='color:var(--text-muted);'>لا يوجد لاعبون نشطون في هذا الفريق.</div>";
       document.getElementById("team1VoteList").innerHTML = renderList("team1", t1);
       document.getElementById("team2VoteList").innerHTML = renderList("team2", t2);
       document.getElementById("gameCaptainsBadge").textContent = `الكباتن: ${state.captains.team1 || "—"} / ${state.captains.team2 || "—"}`;
@@ -611,54 +971,61 @@
 
     function confirmCaptainsAndEnterGame() {
       const err = document.getElementById("captainErrMsg");
-      if (!state.captains.team1 || !state.captains.team2) {
-        err.textContent = "ممنوع دخول المسابقة قبل اعتماد كابتن للفريق الأول وكابتن للفريق الثاني.";
-        return;
-      }
-      err.textContent = "";
-      state.captainsLocked = true;
-      playTone(920, 0.2);
-      switchView("bank", true);
+      if (!state.captains.team1 || !state.captains.team2) { err.textContent = "ممنوع دخول المسابقة قبل اعتماد كابتن للفريق الأول وكابتن للفريق الثاني."; return; }
+      err.textContent = ""; state.captainsLocked = true; playTone(920, 0.2); switchView("bank", true);
     }
 
     function buildRoomSnapshot() {
       return {
-        updatedAt: Date.now(),
-        roomCode: state.roomCode,
-        registrationLocked: state.registrationLocked,
-        captainsLocked: state.captainsLocked,
-        captains: { ...state.captains },
-        captainVotes: state.captainVotes,
-        view: currentViewId,
-        scores: { ...state.scores },
-        usedLevels: [...state.usedLevels],
-        lightningIndex: state.lightningIndex,
-        currentLetter: state.currentLetter,
-        lettersSubmissions: state.lettersSubmissions,
-        challengeTurn: state.challengeTurn,
-        challengePhase: state.challengePhase,
-        challengeSelectedQ: state.challengeSelectedQ,
+        updatedAt: Date.now(), roomCode: state.roomCode,
+        registrationLocked: state.registrationLocked, captainsLocked: state.captainsLocked,
+        captains: { ...state.captains }, captainVotes: state.captainVotes,
+        playerArchive: state.playerArchive, activeTurnKey: state.activeTurnKey,
+        view: currentViewId, scores: { ...state.scores }, usedLevels: [...state.usedLevels],
+        lightningIndex: state.lightningIndex, currentLetter: state.currentLetter,
+        lettersSubmissions: state.lettersSubmissions, challengeTurn: state.challengeTurn,
+        challengePhase: state.challengePhase, challengeSelectedQ: state.challengeSelectedQ,
         defenderVotes: state.defenderVotes
       };
     }
 
-    function pushRoomSync() {
-      if (!isApplyingRemoteSync) window.syncRoomStateToFirebase?.(buildRoomSnapshot());
-    }
+    function pushRoomSync() { if (!isApplyingRemoteSync) window.syncRoomStateToFirebase?.(buildRoomSnapshot()); }
 
     function applyRemoteRoomSnapshot(data) {
       if (!data || typeof data !== "object") return;
+      if (data.session?.closed && !isAdminRole()) {
+        forceCloseLocalApp("أنهى الأدمن المسابقة وحذف الغرفة وتم تصفير الكاش.", true);
+        return;
+      }
+
+      const myKey = playerRecordKey(state.myName, state.deviceId);
+      const kickedMap = data.kickedPlayers && typeof data.kickedPlayers === "object" ? data.kickedPlayers : {};
+      Object.keys(kickedMap).forEach(k => state.kickedKeys.add(k));
+
+      if (state.myRole === "player" && (kickedMap[myKey] || data.players?.[myKey]?.kicked)) {
+        forceCloseLocalApp("تم طردك من المسابقة بقرار الأدمن وتم تصفير الكاش.", true);
+        return;
+      }
+
       isApplyingRemoteSync = true;
       try {
         if (data.scores) state.scores = { team1: Number(data.scores.team1) || 0, team2: Number(data.scores.team2) || 0 };
+        if (data.playerArchive && typeof data.playerArchive === "object") state.playerArchive = { ...data.playerArchive, ...state.playerArchive };
         if (data.players && typeof data.players === "object") {
           const arr = Array.isArray(data.players) ? data.players.filter(Boolean) : Object.values(data.players).filter(Boolean);
-          state.players = arr.sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+          const deduped = new Map();
+          arr.filter(p => p.role !== "admin").sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0)).forEach(p => {
+            const k = p.key || playerRecordKey(p.name, p.deviceId);
+            deduped.set(k, { ...p, key: k, role: "player" });
+          });
+          state.players = [...deduped.values()];
+          upsertArchiveFromPlayers(state.players);
         }
         if (typeof data.registrationLocked === "boolean") state.registrationLocked = data.registrationLocked;
         if (typeof data.captainsLocked === "boolean") state.captainsLocked = data.captainsLocked;
         if (data.captains) state.captains = { team1: data.captains.team1 || "", team2: data.captains.team2 || "" };
         if (data.captainVotes) state.captainVotes = data.captainVotes;
+        if (typeof data.activeTurnKey === "string") state.activeTurnKey = data.activeTurnKey;
         if (Array.isArray(data.usedLevels)) state.usedLevels = new Set(data.usedLevels);
         state.currentLetter = data.currentLetter || null;
         state.lettersSubmissions = Array.isArray(data.lettersSubmissions) ? data.lettersSubmissions : [];
@@ -667,7 +1034,8 @@
         state.challengeSelectedQ = data.challengeSelectedQ || null;
         state.defenderVotes = data.defenderVotes || {};
 
-        renderPlayers(); renderCaptainsGate(); renderBankCategories(); renderLettersSubmissions();
+        ensureCaptainsAndTurnForActivePlayers();
+        renderPlayers(); renderCaptainsGate(); renderBankCategories(); renderLettersSubmissions(); syncChallengePanelsFromState(); refreshAdminKickDropdown();
         document.getElementById("scoreTeam1").textContent = state.scores.team1;
         document.getElementById("scoreTeam2").textContent = state.scores.team2;
         document.getElementById("wheelLetterBadge").textContent = `الحرف: ${state.currentLetter || "—"}`;
@@ -684,14 +1052,13 @@
 
     function switchView(viewId, shouldSync = true) {
       if (viewId !== "entry" && viewId !== "lobby" && viewId !== "captains") {
-        if (!state.captainsLocked || !state.captains.team1 || !state.captains.team2) {
-          viewId = "captains";
-        }
+        if (!state.captainsLocked || !state.captains.team1 || !state.captains.team2) viewId = "captains";
       }
       currentViewId = viewId;
       ["view-entry", "view-lobby", "view-captains", "gameWorkspace"].forEach(id => document.getElementById(id).classList.add("hidden"));
       if (viewId === "entry" || viewId === "lobby" || viewId === "captains") {
         document.getElementById(`view-${viewId}`).classList.remove("hidden");
+        if (viewId === "entry") syncIdentityLockForRoom(state.roomCode);
         if (viewId === "lobby") drawRoomQr(state.roomCode);
         if (viewId === "captains") renderCaptainsGate();
       } else {
@@ -707,22 +1074,40 @@
     }
 
     function renderPlayers() {
-      document.getElementById("lobbyPlayersTitle").textContent = `المتسابقون المنضمون (${state.players.length})`;
-      document.getElementById("playersList").innerHTML = state.players.length
-        ? state.players.map(p => `<div class="player-slot"><span>${p.name}</span><span style="color:var(--gold-bright);font-size:0.8rem;">${p.team === "team2" ? "ثاني" : "أول"}</span></div>`).join("")
+      const active = getActivePlayers();
+      const admin = isAdminRole();
+      document.getElementById("lobbyPlayersTitle").textContent = `المتسابقون النشطون (${active.length})`;
+      document.getElementById("playersList").innerHTML = active.length
+        ? active.map(p => {
+            const key = p.key || playerRecordKey(p.name, p.deviceId);
+            const isPending = p.connected === false && p.pendingLeaveAt;
+            const leftSec = isPending ? Math.max(0, Math.ceil((GRACE_PERIOD_MS - (Date.now() - p.pendingLeaveAt)) / 1000)) : 0;
+            const isTurn = key === state.activeTurnKey;
+            return `<div class="player-slot ${isPending ? "pending-leave" : ""}">
+              <div>
+                <div>${p.name} ${isTurn ? '<span class="badge-gold">دوره</span>' : ''}</div>
+                <div style="color:var(--gold-bright);font-size:0.78rem;">${p.team === "team2" ? "ثاني" : "أول"}${isPending ? ` • مهلة ${leftSec}ث` : ""}</div>
+              </div>
+              ${admin ? `<button class="btn btn-err btn-sm" type="button" onclick="kickPlayer('${key}')">طرد</button>` : ""}
+            </div>`;
+          }).join("")
         : `<div style="color:var(--text-muted);grid-column:1/-1;">بانتظار انضمام اللاعبين...</div>`;
-      document.getElementById("team1RosterText").textContent = state.players.filter(p => p.team === "team1").map(p => p.name).join("، ") || "—";
-      document.getElementById("team2RosterText").textContent = state.players.filter(p => p.team === "team2").map(p => p.name).join("، ") || "—";
+
+      document.getElementById("team1RosterText").textContent = active.filter(p => p.team === "team1").map(p => p.name).join("، ") || "—";
+      document.getElementById("team2RosterText").textContent = active.filter(p => p.team === "team2").map(p => p.name).join("، ") || "—";
+      const turnPlayer = active.find(p => (p.key || playerRecordKey(p.name, p.deviceId)) === state.activeTurnKey);
+      const turnBadge = document.getElementById("activeTurnPlayerBadge");
+      if (turnBadge) turnBadge.textContent = `الدور الحالي: ${turnPlayer ? turnPlayer.name : "—"}`;
+      refreshAdminKickDropdown();
     }
 
     function addPoints(team, pts, actorName) {
       state.scores[team] += pts;
-      const p = state.players.find(pl => normalizeName(pl.name) === normalizeName(actorName));
-      if (p) { p.contributions = (p.contributions || 0) + 1; window.registerRemotePlayer?.(state.roomCode, p); }
+      const p = state.players.find(pl => pl.role !== "admin" && normalizeName(pl.name) === normalizeName(actorName));
+      if (p) { p.contributions = (p.contributions || 0) + 1; upsertArchiveFromPlayers([p]); window.registerRemotePlayer?.(state.roomCode, p); }
       document.getElementById("scoreTeam1").textContent = state.scores.team1;
       document.getElementById("scoreTeam2").textContent = state.scores.team2;
-      playTone(840, 0.16);
-      pushRoomSync();
+      playTone(840, 0.16); pushRoomSync();
     }
 
     function renderBankCategories() {
@@ -734,14 +1119,12 @@
     }
     function openBankQuestion(catId, lvl) {
       const cat = BANK_CATEGORIES.find(c => c.id === catId);
-      state.usedLevels.add(`${catId}-${lvl}`);
-      state.activeBank = { cat, lvl, basePts: lvl * 2 };
+      state.usedLevels.add(`${catId}-${lvl}`); state.activeBank = { cat, lvl, basePts: lvl * 2 };
       renderBankCategories();
       document.getElementById("bankQuestionBox").classList.remove("hidden");
       document.getElementById("bankQuestionText").textContent = cat.q;
       document.getElementById("bankOptions").innerHTML = cat.opts.map(o => `<button class="option-card">${o}</button>`).join("");
-      startSimpleTimer("bankTimer", 15, () => playTone(300, 0.25));
-      pushRoomSync();
+      startSimpleTimer("bankTimer", 15, () => playTone(300, 0.25)); pushRoomSync();
     }
     function awardBank(team) { if (!state.activeBank) return; addPoints(team, state.activeBank.basePts, state.captains[team]); closeBankQuestion(); }
     function closeBankQuestion() { clearInterval(state.timers.bank); state.activeBank = null; document.getElementById("bankQuestionBox").classList.add("hidden"); }
@@ -769,32 +1152,28 @@
       const chosen = pool[Math.floor(Math.random() * pool.length)];
       state.usedLetters.add(chosen); state.currentLetter = chosen; state.lettersLocked = false;
       document.getElementById("wheelLetterBadge").textContent = `الحرف: ${chosen}`;
-      startSimpleTimer("lettersTimer", 30, () => playTone(300, 0.25));
-      pushRoomSync();
+      startSimpleTimer("lettersTimer", 30, () => playTone(300, 0.25)); pushRoomSync();
     }
     function submitLettersBlock() {
       if (state.lettersLocked || !state.currentLetter) return;
       const vals = [...document.querySelectorAll("#lettersFields .field-input")].map(i => i.value.trim());
       if (vals.some(v => !v)) return;
-      const me = state.players.find(p => normalizeName(p.name) === normalizeName(state.myName)) || { name: state.myName || "متسابق", team: "team1" };
+      const me = getActivePlayers().find(p => normalizeName(p.name) === normalizeName(state.myName)) || { name: state.myName || "متسابق", team: "team1" };
       state.lettersSubmissions.push({ id: Date.now(), player: me.name, team: me.team, summary: vals.join(" • "), accepted: false });
       renderLettersSubmissions(); pushRoomSync();
     }
     function renderLettersSubmissions() {
-      const isAdmin = state.myRole === "admin";
+      const admin = isAdminRole();
       document.getElementById("lettersSubmissions").innerHTML = state.lettersSubmissions.map(s => `
         <div class="submission-row"><div><strong>${s.player}</strong><div style="font-size:0.85rem;color:var(--text-muted);">${s.summary}</div></div>
-        ${isAdmin ? `<div style="display:flex;gap:6px;"><button class="btn btn-ok" onclick="acceptLetters(${s.id})">صح ✓</button><button class="btn btn-err" onclick="rejectLetters(${s.id})">خطأ ✕</button></div>` : ""}</div>`).join("");
+        ${admin ? `<div style="display:flex;gap:6px;"><button class="btn btn-ok btn-sm" onclick="acceptLetters(${s.id})">صح ✓</button><button class="btn btn-err btn-sm" onclick="rejectLetters(${s.id})">خطأ ✕</button></div>` : ""}</div>`).join("");
     }
     function acceptLetters(id) {
       const s = state.lettersSubmissions.find(x => x.id === id);
       if (!s || state.lettersLocked) return;
       s.accepted = true; state.lettersLocked = true; clearInterval(state.timers.letters);
       addPoints(s.team, 2, s.player);
-      runGiantCountdown(5, () => {
-        document.querySelectorAll("#lettersFields .field-input").forEach(i => (i.value = ""));
-        state.lettersSubmissions = []; renderLettersSubmissions(); pushRoomSync();
-      });
+      runGiantCountdown(5, () => { document.querySelectorAll("#lettersFields .field-input").forEach(i => (i.value = "")); state.lettersSubmissions = []; renderLettersSubmissions(); pushRoomSync(); });
     }
     function rejectLetters(id) { state.lettersSubmissions = state.lettersSubmissions.filter(x => x.id !== id); renderLettersSubmissions(); pushRoomSync(); }
 
@@ -810,9 +1189,12 @@
     }
 
     function syncChallengePanelsFromState() {
-      const atkTeam = state.challengeTurn % 2 === 0 ? "team1" : "team2";
+      ensureCaptainsAndTurnForActivePlayers();
+      const active = getActivePlayers();
+      const turnPlayer = active.find(p => (p.key || playerRecordKey(p.name, p.deviceId)) === state.activeTurnKey);
+      const atkTeam = turnPlayer ? turnPlayer.team : (state.challengeTurn % 2 === 0 ? "team1" : "team2");
       const defTeam = atkTeam === "team1" ? "team2" : "team1";
-      document.getElementById("challengeTurnInfo").textContent = `المهاجم: ${atkTeam === "team1" ? "الفريق الأول" : "الفريق الثاني"} • المدافع (الكابتن): ${state.captains[defTeam] || "—"}`;
+      document.getElementById("challengeTurnInfo").textContent = `الدور: ${turnPlayer ? turnPlayer.name : "—"} • المهاجم: ${atkTeam === "team1" ? "الفريق الأول" : "الفريق الثاني"} • المدافع (الكابتن): ${state.captains[defTeam] || "—"}`;
       if (state.challengePhase === "defender" && state.challengeSelectedQ) {
         document.getElementById("attackerPanel").classList.add("hidden");
         document.getElementById("defenderPanel").classList.remove("hidden");
@@ -821,13 +1203,12 @@
       } else {
         document.getElementById("attackerPanel").classList.remove("hidden");
         document.getElementById("defenderPanel").classList.add("hidden");
-        document.getElementById("attackerQuestionsList").innerHTML = CHALLENGE_POOL.map(q => `<div class="challenge-card top-bar"><div><span class="badge-gold">${q.cat}</span><div>${q.q}</div></div><button class="btn btn-gold" onclick="dispatchChallenge('${q.id}')">اختيار</button></div>`).join("");
+        document.getElementById("attackerQuestionsList").innerHTML = CHALLENGE_POOL.map(q => `<div class="challenge-card top-bar"><div><span class="badge-gold">${q.cat}</span><div>${q.q}</div></div><button class="btn btn-gold btn-sm" onclick="dispatchChallenge('${q.id}')">اختيار</button></div>`).join("");
       }
     }
     function startAttackerTurn() {
       state.challengePhase = "attacker"; state.defenderVotes = {}; syncChallengePanelsFromState();
-      startSimpleTimer("challengeTimer", 10, () => dispatchChallenge(CHALLENGE_POOL[0].id));
-      pushRoomSync();
+      startSimpleTimer("challengeTimer", 10, () => dispatchChallenge(CHALLENGE_POOL[0].id)); pushRoomSync();
     }
     function dispatchChallenge(id) {
       clearInterval(state.timers.challenge);
@@ -836,19 +1217,22 @@
     }
     function voteDefender(i) { state.defenderVotes["v_" + Object.keys(state.defenderVotes).length] = i; playTone(620, 0.1); pushRoomSync(); }
     function captainSettleChallenge(ok) {
-      const atkTeam = state.challengeTurn % 2 === 0 ? "team1" : "team2";
+      const active = getActivePlayers();
+      const turnPlayer = active.find(p => (p.key || playerRecordKey(p.name, p.deviceId)) === state.activeTurnKey);
+      const atkTeam = turnPlayer ? turnPlayer.team : (state.challengeTurn % 2 === 0 ? "team1" : "team2");
       const defTeam = atkTeam === "team1" ? "team2" : "team1";
       addPoints(ok ? defTeam : atkTeam, 3, state.captains[ok ? defTeam : atkTeam]);
-      state.challengeTurn++; startAttackerTurn();
+      advanceTurnToNextActivePlayer(); startAttackerTurn();
     }
 
     function renderFinale() {
       const { team1, team2 } = state.scores;
       document.getElementById("winnerTeamTitle").textContent = team1 > team2 ? "الفريق الأول 🏆" : team2 > team1 ? "الفريق الثاني 🏆" : "تعادل 🤝";
       document.getElementById("finalScoresSummary").textContent = `الفريق الأول: ${team1} — الفريق الثاني: ${team2}`;
-      const star = [...state.players].sort((a, b) => (b.contributions || 0) - (a.contributions || 0))[0];
+      const archiveList = Object.values(state.playerArchive || {});
+      const star = [...archiveList].sort((a, b) => (b.contributions || 0) - (a.contributions || 0))[0];
       document.getElementById("starPlayerName").textContent = star ? star.name : "—";
-      document.getElementById("starPlayerReason").textContent = star ? `مساهمات: ${star.contributions || 0}` : "";
+      document.getElementById("starPlayerReason").textContent = star ? `مساهمات محفوظة: ${star.contributions || 0}` : "";
     }
 
     function startSimpleTimer(elId, sec, onExpire) {
@@ -861,20 +1245,32 @@
       }, 1000);
     }
 
-    window.state = state; window.playerKey = playerKey; window.applyRemoteRoomSnapshot = applyRemoteRoomSnapshot;
+    window.state = state; window.playerKey = playerKey; window.playerRecordKey = playerRecordKey;
+    window.applyRemoteRoomSnapshot = applyRemoteRoomSnapshot; window.clearRoomIdentity = clearRoomIdentity;
+    window.syncIdentityLockForRoom = syncIdentityLockForRoom; window.kickPlayer = kickPlayer;
+    window.kickSelectedPlayerFromDropdown = kickSelectedPlayerFromDropdown;
+
+    ensureDeviceId(); scheduleGraceExitSweep();
     const savedLogo = sessionStorage.getItem("lamma_custom_logo");
     const entryLogoImg = document.getElementById("entryLogoImg");
-    if (entryLogoImg) {
-      entryLogoImg.src = savedLogo || "./logo.jpeg?v=2027.6";
+    if (entryLogoImg) entryLogoImg.src = savedLogo || "./logo.jpeg?v=2027.10";
+
+    const params = new URLSearchParams(window.location.search);
+    const qrRoom = params.get("room");
+    if (qrRoom) {
+      state.roomCode = qrRoom; document.getElementById("entryRoomInput").value = qrRoom;
+      document.getElementById("roomCodeBanner").textContent = `رمز الغرفة: ${qrRoom}`;
+      document.getElementById("gameRoomBadge").textContent = `غرفة ${qrRoom}`;
     }
-    const qrRoom = new URLSearchParams(window.location.search).get("room");
-    if (qrRoom) { state.roomCode = qrRoom; document.getElementById("entryRoomInput").value = qrRoom; document.getElementById("roomCodeBanner").textContent = `رمز الغرفة: ${qrRoom}`; document.getElementById("gameRoomBadge").textContent = `غرفة ${qrRoom}`; }
+    if (params.get("closed") === "1") document.getElementById("entryMsg").textContent = "تم إغلاق الجلسة السابقة وتصفير الكاش.";
+
+    syncIdentityLockForRoom(state.roomCode);
     drawRoomQr(state.roomCode); renderPlayers(); renderBankCategories(); updateAudioButtons(); applyRoleUI();
   </script>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getDatabase, ref, set, update, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+    import { getDatabase, ref, set, update, remove, onValue, get, onDisconnect } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
     const app = initializeApp({
       apiKey: "AIzaSyCcbAPnjJsdZwyt8gMT9XXuXqcot94m4Us",
@@ -888,18 +1284,58 @@
     const db = getDatabase(app);
 
     const entryLinkStatus = document.getElementById("entryLinkStatus");
-    if (entryLinkStatus) {
-      entryLinkStatus.classList.remove("warn");
-      entryLinkStatus.textContent = "● تم ربط ملفات المسابقة بنجاح";
-    }
+    if (entryLinkStatus) { entryLinkStatus.classList.remove("warn"); entryLinkStatus.textContent = "● تم ربط ملفات المسابقة بنجاح"; }
 
-    let activeRoomRef = null, unsub = null;
+    let activeRoomRef = null, unsub = null, unsubClosed = null;
 
-    window.registerRemotePlayer = (code, p) => set(ref(db, `rooms/${code}/players/${window.playerKey(p.name)}`), p).catch(console.warn);
+    window.disconnectRoomListener = () => {
+      if (unsub) { unsub(); unsub = null; }
+      if (unsubClosed) { unsubClosed(); unsubClosed = null; }
+      activeRoomRef = null;
+    };
+
+    window.deleteRoomForEveryone = async (code) => {
+      const targetCode = (code || window.state?.roomCode || "4821").trim();
+      const roomRef = ref(db, `rooms/${targetCode}`);
+      const closedRef = ref(db, `rooms_closed/${targetCode}`);
+      try {
+        await set(closedRef, { closed: true, closedBy: "admin", closedAt: Date.now() });
+        await update(ref(db, `rooms/${targetCode}/session`), { closed: true, closedBy: "admin", closedAt: Date.now() });
+        await new Promise(r => setTimeout(r, 250));
+        await remove(roomRef);
+      } catch (_) {}
+    };
+
+    window.kickRemotePlayer = async (code, recKey, playerName) => {
+      if (!code || !recKey) return;
+      try {
+        await set(ref(db, `rooms/${code}/kickedPlayers/${recKey}`), { kicked: true, name: playerName || "", kickedAt: Date.now() });
+        await update(ref(db, `rooms/${code}/players/${recKey}`), { active: false, connected: false, kicked: true, leftAt: Date.now() });
+      } catch (_) {}
+    };
+
+    window.registerRemotePlayer = (code, p) => {
+      if (!p || p.role === "admin") return;
+      const recKey = p.key || window.playerRecordKey(p.name, p.deviceId);
+      const pRef = ref(db, `rooms/${code}/players/${recKey}`);
+      set(pRef, { ...p, key: recKey, role: "player", active: true, connected: true, kicked: false, pendingLeaveAt: null }).catch(console.warn);
+      onDisconnect(pRef).update({ connected: false, pendingLeaveAt: Date.now() }).catch(() => {});
+    };
+
+    window.markPlayerPendingLeave = async (code, recKey) => {
+      if (!code || !recKey) return;
+      try { await update(ref(db, `rooms/${code}/players/${recKey}`), { connected: false, pendingLeaveAt: Date.now() }); } catch (_) {}
+    };
+
     window.syncRoomPlayersToFirebase = (code, list) => {
-      const map = {}; list.forEach((p, i) => { map[window.playerKey(p.name)] = { ...p, joinedAt: p.joinedAt || Date.now() + i }; });
+      const map = {};
+      list.filter(p => p && p.role !== "admin").forEach((p, i) => {
+        const recKey = p.key || window.playerRecordKey(p.name, p.deviceId);
+        map[recKey] = { ...p, key: recKey, role: "player", joinedAt: p.joinedAt || Date.now() + i };
+      });
       set(ref(db, `rooms/${code}/players`), map).catch(console.warn);
     };
+
     window.syncVoiceState = (code, actor, active) => set(ref(db, `rooms/${code}/voice/${window.playerKey(actor)}`), { active, updatedAt: Date.now() }).catch(console.warn);
     window.syncRoomStateToFirebase = (snap) => { if (activeRoomRef) update(activeRoomRef, snap).catch(console.warn); };
 
@@ -908,14 +1344,40 @@
       window.state.roomCode = code;
       document.getElementById("roomCodeBanner").textContent = `رمز الغرفة: ${code}`;
       document.getElementById("gameRoomBadge").textContent = `غرفة ${code}`;
+      const gRoom = document.getElementById("globalRoomBadge");
+      if (gRoom) gRoom.textContent = `غرفة ${code}`;
       drawRoomQr(code);
-      if (unsub) unsub();
+
+      window.disconnectRoomListener?.();
       activeRoomRef = ref(db, `rooms/${code}`);
+      const closedRef = ref(db, `rooms_closed/${code}`);
+
+      get(closedRef).then((snap) => {
+        const cVal = snap.val();
+        if (cVal?.closed && window.state.myRole !== "admin") {
+          window.clearRoomIdentity?.(code); window.syncIdentityLockForRoom?.(code);
+          window.applyRemoteRoomSnapshot?.({ session: { closed: true } });
+        }
+      }).catch(() => {});
+
+      unsubClosed = onValue(closedRef, (snap) => {
+        const cVal = snap.val();
+        if (cVal?.closed && window.state.myRole !== "admin") {
+          window.clearRoomIdentity?.(code); window.applyRemoteRoomSnapshot?.({ session: { closed: true } });
+        }
+      });
+
+      if (window.state.myRole === "admin") remove(closedRef).catch(() => {});
       update(activeRoomRef, { updatedAt: Date.now(), roomCode: code }).catch(console.warn);
+
       unsub = onValue(activeRoomRef, (snap) => {
         const badge = document.getElementById("syncStatusBadge");
         if (badge) badge.textContent = `● متصل بالغرفة ${code}`;
         const data = snap.val();
+        if (!data && window.state?.myRole === "player" && window.state?.registrationLocked) {
+          window.applyRemoteRoomSnapshot?.({ session: { closed: true } });
+          return;
+        }
         if (data) window.applyRemoteRoomSnapshot?.(data);
       });
     };
