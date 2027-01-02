@@ -7,8 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./theme.css?v=2027.11" />
-  <script src="./audio.js?v=2027.11" defer></script>
+  <link rel="stylesheet" href="./theme.css?v=2027.13" />
+  <script src="./audio.js?v=2027.13" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
@@ -50,11 +50,7 @@
     }
     .brand-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .brand-title { font-size: 1.05rem; font-weight: 900; color: var(--gold-bright); }
-    .brand-logo-wrap {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .brand-logo-wrap { display: inline-flex; align-items: center; gap: 8px; }
     .brand-logo-mini {
       width: 34px;
       height: 34px;
@@ -133,7 +129,7 @@
       font-weight: 800;
       font-size: 0.9rem;
     }
-    .player-slot.pending-leave { border-color: #f59e0b; background: rgba(245, 158, 11, 0.12); }
+    .player-slot.offline { border-style: dashed; opacity: 0.82; }
     .admin-roster-footer {
       margin-top: 10px;
       padding: 8px 10px;
@@ -194,7 +190,7 @@
       font-family: inherit;
       font-weight: 700;
     }
-    .field-input:disabled { opacity: 0.82; cursor: not-allowed; border-color: rgba(52, 211, 153, 0.45); }
+    .field-input:disabled { opacity: 0.86; cursor: not-allowed; border-color: rgba(52, 211, 153, 0.45); }
     .btn {
       padding: 8px 12px;
       border-radius: 9px;
@@ -264,7 +260,6 @@
   </style>
 </head>
 <body>
-  <!-- الهوية الموحدة في جميع الشاشات: اسم المسابقة يمين، الشعار المصغر يسار -->
   <header class="brand-header" id="globalBrandHeader">
     <div class="brand-right">
       <span class="brand-title">لمة حبابيب</span>
@@ -279,7 +274,7 @@
         class="brand-logo-mini"
         id="headerLogoImg"
         alt="شعار لمة حبابيب"
-        onerror="this.src='./logo.jpeg?v=2027.11';"
+        onerror="this.src='./logo.jpeg?v=2027.13';"
       />
     </div>
   </header>
@@ -294,7 +289,7 @@
           <input class="field-input" id="entryRoomInput" placeholder="رقم الغرفة" maxlength="6" inputmode="numeric" value="4821" oninput="syncIdentityLockForRoom(this.value)" />
         </div>
         <div class="entry-actions-row">
-          <button class="btn btn-gold" id="enterPlayerBtn" type="button" onclick="enterAsPlayer()">‹ الدخول كمتسابق</button>
+          <button class="btn btn-gold" id="enterPlayerBtn" type="button" onclick="enterAsPlayer()">‹ الانضمام كمتسابق</button>
           <div>
             <button class="btn" style="width:100%;" type="button" onclick="toggleAdminPassBox()">🔒 الدخول كأدمن</button>
           </div>
@@ -322,7 +317,7 @@
           </div>
           <div class="players-grid" id="playersList"></div>
           <div class="admin-roster-footer admin-only" data-admin-roster></div>
-          <div id="lobbyMsg" style="margin-top:10px;color:var(--text-muted);">بانتظار انضمام اللاعبين...</div>
+          <div id="lobbyMsg" style="margin-top:10px;color:var(--text-muted);"></div>
         </div>
 
         <div class="lobby-card" style="text-align:center;">
@@ -480,7 +475,6 @@
   <script>
     const ADMIN_PASS = "2027";
     const DEVICE_KEY = "lamma_device_id";
-    const GRACE_PERIOD_MS = 60000;
     const identityKeyForRoom = (roomCode) => `lamma_room_identity_${(roomCode || "4821").trim()}`;
 
     const state = {
@@ -534,7 +528,6 @@
     let isClosingApp = false;
     let localAudioCtx = null;
     let micStream = null;
-    let presenceSweepTimer = null;
 
     function isAdminRole() { return state.myRole === "admin"; }
     function normalizeName(s) { return (s || "").trim().replace(/\s+/g, " "); }
@@ -659,58 +652,26 @@
       state.challengeTurn++;
     }
 
-    function finalizePlayerExit(playerKeyToLeave, reason = "timeout") {
-      const target = state.players.find(p => (p.key || playerRecordKey(p.name, p.deviceId)) === playerKeyToLeave);
+    function kickPlayer(playerKeyToKick) {
+      if (!isAdminRole()) return;
+      const target = state.players.find(p => (p.key || playerRecordKey(p.name, p.deviceId)) === playerKeyToKick);
       if (!target || target.role === "admin") return;
-
-      const isKicked = reason === "kicked_by_admin";
-      if (isKicked) {
-        if (!isAdminRole()) return;
-        if (!confirm(`تأكيد طرد المتسابق «${target.name}» وتصفير الكاش لديه؟`)) return;
-      }
+      if (!confirm(`تأكيد طرد المتسابق «${target.name}» وتصفير الكاش لديه؟`)) return;
 
       upsertArchiveFromPlayers([target]);
-      target.active = false; target.connected = false; target.pendingLeaveAt = null;
-      target.leftAt = Date.now(); target.leaveReason = reason;
-      if (state.pendingKickConfirmKey === playerKeyToLeave) state.pendingKickConfirmKey = "";
-      if (isKicked) {
-        target.kicked = true;
-        state.kickedKeys.add(playerKeyToLeave);
-        window.kickRemotePlayer?.(state.roomCode, playerKeyToLeave, target.name);
-      }
+      target.active = false;
+      target.connected = false;
+      target.kicked = true;
+      target.leftAt = Date.now();
+      if (state.pendingKickConfirmKey === playerKeyToKick) state.pendingKickConfirmKey = "";
+      state.kickedKeys.add(playerKeyToKick);
 
-      if (state.activeTurnKey === playerKeyToLeave) advanceTurnToNextActivePlayer();
+      window.kickRemotePlayer?.(state.roomCode, playerKeyToKick, target.name);
+      if (state.activeTurnKey === playerKeyToKick) advanceTurnToNextActivePlayer();
       ensureCaptainsAndTurnForActivePlayers();
       renderPlayers(); renderCaptainsGate(); syncChallengePanelsFromState(); renderAdminFooters();
       window.syncRoomPlayersToFirebase?.(state.roomCode, state.players);
       pushRoomSync();
-    }
-
-    function kickPlayer(playerKeyToKick) {
-      if (!isAdminRole()) return;
-      finalizePlayerExit(playerKeyToKick, "kicked_by_admin");
-    }
-
-    function scheduleGraceExitSweep() {
-      if (presenceSweepTimer) clearInterval(presenceSweepTimer);
-      presenceSweepTimer = setInterval(() => {
-        const now = Date.now();
-        let mutated = false;
-        state.players.forEach(p => {
-          if (p.role === "admin") return;
-          const key = p.key || playerRecordKey(p.name, p.deviceId);
-          if (p.active !== false && !p.kicked && p.connected === false && p.pendingLeaveAt && (now - p.pendingLeaveAt >= GRACE_PERIOD_MS)) {
-            upsertArchiveFromPlayers([p]);
-            p.active = false; p.pendingLeaveAt = null; p.leftAt = now; p.leaveReason = "grace_expired";
-            if (state.activeTurnKey === key) advanceTurnToNextActivePlayer();
-            mutated = true;
-          }
-        });
-        if (mutated || ensureCaptainsAndTurnForActivePlayers()) {
-          renderPlayers(); renderCaptainsGate(); syncChallengePanelsFromState(); renderAdminFooters();
-          if (isAdminRole()) { window.syncRoomPlayersToFirebase?.(state.roomCode, state.players); pushRoomSync(); }
-        }
-      }, 1000);
     }
 
     function playTone(freq = 660, duration = 0.14) {
@@ -801,7 +762,6 @@
     function stopAllTimersAndMedia() {
       Object.values(state.timers).forEach(t => clearInterval(t));
       state.timers = {};
-      if (presenceSweepTimer) { clearInterval(presenceSweepTimer); presenceSweepTimer = null; }
       if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
       state.micActive = false;
     }
@@ -809,9 +769,6 @@
     async function forceCloseLocalApp(reasonText = "تم إغلاق المسابقة وتصفير الكاش.", roomDeleted = false) {
       if (isClosingApp) return;
       isClosingApp = true;
-      if (!roomDeleted && state.myRole === "player") {
-        await window.markPlayerPendingLeave?.(state.roomCode, playerRecordKey(state.myName, state.deviceId));
-      }
       stopAllTimersAndMedia();
       window.disconnectRoomListener?.();
       if (roomDeleted) clearRoomIdentity(state.roomCode);
@@ -831,7 +788,7 @@
         await forceCloseLocalApp("تم إنهاء المسابقة وحذف الغرفة وتصفير الكاش.", true);
         return;
       }
-      if (!confirm("سيتم إغلاق التطبيق وتصفير الكاش مع مهلة 60 ثانية قبل الخروج الفعلي.")) return;
+      if (!confirm("سيتم إغلاق التطبيق وتصفير الكاش محلياً دون طردك من الغرفة.")) return;
       await forceCloseLocalApp("تم إغلاق التطبيق وتصفير الكاش.", false);
     }
 
@@ -863,7 +820,7 @@
       const team = existingByKey?.team || archived?.team || (getActivePlayers().length % 2 === 0 ? "team1" : "team2");
       const p = {
         key: recKey, deviceId: devId, role: "player", name, team,
-        active: true, connected: true, kicked: false, pendingLeaveAt: null,
+        active: true, connected: true, kicked: false,
         contributions: Math.max(Number(existingByKey?.contributions) || 0, Number(archived?.contributions) || 0),
         joinedAt: existingByKey?.joinedAt || Date.now()
       };
@@ -1095,14 +1052,13 @@
       document.getElementById("playersList").innerHTML = active.length
         ? active.map(p => {
             const key = p.key || playerRecordKey(p.name, p.deviceId);
-            const isPending = p.connected === false && p.pendingLeaveAt;
-            const leftSec = isPending ? Math.max(0, Math.ceil((GRACE_PERIOD_MS - (Date.now() - p.pendingLeaveAt)) / 1000)) : 0;
+            const isOffline = p.connected === false;
             const isTurn = key === state.activeTurnKey;
             const expanded = state.pendingKickConfirmKey === key;
-            return `<div class="player-slot ${isPending ? "pending-leave" : ""}">
+            return `<div class="player-slot ${isOffline ? "offline" : ""}">
               <div>
                 <div>${p.name} ${isTurn ? '<span class="badge-gold">دوره</span>' : ''}</div>
-                <div style="color:var(--gold-bright);font-size:0.78rem;">${p.team === "team2" ? "ثاني" : "أول"}${isPending ? ` • مهلة ${leftSec}ث` : ""}</div>
+                <div style="color:var(--gold-bright);font-size:0.78rem;">${p.team === "team2" ? "ثاني" : "أول"}${isOffline ? " • غير متصل" : ""}</div>
               </div>
               ${admin ? `<button class="btn btn-err btn-sm" type="button" onclick="${expanded ? `kickPlayer('${key}')` : `toggleKickChip('${key}')`}">${expanded ? "تأكيد" : "طرد"}</button>` : ""}
             </div>`;
@@ -1266,10 +1222,10 @@
     window.syncIdentityLockForRoom = syncIdentityLockForRoom; window.kickPlayer = kickPlayer;
     window.toggleKickChip = toggleKickChip;
 
-    ensureDeviceId(); scheduleGraceExitSweep();
+    ensureDeviceId();
     const savedLogo = sessionStorage.getItem("lamma_custom_logo");
     const headerLogoImg = document.getElementById("headerLogoImg");
-    if (headerLogoImg) headerLogoImg.src = savedLogo || "./logo.jpeg?v=2027.11";
+    if (headerLogoImg) headerLogoImg.src = savedLogo || "./logo.jpeg?v=2027.13";
 
     const params = new URLSearchParams(window.location.search);
     const qrRoom = params.get("room");
@@ -1334,13 +1290,8 @@
       if (!p || p.role === "admin") return;
       const recKey = p.key || window.playerRecordKey(p.name, p.deviceId);
       const pRef = ref(db, `rooms/${code}/players/${recKey}`);
-      set(pRef, { ...p, key: recKey, role: "player", active: true, connected: true, kicked: false, pendingLeaveAt: null }).catch(console.warn);
-      onDisconnect(pRef).update({ connected: false, pendingLeaveAt: Date.now() }).catch(() => {});
-    };
-
-    window.markPlayerPendingLeave = async (code, recKey) => {
-      if (!code || !recKey) return;
-      try { await update(ref(db, `rooms/${code}/players/${recKey}`), { connected: false, pendingLeaveAt: Date.now() }); } catch (_) {}
+      set(pRef, { ...p, key: recKey, role: "player", active: true, connected: true, kicked: false }).catch(console.warn);
+      onDisconnect(pRef).update({ connected: false }).catch(() => {});
     };
 
     window.syncRoomPlayersToFirebase = (code, list) => {
