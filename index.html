@@ -7,11 +7,213 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./theme.css?v=2027.2" />
-  <script src="./audio.js?v=2027.2" defer></script>
+  <link rel="stylesheet" href="./theme.css?v=2027.3" />
+  <script src="./audio.js?v=2027.3" defer></script>
   <style>
+    :root {
+      --bg-deep: #07101f;
+      --bg-navy: #0b172c;
+      --bg-card: rgba(13, 25, 45, 0.92);
+      --bg-elevated: rgba(18, 33, 58, 0.95);
+      --gold: #d49f35;
+      --gold-bright: #f5d27a;
+      --gold-dim: rgba(245, 210, 122, 0.28);
+      --border: rgba(226, 184, 87, 0.3);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Cairo", "Tajawal", sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 50% 18%, rgba(226, 184, 87, 0.14), transparent 46%),
+        radial-gradient(circle at 12% 85%, rgba(212, 159, 53, 0.08), transparent 40%),
+        linear-gradient(180deg, #091324 0%, #050b16 100%);
+    }
+
+    .app-shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* 1. شاشة الدخول المطابقة للصورة المرجعية */
+    .entry-stage {
+      min-height: calc(100vh - 36px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 14px;
+      padding: 20px 12px;
+    }
+
+    .emblem-ring {
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      padding: 9px;
+      background: conic-gradient(from 0deg, #f5d27a, #9e7322, #f5d27a, #b9892e, #f5d27a);
+      box-shadow: 0 0 42px rgba(226, 184, 87, 0.34);
+      display: grid;
+      place-items: center;
+    }
+    .emblem-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 35%, #172a4a, #091222 76%);
+      border: 2px solid rgba(245, 210, 122, 0.65);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      overflow: hidden;
+    }
+    .emblem-title {
+      font-size: 2.05rem;
+      font-weight: 900;
+      color: var(--gold-bright);
+      line-height: 1.05;
+    }
+    .emblem-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .entry-heading {
+      margin: 4px 0 0;
+      font-size: clamp(2rem, 4vw, 2.7rem);
+      font-weight: 900;
+      color: var(--gold-bright);
+      text-shadow: 0 4px 20px rgba(245, 210, 122, 0.25);
+    }
+    .entry-subheading {
+      margin: -6px 0 6px;
+      color: #cbd5e1;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .entry-card {
+      width: min(560px, 100%);
+      background: rgba(11, 21, 38, 0.9);
+      border: 1px solid rgba(226, 184, 87, 0.35);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .link-status-bar {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.55);
+      color: #6ee7b7;
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .link-status-bar.warn {
+      background: rgba(226, 184, 87, 0.14);
+      border-color: var(--gold);
+      color: var(--gold-bright);
+    }
+
+    .entry-inputs-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .entry-actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .field-input, .text-input, .select-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(226, 184, 87, 0.28);
+      background: rgba(7, 14, 27, 0.92);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      outline: none;
+    }
+    .field-input:focus, .text-input:focus {
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 0 2px rgba(245, 210, 122, 0.2);
+    }
+
+    .btn-primary-gold {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 240, 190, 0.72);
+      background: linear-gradient(135deg, #f5d27a 0%, #d49f35 55%, #a8761c 100%);
+      color: #091322;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 1.05rem;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(212, 159, 53, 0.28);
+    }
+    .btn-admin-dark {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 12px;
+      border: 1px solid rgba(226, 184, 87, 0.45);
+      background: rgba(20, 35, 62, 0.95);
+      color: var(--gold-bright);
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 1.02rem;
+      cursor: pointer;
+    }
+    .admin-note {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .audio-mini-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(12, 22, 40, 0.92);
+      border: 1px solid rgba(226, 184, 87, 0.3);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* 2. شاشة الترحيب والانتظار الأفقية (للتلفاز) */
     .lobby-stage {
-      min-height: calc(100vh - 70px);
+      min-height: calc(100vh - 36px);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -33,7 +235,6 @@
       border: 1px solid rgba(226, 184, 87, 0.32);
       border-radius: 20px;
       padding: 20px;
-      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
     }
     .players-grid {
       display: grid;
@@ -59,46 +260,6 @@
       background: var(--gold-bright);
       box-shadow: 0 0 10px var(--gold-bright);
       flex-shrink: 0;
-    }
-    .center-emblem-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 12px;
-    }
-    .emblem-ring {
-      width: 210px;
-      height: 210px;
-      border-radius: 50%;
-      padding: 10px;
-      background: conic-gradient(from 0deg, #f5d27a, #9e7322, #f5d27a, #b9892e, #f5d27a);
-      box-shadow: 0 0 38px rgba(226, 184, 87, 0.32);
-      display: grid;
-      place-items: center;
-    }
-    .emblem-inner {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      background: radial-gradient(circle at 50% 35%, #172a4a, #091222 75%);
-      border: 2px solid rgba(245, 210, 122, 0.65);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-    }
-    .emblem-title {
-      font-size: 2.1rem;
-      font-weight: 900;
-      color: var(--gold-bright);
-      line-height: 1.05;
-    }
-    .emblem-sub {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      font-weight: 700;
     }
     .status-pill {
       display: inline-flex;
@@ -152,21 +313,19 @@
       border: 1px solid rgba(255, 240, 190, 0.7);
       background: linear-gradient(135deg, #f5d27a 0%, #d49f35 55%, #a8761c 100%);
       color: #091322;
+      font-family: inherit;
       font-weight: 900;
       font-size: 1.2rem;
       cursor: pointer;
       box-shadow: 0 12px 30px rgba(212, 159, 53, 0.35);
     }
-    .audio-mini-bar {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(12, 22, 40, 0.9);
-      border: 1px solid rgba(226, 184, 87, 0.3);
-      font-size: 0.85rem;
-      color: var(--text-muted);
+
+    /* 3. شاشة اللعب الموحدة */
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
     }
     .top-bar {
       display: flex;
@@ -205,6 +364,7 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 9px 14px;
+      font-family: inherit;
       font-weight: 700;
       cursor: pointer;
     }
@@ -212,6 +372,31 @@
       background: linear-gradient(135deg, var(--gold-bright), var(--gold));
       color: #091322;
       border-color: transparent;
+    }
+    .btn {
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      color: var(--text-main);
+      background: var(--bg-elevated);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: #091322;
+      border-color: transparent;
+    }
+    .btn-ok {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: #34d399;
+      color: #6ee7b7;
+    }
+    .btn-err {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: #f87171;
+      color: #fca5a5;
     }
     .grid-2 {
       display: grid;
@@ -258,6 +443,7 @@
       border-radius: 12px;
       padding: 14px;
       color: var(--text-main);
+      font-family: inherit;
       font-weight: 700;
       cursor: pointer;
       display: flex;
@@ -266,20 +452,20 @@
       gap: 10px;
     }
     .option-card.eliminated { opacity: 0.25; pointer-events: none; }
+    .option-card.correct-flash {
+      background: rgba(16, 185, 129, 0.3);
+      border-color: #34d399;
+      color: #ecfdf5;
+    }
+    .option-card.voted {
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 14px var(--gold-dim);
+    }
     .fields-5 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 10px;
       margin: 12px 0;
-    }
-    .field-input, .text-input, .select-input {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg-navy);
-      color: var(--text-main);
-      font-family: inherit;
     }
     .badge-gold {
       display: inline-block;
@@ -303,81 +489,176 @@
       margin-bottom: 10px;
     }
     .challenge-card.auto-target { border-color: var(--gold-bright); box-shadow: 0 0 16px var(--gold-dim); }
+    .submission-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(8, 16, 31, 0.82);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+    .submission-row.accepted {
+      border-color: #34d399;
+      background: rgba(16, 185, 129, 0.15);
+    }
+    .timer-ring {
+      min-width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 3px solid var(--gold-bright);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.25rem;
+      color: var(--gold-bright);
+      background: rgba(8, 16, 31, 0.9);
+    }
+    .timer-ring.urgent {
+      border-color: #f87171;
+      color: #fca5a5;
+    }
+    .app-footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      padding: 8px 0 0;
+    }
+    .countdown-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 11, 22, 0.84);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+    }
+    .countdown-overlay.active { display: flex; }
+    .countdown-number {
+      font-size: clamp(6rem, 22vw, 12rem);
+      font-weight: 900;
+      color: var(--gold-bright);
+      text-shadow: 0 0 40px rgba(245, 210, 122, 0.6);
+    }
+    @keyframes zoomOutStep {
+      0% { transform: scale(1.4); opacity: 0; }
+      25% { transform: scale(1); opacity: 1; }
+      100% { transform: scale(0.75); opacity: 0; }
+    }
     .hidden { display: none !important; }
     @media (max-width: 960px) {
       .lobby-grid { grid-template-columns: 1fr; }
+      .entry-inputs-row, .entry-actions-row { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <!-- شاشة الترحيب والانتظار المطابقة للتصميم -->
-    <section class="lobby-stage" id="view-lobby">
+    <!-- 1. شاشة الدخول المطابقة تماماً للصورة المرجعية -->
+    <section class="entry-stage" id="view-entry">
+      <div class="emblem-ring">
+        <div class="emblem-inner">
+          <div class="emblem-title">لمة حبابيب</div>
+          <div class="emblem-sub">تحدي الفرق والمعلومات</div>
+        </div>
+      </div>
+
+      <h1 class="entry-heading">لمة حبابيب</h1>
+      <div class="entry-subheading">تحدي الفرق والمعلومات</div>
+
+      <div class="entry-card">
+        <div class="link-status-bar warn" id="entryLinkStatus">
+          <span>●</span>
+          <span id="entryLinkText">جارٍ التحقق من ملفات المسابقة والربط...</span>
+        </div>
+
+        <div class="entry-inputs-row">
+          <input class="field-input" id="entryNameInput" placeholder="أدخل اسمك" />
+          <input class="field-input" id="entryRoomInput" placeholder="رقم الغرفة" maxlength="6" value="4821" />
+        </div>
+
+        <div class="entry-actions-row">
+          <div>
+            <button class="btn-primary-gold" type="button" onclick="enterAsPlayer()">‹ الدخول كمتسابق</button>
+          </div>
+          <div>
+            <button class="btn-admin-dark" type="button" onclick="toggleAdminPassBox()">🔒 الدخول كأدمن</button>
+            <div class="admin-note">(كلمة مرور الأدمن)</div>
+          </div>
+        </div>
+
+        <div id="adminPassBox" class="hidden" style="display:flex;gap:8px;align-items:center;">
+          <input class="field-input" id="adminPassInput" type="password" placeholder="أدخل كلمة مرور الأدمن" style="flex:1;" />
+          <button class="btn btn-gold" type="button" onclick="enterAsAdmin()">دخول</button>
+        </div>
+
+        <div id="entryMsg" style="color:var(--gold-bright);font-size:0.88rem;min-height:18px;"></div>
+      </div>
+
+      <div class="audio-mini-bar">
+        <button class="btn btn-gold" id="entryMuteBtn" type="button" onclick="toggleMute()" style="padding:4px 12px;font-size:0.82rem;">🔊 نشط</button>
+        <span>بدون خصم نقاط</span>
+      </div>
+
+      <footer class="app-footer">جميع الحقوق محفوظة © سيد ضرغام العنبكي 2027</footer>
+    </section>
+
+    <!-- 2. شاشة الترحيب والانتظار الأفقية (للتلفاز) -->
+    <section class="lobby-stage hidden" id="view-lobby">
       <div class="lobby-grid">
         <!-- اليسار: المتسابقون المنضمون -->
         <div class="lobby-card">
           <div class="top-bar">
             <h2 style="margin:0;color:var(--gold-bright);font-size:1.25rem;" id="lobbyPlayersTitle">المتسابقون المنضمون (0)</h2>
-            <button class="btn btn-gold" type="button" onclick="toggleJoinForm()" style="padding:6px 12px;font-size:0.85rem;">+ إضافة لاعب</button>
+            <span class="badge-gold" id="roleBadge">دورك: —</span>
           </div>
 
           <div class="players-grid" id="playersList"></div>
 
-          <div id="joinFormBox" class="hidden" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
-            <input class="text-input" id="playerNameInput" placeholder="اسم المتسابق" style="flex:1;min-width:140px;" />
-            <select class="select-input" id="playerTeamSelect" style="max-width:130px;">
-              <option value="team1">الفريق الأول</option>
-              <option value="team2">الفريق الثاني</option>
-            </select>
-            <button class="btn btn-gold" type="button" onclick="registerPlayer()">دخول</button>
-          </div>
-          <div id="lobbyMsg" style="margin-top:10px;color:var(--text-muted);font-size:0.9rem;">بانتظار انضمام اللاعبين...</div>
+          <div id="lobbyMsg" style="margin-top:12px;color:var(--text-muted);font-size:0.9rem;">بانتظار انضمام اللاعبين...</div>
         </div>
 
         <!-- الوسط: الشعار الذهبي وحالة الاتصال -->
-        <div class="center-emblem-wrap">
+        <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;">
           <div class="emblem-ring">
             <div class="emblem-inner">
               <div class="emblem-title">لمة حبابيب</div>
               <div class="emblem-sub">تحدي الفرق والمعلومات</div>
             </div>
           </div>
-          <h1 style="margin:0;font-size:2.1rem;color:var(--gold-bright);">لمة حبابيب</h1>
+          <h2 style="margin:0;font-size:2rem;color:var(--gold-bright);">لمة حبابيب</h2>
           <div style="color:var(--text-muted);font-weight:700;">تحدي الفرق والمعلومات</div>
-          <div class="status-pill offline" id="syncStatusBadge">● بانتظار المتسابقين... غير متصل</div>
+          <div class="status-pill offline" id="syncStatusBadge">● بانتظار المتسابقين... متصل</div>
         </div>
 
         <!-- اليمين: QR ورمز الغرفة -->
         <div class="lobby-card" style="text-align:center;">
-          <div style="font-weight:800;font-size:1.1rem;color:var(--text-main);">امسح الكود للدخول من هاتفك</div>
+          <div style="font-weight:800;font-size:1.08rem;color:var(--text-main);">امسح الكود للدخول من هاتفك</div>
           <div class="qr-box">
             <canvas id="roomQrCanvas" width="154" height="154" aria-label="رمز QR للغرفة"></canvas>
           </div>
           <div class="room-code-banner" id="roomCodeBanner">رمز الغرفة: 4821</div>
           <div style="color:var(--text-muted);font-size:0.86rem;margin-top:8px;">امسح الكود للانضمام مباشرة أو أدخل الرمز</div>
-          <div style="display:flex;gap:8px;justify-content:center;margin-top:12px;">
-            <input class="text-input" id="roomPinInput" value="4821" maxlength="6" placeholder="رمز الغرفة" style="max-width:120px;text-align:center;font-weight:800;" />
-            <button class="btn btn-gold" id="joinRoomBtn" type="button" onclick="connectRoomSync()">ربط الغرفة</button>
-          </div>
         </div>
       </div>
 
-      <!-- أسفل الشاشة: إغلاق التسجيل وتوزيع الفرق عشوائياً -->
+      <!-- أسفل الشاشة: زر إغلاق التسجيل للأدمن -->
       <div class="cta-row">
-        <button class="btn-lock-teams" type="button" onclick="lockRegistrationAndShuffleTeams()">
+        <button class="btn-lock-teams admin-only" id="lockTeamsBtn" type="button" onclick="lockRegistrationAndShuffleTeams()">
           ‹ إغلاق التسجيل وتوزيع الفرق عشوائياً
         </button>
         <div class="audio-mini-bar">
           <button class="btn btn-gold" id="muteBtn" type="button" onclick="toggleMute()" style="padding:5px 12px;font-size:0.82rem;">🔊 نشط</button>
-          <span id="roomStatusText">بدون خصم نقاط</span>
-          <span>•</span>
-          <span id="activePlayerBadge">المتسابق: بانتظار الانضمام</span>
+          <button class="btn" type="button" onclick="switchView('entry', false)" style="padding:5px 12px;font-size:0.82rem;">شاشة الدخول</button>
+          <span id="activePlayerBadge">المتسابق: —</span>
         </div>
         <footer class="app-footer" style="padding:0;">جميع الحقوق محفوظة © سيد ضرغام العنبكي 2027</footer>
       </div>
     </section>
 
-    <!-- شاشة اللعب الموحدة (تظهر بعد إغلاق التسجيل أو التنقل) -->
+    <!-- 3. شاشة اللعب الموحدة -->
     <div id="gameWorkspace" class="hidden">
       <header class="panel top-bar">
         <div style="display:flex;align-items:center;gap:12px;">
@@ -385,7 +666,7 @@
           <span class="badge-gold" id="gameRoomBadge">غرفة 4821</span>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-gold" type="button" onclick="switchView('lobby')">الترحيب والانتظار</button>
+          <button class="btn btn-gold" type="button" onclick="switchView('lobby', false)">شاشة الانتظار</button>
           <button class="btn btn-gold" id="gameMuteBtn" type="button" onclick="toggleMute()">🔊 نشط</button>
         </div>
       </header>
@@ -418,7 +699,10 @@
       <!-- بنك الأسئلة -->
       <section class="panel hidden" id="view-bank">
         <div class="top-bar">
-          <h2 style="margin:0;color:var(--gold-bright);">بنك الأسئلة</h2>
+          <div>
+            <h2 style="margin:0;color:var(--gold-bright);">بنك الأسئلة</h2>
+            <div style="color:var(--text-muted);font-size:0.9rem;">5 تصنيفات × 3 مستويات • مؤقت 15 ثانية • وسائل مساعدة</div>
+          </div>
           <div class="timer-ring" id="bankTimer">15</div>
         </div>
         <div class="grid-cats" id="bankCategories"></div>
@@ -435,7 +719,7 @@
             </div>
           </div>
           <div class="options-grid" id="bankOptions"></div>
-          <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">
+          <div class="admin-only" style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">
             <button class="btn btn-ok" type="button" onclick="awardBank('team1')">منح نقاط للفريق الأول</button>
             <button class="btn btn-ok" type="button" onclick="awardBank('team2')">منح نقاط للفريق الثاني</button>
             <button class="btn btn-err" type="button" onclick="closeBankQuestion()">إغلاق بدون نقاط</button>
@@ -452,13 +736,13 @@
           </div>
           <div style="display:flex;align-items:center;gap:10px;">
             <div class="timer-ring" id="lightningTimer">10</div>
-            <button class="btn btn-gold" type="button" onclick="startLightningRound()">بدء / إعادة الجولة</button>
+            <button class="btn btn-gold admin-only" type="button" onclick="startLightningRound()">بدء / إعادة الجولة</button>
           </div>
         </div>
         <div class="panel" style="margin-top:14px;">
           <h3 id="lightningQuestion" style="margin-top:0;">اضغط بدء الجولة لعرض أسئلة البرق</h3>
           <div class="options-grid" id="lightningOptions"></div>
-          <div style="display:flex;gap:10px;margin-top:12px;">
+          <div class="admin-only" style="display:flex;gap:10px;margin-top:12px;">
             <button class="btn btn-ok" type="button" onclick="addPoints('team1', 1, 'lightning', currentActor())">+1 الفريق الأول</button>
             <button class="btn btn-ok" type="button" onclick="addPoints('team2', 1, 'lightning', currentActor())">+1 الفريق الثاني</button>
             <button class="btn btn-gold" type="button" onclick="nextLightningQuestion()">السؤال التالي</button>
@@ -473,7 +757,7 @@
           <div style="display:flex;align-items:center;gap:12px;">
             <span class="badge-gold" id="wheelLetterBadge" style="font-size:1.25rem;">الحرف: —</span>
             <div class="timer-ring" id="lettersTimer">30</div>
-            <button class="btn btn-gold" id="spinBtn" type="button" onclick="spinLetterWheel()">فرّ العجلة</button>
+            <button class="btn btn-gold admin-only" id="spinBtn" type="button" onclick="spinLetterWheel()">فرّ العجلة</button>
           </div>
         </div>
         <div class="grid-2" style="margin-top:14px;">
@@ -504,7 +788,7 @@
           </div>
           <div style="display:flex;align-items:center;gap:10px;">
             <div class="timer-ring" id="challengeTimer">10</div>
-            <button class="btn btn-gold" type="button" onclick="startAttackerTurn()">بدء دور المهاجم (10ث)</button>
+            <button class="btn btn-gold admin-only" type="button" onclick="startAttackerTurn()">بدء دور المهاجم (10ث)</button>
           </div>
         </div>
         <div class="panel" id="attackerPanel" style="margin-top:14px;">
@@ -517,7 +801,7 @@
             <span class="badge-gold" id="defenderVotesSummary">أصوات الفريق المدافع: 0</span>
           </div>
           <div class="options-grid" id="defenderOptions"></div>
-          <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
+          <div class="admin-only" style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
             <button class="btn btn-ok" type="button" onclick="captainSettleChallenge(true)">اعتماد الكابتن: إجابة صحيحة (+3 للمدافع)</button>
             <button class="btn btn-err" type="button" onclick="captainSettleChallenge(false)">اعتماد الكابتن: خطأ / لم يجب (+3 للمهاجم)</button>
           </div>
@@ -552,8 +836,12 @@
   </div>
 
   <script>
+    const ADMIN_PASS = "2027";
+
     const state = {
       roomCode: "4821",
+      myName: "",
+      myRole: "guest", // "admin" | "player" | "guest"
       registrationLocked: false,
       scores: { team1: 0, team2: 0 },
       players: [],
@@ -606,15 +894,63 @@
 
     const ARABIC_LETTERS = ["أ","ب","ت","ث","ج","ح","خ","د","ر","ز","س","ش","ص","ع","ف","ق","ك","ل","م","ن","هـ","و"];
 
-    let currentViewId = "lobby";
+    let currentViewId = "entry";
     let isApplyingRemoteSync = false;
 
     function normalizeName(str) {
       return (str || "").trim().replace(/\s+/g, " ").replace(/[إأآا]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه");
     }
 
-    function toggleJoinForm() {
-      document.getElementById("joinFormBox").classList.toggle("hidden");
+    function applyRoleUI() {
+      const isAdmin = state.myRole === "admin";
+      document.querySelectorAll(".admin-only").forEach(el => {
+        el.classList.toggle("hidden", !isAdmin);
+      });
+      const roleBadge = document.getElementById("roleBadge");
+      if (roleBadge) {
+        roleBadge.textContent = isAdmin ? "دورك: أدمن" : state.myName ? `دورك: ${state.myName}` : "دورك: متسابق";
+      }
+    }
+
+    function toggleAdminPassBox() {
+      document.getElementById("adminPassBox").classList.toggle("hidden");
+    }
+
+    function enterAsPlayer() {
+      const name = (document.getElementById("entryNameInput").value || "").trim();
+      const room = (document.getElementById("entryRoomInput").value || "").trim() || "4821";
+      const msg = document.getElementById("entryMsg");
+      if (!normalizeName(name)) {
+        msg.textContent = "يرجى إدخال اسمك قبل الدخول.";
+        return;
+      }
+      state.myName = name;
+      state.myRole = "player";
+      state.roomCode = room;
+      if (!state.players.some(p => normalizeName(p.name) === normalizeName(name))) {
+        state.players.push({ name, team: "team1", contributions: 0 });
+      }
+      applyRoleUI();
+      renderPlayers();
+      if (typeof window.connectRoomSync === "function") window.connectRoomSync(room);
+      switchView("lobby", true);
+    }
+
+    function enterAsAdmin() {
+      const pass = (document.getElementById("adminPassInput").value || "").trim();
+      const room = (document.getElementById("entryRoomInput").value || "").trim() || "4821";
+      const msg = document.getElementById("entryMsg");
+      if (pass !== ADMIN_PASS) {
+        msg.textContent = "كلمة مرور الأدمن غير صحيحة.";
+        return;
+      }
+      state.myRole = "admin";
+      state.myName = "الأدمن";
+      state.roomCode = room;
+      applyRoleUI();
+      renderPlayers();
+      if (typeof window.connectRoomSync === "function") window.connectRoomSync(room);
+      switchView("lobby", true);
     }
 
     function drawRoomQr(code) {
@@ -656,15 +992,15 @@
       const nextMuted = !(window.LammaAudio && window.LammaAudio.muted);
       if (window.LammaAudio) window.LammaAudio.setMuted(nextMuted);
       const label = nextMuted ? "🔇 مكتوم" : "🔊 نشط";
-      const b1 = document.getElementById("muteBtn");
-      const b2 = document.getElementById("gameMuteBtn");
-      if (b1) b1.textContent = label;
-      if (b2) b2.textContent = label;
+      ["entryMuteBtn", "muteBtn", "gameMuteBtn"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = label;
+      });
     }
 
     function lockRegistrationAndShuffleTeams() {
       if (!state.players.length) {
-        document.getElementById("lobbyMsg").textContent = "أضف لاعباً واحداً على الأقل قبل إغلاق التسجيل.";
+        document.getElementById("lobbyMsg").textContent = "بانتظار انضمام لاعب واحد على الأقل قبل إغلاق التسجيل.";
         return;
       }
       const shuffled = [...state.players];
@@ -672,9 +1008,7 @@
         const j = Math.floor(Math.random() * (i + 1));
         [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
       }
-      shuffled.forEach((p, idx) => {
-        p.team = idx % 2 === 0 ? "team1" : "team2";
-      });
+      shuffled.forEach((p, idx) => { p.team = idx % 2 === 0 ? "team1" : "team2"; });
       state.players = shuffled;
       state.registrationLocked = true;
       if (window.LammaAudio) window.LammaAudio.fanfare();
@@ -722,9 +1056,7 @@
           drawRoomQr(state.roomCode);
         }
         if (typeof data.registrationLocked === "boolean") state.registrationLocked = data.registrationLocked;
-        if (data.scores) {
-          state.scores = { team1: Number(data.scores.team1) || 0, team2: Number(data.scores.team2) || 0 };
-        }
+        if (data.scores) state.scores = { team1: Number(data.scores.team1) || 0, team2: Number(data.scores.team2) || 0 };
         if (Array.isArray(data.players)) state.players = data.players;
         if (Array.isArray(data.usedLevels)) state.usedLevels = new Set(data.usedLevels);
         if (typeof data.lightningIndex === "number") state.lightningIndex = data.lightningIndex;
@@ -743,7 +1075,9 @@
         renderBankCategories();
         renderLettersSubmissions();
         document.getElementById("wheelLetterBadge").textContent = `الحرف: ${state.currentLetter || "—"}`;
-        if (data.view && data.view !== currentViewId) switchView(data.view, false);
+        if (currentViewId !== "entry" && data.view && data.view !== "entry" && data.view !== currentViewId) {
+          switchView(data.view, false);
+        }
         if (currentViewId === "challenges") syncChallengePanelsFromState();
       } finally {
         isApplyingRemoteSync = false;
@@ -752,13 +1086,18 @@
 
     function switchView(viewId, shouldSync = true) {
       currentViewId = viewId;
+      const entry = document.getElementById("view-entry");
       const lobby = document.getElementById("view-lobby");
       const workspace = document.getElementById("gameWorkspace");
-      if (viewId === "lobby") {
+      entry.classList.add("hidden");
+      lobby.classList.add("hidden");
+      workspace.classList.add("hidden");
+
+      if (viewId === "entry") {
+        entry.classList.remove("hidden");
+      } else if (viewId === "lobby") {
         lobby.classList.remove("hidden");
-        workspace.classList.add("hidden");
       } else {
-        lobby.classList.add("hidden");
         workspace.classList.remove("hidden");
         document.querySelectorAll("#gameWorkspace [id^='view-']").forEach(el => el.classList.add("hidden"));
         const target = document.getElementById(`view-${viewId}`);
@@ -767,6 +1106,7 @@
         if (viewId === "finale") renderFinale();
         if (viewId === "challenges") syncChallengePanelsFromState();
       }
+      applyRoleUI();
       if (shouldSync) pushRoomSync();
     }
 
@@ -784,30 +1124,16 @@
       pushRoomSync();
     }
 
-    function registerPlayer() {
-      const raw = document.getElementById("playerNameInput").value;
-      const team = document.getElementById("playerTeamSelect").value;
-      const norm = normalizeName(raw);
-      const msg = document.getElementById("lobbyMsg");
-      if (!norm) return (msg.textContent = "يرجى إدخال اسم صحيح.");
-      if (state.players.some(p => normalizeName(p.name) === norm)) return (msg.textContent = "هذا الاسم مسجل مسبقاً.");
-      state.players.push({ name: raw.trim(), team, contributions: 0 });
-      document.getElementById("playerNameInput").value = "";
-      msg.textContent = `تم انضمام ${raw.trim()}.`;
-      renderPlayers();
-      pushRoomSync();
-    }
-
     function renderPlayers() {
       document.getElementById("lobbyPlayersTitle").textContent = `المتسابقون المنضمون (${state.players.length})`;
       document.getElementById("playersList").innerHTML = state.players.length
         ? state.players.map(p => `<div class="player-slot"><span class="player-dot"></span><span>${p.name}</span></div>`).join("")
-        : `<div style="color:var(--text-muted);grid-column:1/-1;">لا يوجد متسابقون بعد. اضغط «+ إضافة لاعب» أو انضم عبر QR.</div>`;
+        : `<div style="color:var(--text-muted);grid-column:1/-1;">بانتظار انضمام اللاعبين عبر الهاتف أو رمز الغرفة...</div>`;
       const t1 = state.players.filter(p => p.team === "team1").map(p => p.name);
       const t2 = state.players.filter(p => p.team === "team2").map(p => p.name);
       document.getElementById("team1RosterText").textContent = t1.join("، ") || "—";
       document.getElementById("team2RosterText").textContent = t2.join("، ") || "—";
-      document.getElementById("activePlayerBadge").textContent = `المتسابق: ${state.players[0]?.name || "بانتظار الانضمام"}`;
+      document.getElementById("activePlayerBadge").textContent = `المتسابق: ${state.myName || state.players[0]?.name || "—"}`;
     }
 
     function renderBankCategories() {
@@ -927,9 +1253,7 @@
       const inputs = [...document.querySelectorAll("#lettersFields .field-input")];
       const vals = inputs.map(i => i.value.trim());
       if (vals.some(v => !v)) return;
-      const actor = state.players.length
-        ? state.players[state.lettersSubmissions.length % state.players.length]
-        : { name: "متسابق", team: "team1" };
+      const actor = state.players.find(p => normalizeName(p.name) === normalizeName(state.myName)) || { name: state.myName || "متسابق", team: "team1" };
       state.lettersSubmissions.push({ id: Date.now(), player: actor.name, team: actor.team, summary: vals.join(" • "), accepted: false });
       if (window.LammaAudio) window.LammaAudio.submitClick();
       renderLettersSubmissions();
@@ -937,13 +1261,15 @@
     }
 
     function renderLettersSubmissions() {
+      const isAdmin = state.myRole === "admin";
       document.getElementById("lettersSubmissions").innerHTML = state.lettersSubmissions.map(sub => `
         <div class="submission-row ${sub.accepted ? "accepted" : ""}">
           <div><strong>${sub.player}</strong><div style="font-size:0.85rem;color:var(--text-muted);">${sub.summary}</div></div>
-          <div style="display:flex;gap:6px;">
-            <button class="btn btn-ok" onclick="acceptLettersBlock(${sub.id})">صح ✓</button>
-            <button class="btn btn-err" onclick="rejectLettersBlock(${sub.id})">خطأ ✕</button>
-          </div>
+          ${isAdmin ? `
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-ok" onclick="acceptLettersBlock(${sub.id})">صح ✓</button>
+              <button class="btn btn-err" onclick="rejectLettersBlock(${sub.id})">خطأ ✕</button>
+            </div>` : ""}
         </div>
       `).join("");
     }
@@ -1096,7 +1422,7 @@
       }, 1000);
     }
 
-    function currentActor() { return state.players[0]?.name || ""; }
+    function currentActor() { return state.myName || state.players[0]?.name || ""; }
 
     window.state = state;
     window.updateScoresUI = updateScoresUI;
@@ -1105,7 +1431,7 @@
     const queryRoom = new URLSearchParams(window.location.search).get("room");
     if (queryRoom) {
       state.roomCode = queryRoom;
-      document.getElementById("roomPinInput").value = queryRoom;
+      document.getElementById("entryRoomInput").value = queryRoom;
       document.getElementById("roomCodeBanner").textContent = `رمز الغرفة: ${queryRoom}`;
       document.getElementById("gameRoomBadge").textContent = `غرفة ${queryRoom}`;
     }
@@ -1114,6 +1440,7 @@
     renderPlayers();
     renderBankCategories();
     updateScoresUI();
+    applyRoleUI();
   </script>
 
   <script type="module">
@@ -1133,6 +1460,13 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
+    const entryBar = document.getElementById("entryLinkStatus");
+    const entryText = document.getElementById("entryLinkText");
+    if (entryBar && entryText) {
+      entryBar.classList.remove("warn");
+      entryText.textContent = "تم ربط ملفات المسابقة بنجاح";
+    }
+
     let activeRoomRef = null;
     let unsubscribeRoom = null;
 
@@ -1141,8 +1475,8 @@
       set(activeRoomRef, snapshot).catch(() => {});
     };
 
-    window.connectRoomSync = function () {
-      const code = (document.getElementById("roomPinInput")?.value || "").trim() || "4821";
+    window.connectRoomSync = function (customCode) {
+      const code = (customCode || document.getElementById("entryRoomInput")?.value || "4821").trim();
       const badge = document.getElementById("syncStatusBadge");
       window.state.roomCode = code;
       document.getElementById("roomCodeBanner").textContent = `رمز الغرفة: ${code}`;
